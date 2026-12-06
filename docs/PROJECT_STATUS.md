@@ -150,3 +150,12 @@
 - PostHog：当前可访问的项目为 Default project；未将项目 token 写入仓库或前端，等待用户确认是否用于 StudyCore。
 - Figma：连接可访问，但账号 seat 为 View；目前不能写入或创建设计文件。代码与 GitHub 仍是界面实现事实来源。
 - Context：共享项目摘要已更新，跨助手继续以 GitHub 状态为准。
+
+
+## 2026-12-07 — PWA 离线 E2E 失败定位与修复
+
+- 最新提交 `2b286298` 的 npm install、Vitest、TypeScript/Vite build、Playwright 设备安装均通过；手机导航/答题流程及 320/360/390/430px 无横向溢出测试通过。
+- 离线启动 E2E 失败点：Service Worker 的运行时缓存写入使用未等待的异步 `cache.put`，测试在页面已可见后立即断网重载，可能早于资源缓存完成。
+- 已在提交 `761902371a883f393e89c24085b87bcb9db0735c` 将 Service Worker 缓存升级为 v2，并等待缓存写入完成后再返回响应；网络失败时回退到缓存导航页。
+- CodeQL 在 `2b286298` 通过；旧提交的 Playwright 离线测试失败，修复提交后的新 CI 尚待结果。不能将该修复视为已通过。
+- 下一步：检查新提交 CI/CodeQL；若离线 E2E 仍失败，继续读取 trace 与浏览器缓存状态。npm audit 报告 artifact 已生成，具体漏洞需在可读取 artifact 内容后核验。
