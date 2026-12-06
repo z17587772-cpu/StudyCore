@@ -36,6 +36,7 @@ function App() {
   const [graded, setGraded] = useState(false);
   const [dark, setDark] = useState(initial.dark);
   const [done, setDone] = useState(initial.done);
+  const [questionBank, setQuestionBank] = useState<Question[]>(demoQuestions);
   const [attempts, setAttempts] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -43,7 +44,7 @@ function App() {
   const [filter, setFilter] = useState<"全部" | Subject>("全部");
   const [query, setQuery] = useState("");
   const [showExplanation, setShowExplanation] = useState(false);
-  const question: Question = demoQuestions[questionIndex % demoQuestions.length];
+  const question: Question = questionBank[questionIndex % questionBank.length] ?? demoQuestions[0];
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ dark, done })); } catch { /* Preferences are optional. */ }
@@ -54,8 +55,10 @@ function App() {
     async function hydrateLocalData() {
       try {
         await seedQuestions(database, demoQuestions);
+        const savedQuestions = await database.questions.toArray();
         const summary = await getLearningSummary(database);
         if (active) {
+          setQuestionBank(savedQuestions.length ? savedQuestions : demoQuestions);
           setAttempts(summary.attempts);
           setCorrect(summary.correct);
           setMistakes(summary.mistakes);
@@ -69,7 +72,7 @@ function App() {
     return () => { active = false; };
   }, []);
 
-  const filtered = demoQuestions.filter(item =>
+  const filtered = questionBank.filter(item =>
     (filter === "全部" || item.subject === filter) &&
     `${item.subject} ${item.chapter} ${item.title} ${item.stem}`.toLowerCase().includes(query.toLowerCase()),
   );
@@ -96,7 +99,7 @@ function App() {
     }
   }
   function nextQuestion() {
-    setQuestionIndex(value => (value + 1) % demoQuestions.length);
+    setQuestionIndex(value => (value + 1) % questionBank.length);
     setSelected([]); setGraded(false); setShowExplanation(false);
   }
 
@@ -116,9 +119,10 @@ function App() {
       </header>
 
       {practice ? <section className="practice-view">
-        {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}\n        <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty}</span></div>
-        <div className="progress-track"><span style={{ width: `${(questionIndex + 1) / demoQuestions.length * 100}%` }} /></div>
-        <p className="question-count">演示题 {questionIndex + 1} / {demoQuestions.length}</p>
+        {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}
+        <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty}</span></div>
+        <div className="progress-track"><span style={{ width: `${(questionIndex + 1) / questionBank.length * 100}%` }} /></div>
+        <p className="question-count">题目 {questionIndex + 1} / {questionBank.length}</p>
         <article className="question-card">
           <span className="eyebrow">{question.title}</span><h1>{question.stem}</h1>
           <p className="hint">请选择一个最合适的答案</p>
@@ -129,7 +133,8 @@ function App() {
         <p className="demo-note">当前为演示题；作答与错题记录已保存到本机，正式题库与云同步仍在建设。</p>
       </section> : <div className="page-content">
         {tab === "首页" ? <>
-          {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}\n          <section className="welcome"><div className="welcome-kicker"><i />今日学习空间</div><h1>把今天，变成<br />向前的一天。</h1><p>从一个小目标开始，让每一道题都成为进步的依据。</p><button className="welcome-button" onClick={() => startPractice()}>开始今日练习　→</button><div className="welcome-orb" /></section>
+          {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}
+          <section className="welcome"><div className="welcome-kicker"><i />今日学习空间</div><h1>把今天，变成<br />向前的一天。</h1><p>从一个小目标开始，让每一道题都成为进步的依据。</p><button className="welcome-button" onClick={() => startPractice()}>开始今日练习　→</button><div className="welcome-orb" /></section>
           <section className="stat-grid"><div className="stat-card"><span>累计作答</span><strong>{attempts}<small>道</small></strong><em>本机 IndexedDB 记录</em></div><div className="stat-card"><span>累计正确率</span><strong>{attempts ? Math.round(correct / attempts * 100) : "—"}<small>%</small></strong><em>本机已记录作答的正确率</em></div><div className="stat-card"><span>待复习错题</span><strong>{mistakes}<small>道</small></strong><em>本机未解决错题记录</em></div><div className="stat-card"><span>连续学习</span><strong>—<small>天</small></strong><em>真实记录待接入</em></div></section>
           <section className="section"><div className="section-heading"><div><h2>今日学习计划</h2><p>按计划推进，不必一次完成所有内容</p></div><button className="link-button" onClick={() => setTab("学习")}>全部　›</button></div><div className="task-list">{[{ s: "物理", t: "力的分解与共点力平衡", d: "专题训练 · 中档/拔高" }, { s: "化学", t: "氧化还原反应", d: "薄弱知识点巩固" }, { s: "数学", t: "函数与导数", d: "错题复习 · 变式训练" }].map(item => <div className="task-row" key={item.t}><span className="subject-icon">{item.s[0]}</span><div className="task-copy"><strong>{item.t}</strong><small>{item.s} · {item.d}</small></div><button className={`task-check ${done.includes(item.t) ? "checked" : ""}`} onClick={() => setDone(list => list.includes(item.t) ? list.filter(x => x !== item.t) : [...list, item.t])}>{done.includes(item.t) ? "✓" : "完成"}</button></div>)}</div></section>
           <section className="section"><div className="section-heading"><div><h2>快速进入题库</h2><p>选择科目，开始针对性训练</p></div><button className="link-button" onClick={() => setTab("题库")}>题库　›</button></div><div className="subject-grid">{subjects.map(subject => <button className="subject-card" key={subject} onClick={() => { setTab("题库"); setFilter(subject); }}><span>{subject[0]}</span><strong>{subject}</strong><b>›</b></button>)}</div></section>
@@ -139,7 +144,7 @@ function App() {
           <label className="search-box">⌕<input value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索题目、章节或知识点" /></label>
           <div className="filter-row">{(["全部", ...subjects] as const).map(subject => <button key={subject} className={filter === subject ? "active" : ""} onClick={() => setFilter(subject)}>{subject}</button>)}</div>
           <div className="bank-grid">{[{ title: "真题训练", desc: "高考与地区真题", icon: "真" }, { title: "专题训练", desc: "按知识点集中突破", icon: "专" }, { title: "错题重练", desc: "回顾容易出错的题", icon: "错" }, { title: "难题训练", desc: "中档与拔高训练", icon: "难" }, { title: "实验专项", desc: "实验设计与分析", icon: "实" }, { title: "自定义题库", desc: "按自己的目标组题", icon: "自" }].map(item => <button className="bank-card" key={item.title} onClick={() => startPractice()}><span>{item.icon}</span><div><strong>{item.title}</strong><small>{item.desc}</small></div><b>›</b></button>)}</div>
-          <section className="section"><div className="section-heading"><div><h2>可体验的示例题</h2><p>当前原型内置题目</p></div></div><div className="question-list">{filtered.length ? filtered.map(item => <button className="question-row" key={item.id} onClick={() => startPractice(demoQuestions.findIndex(questionItem => questionItem.id === item.id))}><div><small>{item.subject} · {item.chapter}</small><strong>{item.title}</strong><small>{item.difficulty} · 单选题</small></div><b>›</b></button>) : <div className="empty-state">没有找到匹配题目，试试其他关键词或科目。</div>}</div></section>
+          <section className="section"><div className="section-heading"><div><h2>可体验的示例题</h2><p>当前原型内置题目</p></div></div><div className="question-list">{filtered.length ? filtered.map(item => <button className="question-row" key={item.id} onClick={() => startPractice(questionBank.findIndex(questionItem => questionItem.id === item.id))}><div><small>{item.subject} · {item.chapter}</small><strong>{item.title}</strong><small>{item.difficulty} · 单选题</small></div><b>›</b></button>) : <div className="empty-state">没有找到匹配题目，试试其他关键词或科目。</div>}</div></section>
         </> : null}
         {tab === "学习" ? <>
           <section className="page-intro"><span className="eyebrow">LEARNING SPACE</span><h1>学习中心</h1><p>复习、规划和分析，让训练形成闭环。</p></section>
