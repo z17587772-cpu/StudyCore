@@ -1,4 +1,4 @@
-const CACHE_NAME = "studycore-shell-v1";
+const CACHE_NAME = "studycore-shell-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", event => {
@@ -22,25 +22,24 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) void caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-          return response;
-        })
-        .catch(async () => (await caches.match(request, { ignoreSearch: true })) || (await caches.match("/", { ignoreSearch: true })) || Response.error())
-    );
-    return;
-  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await caches.match(request, { ignoreSearch: request.mode === "navigate" });
+    if (request.mode !== "navigate" && cached) return cached;
 
-  event.respondWith(
-    caches.match(request).then(cached => {
+    try {
+      const response = await fetch(request);
+      if (response.ok) {
+        // Await the write: a page becoming interactive must not race an offline reload.
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch {
       if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response.ok) void caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-        return response;
-      });
-    })
-  );
+      if (request.mode === "navigate") {
+        return (await caches.match("/", { ignoreSearch: true })) || Response.error();
+      }
+      return Response.error();
+    }
+  })());
 });
