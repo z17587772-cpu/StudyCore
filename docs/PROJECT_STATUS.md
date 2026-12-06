@@ -72,3 +72,13 @@
 - 最新 MagicPath revision：`480361068921765888`，build completed。
 - 当前预览使用 Google Fonts 在线字体；正式离线版应优先使用 Android/iOS 系统 CJK 字体，并评估将可许可的 Noto Sans SC 字体子集打包到本地 assets，避免离线时依赖外网。
 - 已完成的是构建与预览图检查；尚未完成用户 Android 真机触控/安全区/软键盘验收。
+
+
+## 当前执行队列（2026-12-07）
+
+1. [M1-02 手机真机验收](https://github.com/z17587772-cpu/StudyCore/issues/4)：优先在 Android Chrome 检查窄屏、安全区、触控、长题干和离线字体。
+2. [M1-03 MagicPath 源码导入 GitHub](https://github.com/z17587772-cpu/StudyCore/issues/5)：将当前原型变成可 clone、可构建、可持续协作的代码仓库。
+3. M2：公式展示验证（KaTeX）与本地数据层 spike（Dexie），需先确认前端工程已进入 GitHub。
+4. M0 仍有原始 V1.0 PDF 二进制归档任务（Issue #1）；开源许可证/版本验证继续跟踪 Issue #3。
+
+**执行原则**：手机体验优先；每个阶段遇到工具/技术限制先评估替代路径；不能完成的项目明确记为阻塞，不伪报完成。
