@@ -46,6 +46,7 @@ test("the app shell remains available after the first visit when offline", async
   });
   await page.reload();
   await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();

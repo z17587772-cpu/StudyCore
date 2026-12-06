@@ -29,7 +29,7 @@ self.addEventListener("fetch", event => {
           if (response.ok) void caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match("/")))
+        .catch(async () => (await caches.match(request, { ignoreSearch: true })) || (await caches.match("/", { ignoreSearch: true })) || Response.error())
     );
     return;
   }
