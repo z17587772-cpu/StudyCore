@@ -15,6 +15,7 @@ export interface MistakeRecord {
   lastWrongAt: number;
   lastCorrectAt?: number;
   resolved: 0 | 1;
+  resolvedAt?: number;
 }
 
 export interface StudyTaskRecord {
@@ -118,4 +119,39 @@ export async function getLearningSummary(
     target.attempts.where("isCorrect").equals(1).count(),
   ]);
   return { attempts, mistakes, correct };
+}
+
+
+/**
+ * Mark a mistake as mastered only after the learner explicitly confirms it.
+ * A correct attempt alone never resolves a mistake automatically.
+ */
+export async function setMistakeResolved(
+  target: StudyCoreDatabase,
+  questionId: string,
+  resolved: boolean,
+  resolvedAt = Date.now(),
+): Promise<boolean> {
+  return target.transaction("rw", target.mistakes, async () => {
+    const previous = await target.mistakes.get(questionId);
+    if (!previous) return false;
+    await target.mistakes.put({
+      ...previous,
+      resolved: resolved ? 1 : 0,
+      resolvedAt: resolved ? resolvedAt : undefined,
+    });
+    return true;
+  });
+}
+
+/** Returns unresolved mistakes, newest first, with their question when available. */
+export async function getUnresolvedMistakes(
+  target: StudyCoreDatabase,
+): Promise<Array<{ mistake: MistakeRecord; question: Question | undefined }>> {
+  const mistakes = await target.mistakes.where("resolved").equals(0).toArray();
+  mistakes.sort((a, b) => b.lastWrongAt - a.lastWrongAt);
+  return Promise.all(mistakes.map(async mistake => ({
+    mistake,
+    question: await target.questions.get(mistake.questionId),
+  })));
 }
