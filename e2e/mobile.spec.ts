@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+
+test("mobile navigation and demo answering flow work", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await expect(nav).toBeVisible();
+  await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+
+  await nav.getByRole("button", { name: "题库" }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await expect(nav).toHaveCount(0);
+  await page.getByRole("button", { name: /B.*10 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByText("回答正确")).toBeVisible();
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
+});
+
+for (const width of [320, 360, 390, 430]) {
+  test(`no horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const widthCheck = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    expect(widthCheck.document).toBeLessThanOrEqual(widthCheck.viewport);
+    expect(widthCheck.body).toBeLessThanOrEqual(widthCheck.viewport);
+    await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "题库" }).click();
+    const bankWidths = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+    }));
+    expect(bankWidths.document).toBeLessThanOrEqual(bankWidths.viewport);
+  });
+}
