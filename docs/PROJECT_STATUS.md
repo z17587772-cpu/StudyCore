@@ -106,3 +106,21 @@
   - https://github.com/z17587772-cpu/StudyCore/actions/runs/47673750826
 - 该 CI 运行包含 `npm install`、`npm test`、`npm run build`；这证明当前提交通过了 CI，不等同于 Android 真机验收。
 - 由于后续若再改代码会产生新 head，任何代码变更后必须重新检查最新提交的 checks。
+
+
+## 2026-12-07 — 自动化测试与安全扫描补充
+
+- 新增 Playwright 手机端 E2E：`playwright.config.ts`、`e2e/mobile.spec.ts`。
+- 测试覆盖：390px 导航与答题流程；320/360/390/430px 首页和题库无横向溢出。
+- CI 增加 Chromium 安装与 `npm run test:e2e`。
+- 已加入 CodeQL JavaScript/TypeScript 静态分析和 Dependabot 每周依赖更新。
+- 跟踪任务：
+  - #6 Playwright 手机 E2E：https://github.com/z17587772-cpu/StudyCore/issues/6
+  - #7 Dexie 本地数据库：https://github.com/z17587772-cpu/StudyCore/issues/7
+  - #8 KaTeX 公式渲染：https://github.com/z17587772-cpu/StudyCore/issues/8
+  - #9 Motion/SVG/Canvas 教学动画：https://github.com/z17587772-cpu/StudyCore/issues/9
+  - #10 Supabase 云端账号/备份/同步：https://github.com/z17587772-cpu/StudyCore/issues/10
+  - #11 产品分析与错误监控：https://github.com/z17587772-cpu/StudyCore/issues/11
+  - #12 CodeQL/Dependabot：https://github.com/z17587772-cpu/StudyCore/issues/12
+- 最新分支提交：`ef22b09e29bc127a47bb2c28cef2cf2e3560e43c`；CI 与 CodeQL 正在排队/运行，需以最终结果为准。
+- MagicPath 外部 API 配额耗尽，无法从画布进一步导出。GitHub 源码迁移与后续交互以可复现工程为主；原型视觉对齐仍需后续复核。

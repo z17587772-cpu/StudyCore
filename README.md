@@ -12,7 +12,8 @@
 - 本机演示状态保存（localStorage）
 - 题目领域类型与评分函数初版
 - Vitest 单元测试初版
-- GitHub Actions 构建与测试工作流
+- GitHub Actions 构建、Vitest 与 Playwright 手机端 E2E 工作流
+- CodeQL 静态分析与 Dependabot 周期依赖更新
 
 ### 尚未接入
 Dexie/IndexedDB、正式题库、错题复习算法、真实统计、云同步、用户认证、AI 服务、KaTeX、动画实验、错误监控和 Android 原生封装。演示题与本机演示统计不能当作正式数据。
@@ -26,6 +27,7 @@ npm install
 npm run dev
 npm test
 npm run build
+npm run test:e2e
 ```
 
 ## 目录
