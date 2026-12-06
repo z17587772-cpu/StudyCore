@@ -36,3 +36,18 @@ for (const width of [320, 360, 390, 430]) {
     expect(bankWidths.document).toBeLessThanOrEqual(bankWidths.viewport);
   });
 }
+
+test("the app shell remains available after the first visit when offline", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(async () => {
+    if (!("serviceWorker" in navigator)) throw new Error("Service workers are unavailable");
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+  await context.setOffline(false);
+});
