@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { demoQuestions } from "./data/demoQuestions";
 import { gradeQuestion, type Question, type Subject } from "./domain/question";
-import { database, getLearningSummary, recordAttempt, seedQuestions } from "./data/localDatabase";
+import { database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved } from "./data/localDatabase";
 
 type Tab = "首页" | "题库" | "学习" | "我的";
 type PersistedState = { dark: boolean; done: string[] };
@@ -44,6 +44,9 @@ function App() {
   const [filter, setFilter] = useState<"全部" | Subject>("全部");
   const [query, setQuery] = useState("");
   const [showExplanation, setShowExplanation] = useState(false);
+  const [mistakeBookOpen, setMistakeBookOpen] = useState(false);
+  const [mistakeItems, setMistakeItems] = useState<Awaited<ReturnType<typeof getUnresolvedMistakes>>>([]);
+  const [mistakeLoading, setMistakeLoading] = useState(false);
   const question: Question = questionBank[questionIndex % questionBank.length] ?? demoQuestions[0];
 
   useEffect(() => {
@@ -102,6 +105,32 @@ function App() {
     setQuestionIndex(value => (value + 1) % questionBank.length);
     setSelected([]); setGraded(false); setShowExplanation(false);
   }
+  async function openMistakeBook() {
+    setMistakeBookOpen(true);
+    setMistakeLoading(true);
+    try {
+      setMistakeItems(await getUnresolvedMistakes(database));
+      setStorageError("");
+    } catch {
+      setStorageError("读取本机错题失败，请检查浏览器存储权限。");
+    } finally {
+      setMistakeLoading(false);
+    }
+  }
+  async function markMistakeMastered(questionId: string) {
+    try {
+      await setMistakeResolved(database, questionId, true);
+      const [items, summary] = await Promise.all([
+        getUnresolvedMistakes(database),
+        getLearningSummary(database),
+      ]);
+      setMistakeItems(items);
+      setMistakes(summary.mistakes);
+      setStorageError("");
+    } catch {
+      setStorageError("更新错题掌握状态失败，请稍后重试。");
+    }
+  }
 
   return <div className={`app-shell ${dark ? "theme-dark" : ""}`}>
     <aside className="sidebar">
@@ -148,7 +177,8 @@ function App() {
         </> : null}
         {tab === "学习" ? <>
           <section className="page-intro"><span className="eyebrow">LEARNING SPACE</span><h1>学习中心</h1><p>复习、规划和分析，让训练形成闭环。</p></section>
-          <div className="learning-grid">{[{ title: "错题与难题", desc: "集中管理错题，记录错误原因", icon: "错" }, { title: "学习计划", desc: "安排每日任务，跟踪完成进度", icon: "计" }, { title: "学习统计", desc: "观察训练表现与知识点变化", icon: "统" }, { title: "AI 学习助手", desc: "答疑、分析与生成针对性训练", icon: "AI" }].map(item => <button className="learning-card" key={item.title}><span>{item.icon}</span><strong>{item.title}</strong><small>{item.desc}</small><em>规划中</em></button>)}</div>
+          {mistakeBookOpen ? <section className="section mistake-book" aria-label="错题本"><div className="section-heading"><div><h2>待复习错题</h2><p>答对一次不会自动移出；由你确认是否真正掌握</p></div><button className="link-button" onClick={() => setMistakeBookOpen(false)}>收起　⌃</button></div>{mistakeLoading ? <div className="empty-state">正在读取本机错题…</div> : mistakeItems.length ? <div className="mistake-review-list">{mistakeItems.map(({ mistake, question: savedQuestion }) => <article className="mistake-review-card" key={mistake.questionId}><div className="mistake-review-meta"><span>{savedQuestion ? `${savedQuestion.subject} · ${savedQuestion.chapter}` : "题目内容暂不可用"}</span><span>错过 {mistake.wrongCount} 次</span></div><strong>{savedQuestion?.title ?? mistake.questionId}</strong><p>{savedQuestion?.stem ?? "原题可能已被移除。"}</p><small>最近错误：{new Date(mistake.lastWrongAt).toLocaleString()}</small><button className="task-check" onClick={() => void markMistakeMastered(mistake.questionId)}>已掌握</button></article>)}</div> : <div className="empty-state">目前没有待复习错题。完成练习后，答错的题目会自动出现在这里。</div>}</section> : null}
+          <div className="learning-grid">{[{ title: "错题与难题", desc: "集中管理错题，记录错误原因", icon: "错" }, { title: "学习计划", desc: "安排每日任务，跟踪完成进度", icon: "计" }, { title: "学习统计", desc: "观察训练表现与知识点变化", icon: "统" }, { title: "AI 学习助手", desc: "答疑、分析与生成针对性训练", icon: "AI" }].map(item => <button className="learning-card" key={item.title} onClick={item.title === "错题与难题" ? () => void openMistakeBook() : undefined}><span>{item.icon}</span><strong>{item.title}</strong><small>{item.desc}</small><em>{item.title === "错题与难题" ? "打开错题本" : "规划中"}</em></button>)}</div>
           <div className="info-panel"><strong>学习闭环正在搭建</strong><p>先完成真实答题记录与本地保存，再逐步接入错题复习、学习计划和智能分析。这里不会用模拟数据冒充真实学习成果。</p></div>
         </> : null}
         {tab === "我的" ? <>
