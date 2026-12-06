@@ -13,7 +13,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - name: Install dependencies
+        run: |
+          npm install || {
+            log_file="$(ls -t ~/.npm/_logs/*-debug-0.log 2>/dev/null | head -n 1)"
+            if [ -n "$log_file" ]; then tail -n 120 "$log_file"; fi
+            exit 1
+          }
       - name: Audit dependency tree
         run: |
           npm audit --json > npm-audit.json || true
