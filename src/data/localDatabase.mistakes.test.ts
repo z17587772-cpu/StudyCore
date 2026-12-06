@@ -22,7 +22,9 @@ afterEach(async () => {
     target.close();
     await target.delete();
   }));
+});
 
+describe("StudyCore local mistake review", () => {
   it("requires explicit learner confirmation to resolve a mistake and allows reopening it", async () => {
     const target = makeDatabase();
     await seedQuestions(target, demoQuestions);
@@ -41,6 +43,11 @@ afterEach(async () => {
     expect(await getLearningSummary(target)).toMatchObject({ mistakes: 1 });
   });
 
+  it("returns false when resolving a question without a mistake record", async () => {
+    const target = makeDatabase();
+    expect(await setMistakeResolved(target, "missing", true, 500)).toBe(false);
+  });
+
   it("lists unresolved mistakes newest first and includes their question", async () => {
     const target = makeDatabase();
     await seedQuestions(target, demoQuestions);
@@ -50,53 +57,5 @@ afterEach(async () => {
     const items = await getUnresolvedMistakes(target);
     expect(items.map(item => item.mistake.questionId)).toEqual(["chem-001", "phy-001"]);
     expect(items[0].question?.subject).toBe("化学");
-  });
-
-});
-
-describe("StudyCore local database", () => {
-  it("seeds demo questions idempotently without overwriting existing rows", async () => {
-    const target = makeDatabase();
-    await seedQuestions(target, demoQuestions);
-    await target.questions.update("phy-001", { title: "用户修改后的标题" });
-    await seedQuestions(target, demoQuestions);
-
-    expect(await target.questions.count()).toBe(demoQuestions.length);
-    expect((await target.questions.get("phy-001"))?.title).toBe("用户修改后的标题");
-  });
-
-  it("stores attempts and creates an unresolved mistake after a wrong answer", async () => {
-    const target = makeDatabase();
-    await recordAttempt(target, "phy-001", ["A"], false, 100);
-    await recordAttempt(target, "phy-001", ["C"], false, 200);
-
-    expect(await target.attempts.count()).toBe(2);
-    expect(await target.mistakes.get("phy-001")).toMatchObject({
-      wrongCount: 2,
-      lastWrongAt: 200,
-      resolved: 0,
-    });
-    expect(await getLearningSummary(target)).toEqual({
-      attempts: 2,
-      mistakes: 1,
-      correct: 0,
-    });
-  });
-
-  it("keeps a mistake in review after one later correct answer", async () => {
-    const target = makeDatabase();
-    await recordAttempt(target, "chem-001", ["A"], false, 100);
-    await recordAttempt(target, "chem-001", ["B"], true, 300);
-
-    expect(await target.mistakes.get("chem-001")).toMatchObject({
-      wrongCount: 1,
-      resolved: 0,
-      lastCorrectAt: 300,
-    });
-    expect(await getLearningSummary(target)).toEqual({
-      attempts: 2,
-      mistakes: 1,
-      correct: 1,
-    });
   });
 });
