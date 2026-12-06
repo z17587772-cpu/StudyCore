@@ -52,3 +52,23 @@ test("the app shell remains available after the first visit when offline", async
   await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
   await context.setOffline(false);
 });
+
+
+test("local mistake book lists a wrong answer and lets the learner confirm mastery", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await nav.getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await page.getByRole("button", { name: /A.*5 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByText("再理解一下")).toBeVisible();
+
+  await page.getByRole("button", { name: /退出练习/ }).click();
+  await nav.getByRole("button", { name: /学习/ }).click();
+  await page.getByRole("button", { name: /错题与难题/ }).click();
+  await expect(page.getByRole("heading", { name: "待复习错题" })).toBeVisible();
+  await expect(page.getByText(/物体在三个共点力作用下/)).toBeVisible();
+  await page.getByRole("button", { name: "已掌握" }).click();
+  await expect(page.getByText(/目前没有待复习错题/)).toBeVisible();
+});
