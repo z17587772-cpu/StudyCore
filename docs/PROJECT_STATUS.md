@@ -96,3 +96,13 @@
 - MagicPath 外部 API 配额已耗尽，当前无法继续调用远端导出/编辑；本轮通过已审查原型结构与源代码上下文建立 GitHub 工程替代迁移，不宣称是 MagicPath ZIP 导出。
 - 插件候选已向用户提供连接入口：Supabase（云数据库/Auth/Storage）、PostHog（产品分析与错误追踪）、Figma（设计协作）；均未视为已连接。
 - 下一步：检查 GitHub Actions 首次运行结果；添加 Playwright 手机 E2E；再实现 Dexie 本地数据层。
+
+
+### CI 复核结果（2026-12-07）
+- 最新 PR head：`155c2cb50c23e0ec66568443424b9a74db735156`。
+- GitHub Actions `verify` 在 push 与 pull_request 两次触发均报告 `completed / success`。
+- 运行记录：
+  - https://github.com/z17587772-cpu/StudyCore/actions/runs/47673749026
+  - https://github.com/z17587772-cpu/StudyCore/actions/runs/47673750826
+- 该 CI 运行包含 `npm install`、`npm test`、`npm run build`；这证明当前提交通过了 CI，不等同于 Android 真机验收。
+- 由于后续若再改代码会产生新 head，任何代码变更后必须重新检查最新提交的 checks。
