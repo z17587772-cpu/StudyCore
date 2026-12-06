@@ -41,3 +41,12 @@
 2. 把原始 PDF 二进制文件补充到 docs/plans。
 3. 获取并检查现有 V0.1 原型源码后，决定是否完全沿用当前 React 技术栈。
 4. M0 验收后建立 M1 的实现计划和 UI 原型任务。
+
+
+## 2026-12-07 补充：V0.1 原型已定位
+
+- 找到 MagicPath 项目「StudyCore 智能高考学习系统」（项目 ID: `480352034239942656`），组件「StudyCore 可交互产品原型」（组件 ID: `480352069983809536`）。
+- 已完成源码层面审查，记录在 [PROTOTYPE_AUDIT.md](PROTOTYPE_AUDIT.md)。保留 UI 骨架；不将单文件 demo 直接当作生产代码。
+- M1 Issue：[#2](https://github.com/z17587772-cpu/StudyCore/issues/2)。开源验证 Issue：[#3](https://github.com/z17587772-cpu/StudyCore/issues/3)。M0 归档 Issue：[#1](https://github.com/z17587772-cpu/StudyCore/issues/1)。
+- 原型的关键缺口：两道硬编码题、单选状态、静态统计、无真实题库/本地持久化/同步/AI/公式动画。
+- Star 限制仍存在：当前 GitHub 工具集没有 star repository 写操作；研究清单已入库，点星需要通过 GitHub 页面手动完成。
