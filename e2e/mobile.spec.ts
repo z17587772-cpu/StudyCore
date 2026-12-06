@@ -103,6 +103,9 @@ test("KaTeX formulas stay inside the mobile viewport", async ({ page }) => {
   await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "题库" }).click();
   await page.getByRole("button", { name: /共点力平衡/ }).click();
   await expect(page.locator(".katex").first()).toBeVisible();
+  await page.getByRole("button", { name: /B.*10 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.locator(".math-expression-display").first()).toBeVisible();
   const layout = await page.evaluate(() => ({
     viewport: window.innerWidth,
     document: document.documentElement.scrollWidth,
