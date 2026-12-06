@@ -69,6 +69,21 @@ test("local mistake book lists a wrong answer and lets the learner confirm maste
   await page.getByRole("button", { name: /错题与难题/ }).click();
   await expect(page.getByRole("heading", { name: "待复习错题" })).toBeVisible();
   await expect(page.getByText(/物体在三个共点力作用下/)).toBeVisible();
+  const reflection = page.getByRole("textbox", { name: "错题复盘" });
+  await reflection.fill("漏看了合力方向；先画受力图再判断。");
+  await page.getByRole("button", { name: "保存复盘" }).click();
+  await expect(page.getByText("复盘已保存到本机。")).toBeVisible();
+
+  await page.reload();
+  const reloadedNav = page.getByRole("navigation", { name: "主导航" });
+  await reloadedNav.getByRole("button", { name: /学习/ }).click();
+  await page.getByRole("button", { name: /错题与难题/ }).click();
+  await expect(page.getByRole("textbox", { name: "错题复盘" })).toHaveValue("漏看了合力方向；先画受力图再判断。");
+  await page.getByRole("button", { name: "重新练习" }).click();
+  await expect(page.getByRole("heading", { name: /物体在三个共点力作用下/ })).toBeVisible();
+  await page.getByRole("button", { name: /退出练习/ }).click();
+  await reloadedNav.getByRole("button", { name: /学习/ }).click();
+  await page.getByRole("button", { name: /错题与难题/ }).click();
   await page.getByRole("button", { name: "已掌握" }).click();
   await expect(page.getByText(/目前没有待复习错题/)).toBeVisible();
 });

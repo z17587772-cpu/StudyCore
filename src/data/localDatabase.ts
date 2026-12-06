@@ -16,6 +16,7 @@ export interface MistakeRecord {
   lastCorrectAt?: number;
   resolved: 0 | 1;
   resolvedAt?: number;
+  reflection?: string;
 }
 
 export interface StudyTaskRecord {
@@ -102,10 +103,12 @@ export async function recordAttempt(
     }
 
     await target.mistakes.put({
+      ...previous,
       questionId,
       wrongCount: (previous?.wrongCount ?? 0) + 1,
       lastWrongAt: answeredAt,
       resolved: 0,
+      resolvedAt: undefined,
     });
   });
 }
@@ -140,6 +143,20 @@ export async function setMistakeResolved(
       resolved: resolved ? 1 : 0,
       resolvedAt: resolved ? resolvedAt : undefined,
     });
+    return true;
+  });
+}
+
+/** Save a learner-authored reflection without requiring a cloud connection. */
+export async function setMistakeReflection(
+  target: StudyCoreDatabase,
+  questionId: string,
+  reflection: string,
+): Promise<boolean> {
+  return target.transaction("rw", target.mistakes, async () => {
+    const previous = await target.mistakes.get(questionId);
+    if (!previous) return false;
+    await target.mistakes.put({ ...previous, reflection: reflection.trim() });
     return true;
   });
 }

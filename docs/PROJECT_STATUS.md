@@ -178,3 +178,15 @@
 - 用户可显式点击「已掌握」将错题归档；不会因单次答对自动移出；数据仍保存在 IndexedDB。
 - 增加 Playwright 手机端完整流程：答错 → 打开错题本 → 查看题干 → 确认掌握 → 空状态。
 - 以上 UI 与 E2E 修改已提交；需等待最新 head 的 CI/CodeQL 结果。真机体验仍需 Android 设备验收。
+
+
+## 2026-12-07 — 最新执行总览复核与 M7 错题闭环推进
+
+- 最新分支 head `0b70db2c8c38eb9aeb6f616de5d6931e1e819601` 已复核：CI run `47711761977` 全部成功，包含 `npm test`、`npm run build`、Playwright Chromium 安装及 `npm run test:e2e`；CodeQL run `47711761963` 成功。
+- PR #5 描述已更正为真实验证状态，仍保持 Draft；Android 真机验收与代码审查未完成，不合并。
+- 计划表核对：工程骨架/本地数据库/错题列表已落地；错题复盘与原题重练属于 M7 错题本闭环，已建立 Issue #13（M7-01）。
+- 新分支 `feature/mistake-review-loop` 从已验证 head 派生，实施错题复盘文本本地持久化、重新练习入口和自动化测试；本分支完成后独立 PR，避免与主线并行编辑冲突。
+- 云端边界保持不变：不创建 Supabase 项目、不发送 PostHog 事件。
+- 实现提交 `1f321525c8072b5b5b54c6571189a64fec207078` 的 CI run `47712246596` 已完整成功：Vitest、生产构建、Playwright Chromium 安装及手机端 E2E 均通过；CodeQL run `47712246621` 也成功。
+- CI 已生成并上传 npm audit 报告 artifact；其中具体依赖漏洞尚未逐项核实，不能仅凭报告生成就判定依赖安全。
+- Android 真机验收仍需用户设备参与；PR #14 保持 Draft。
