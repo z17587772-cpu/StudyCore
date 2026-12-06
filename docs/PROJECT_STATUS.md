@@ -124,3 +124,29 @@
   - #12 CodeQL/Dependabot：https://github.com/z17587772-cpu/StudyCore/issues/12
 - 最新分支提交：`ef22b09e29bc127a47bb2c28cef2cf2e3560e43c`；CI 与 CodeQL 正在排队/运行，需以最终结果为准。
 - MagicPath 外部 API 配额耗尽，无法从画布进一步导出。GitHub 源码迁移与后续交互以可复现工程为主；原型视觉对齐仍需后续复核。
+
+
+## 2026-12-07 — 本地数据层与离线手机 PWA
+
+### 已实现（分支待 PR 验证）
+- 增加 Dexie 4.4.7 + IndexedDB；数据库 schema v1 包含 questions、attempts、mistakes、studyTasks、syncQueue。
+- 演示题幂等写入 IndexedDB；题库读取改为本机数据库。
+- 每次提交答案写入作答记录；错误答案累积错题次数，后续一次答对只记录最近正确时间，不自动删除错题，避免一次答对就误判为掌握。
+- 本机正确率根据正确作答次数 / 总作答次数计算；错题数按未解决题目计数。
+- 主题和界面偏好仍保留 localStorage；学习记录迁入 IndexedDB。
+- fake-indexeddb 6.2.9 用于数据库单元测试，覆盖幂等种题、错误累计、作答统计。
+- 增加 PWA manifest、SVG 图标、生产环境 Service Worker；首访后缓存应用外壳，支持离线重新打开。
+- Playwright 切换到生产预览服务器，增加离线启动测试。
+- CI 增加 npm audit JSON 报告 artifact，避免只看到漏洞数量而看不到受影响包。
+
+### 当前验证
+- 在早期提交中发现并修正两个问题：IndexedDB 不支持将 boolean 作为索引键；Vite 的 import.meta.env 类型缺少客户端声明。
+- 上一轮 CI 曾因上述问题失败；随后修复后，最新 head `e91f08d907c452da73ba59d0de9f83534b67c5d0` 的 CI/CodeQL 正在执行。
+- 不将早期失败隐藏：当前必须以最新 head 的 CI、Playwright 和 CodeQL 结果为准。
+- npm install 先前报告 3 个依赖漏洞（1 moderate、2 critical）；新增 audit 详情报告后再逐个核对，禁止直接使用 `npm audit fix --force` 造成破坏性升级。
+
+### 外部服务连接状态
+- Supabase：账号可访问，但目前没有任何项目；创建云项目前需要用户确认组织与费用。
+- PostHog：当前可访问的项目为 Default project；未将项目 token 写入仓库或前端，等待用户确认是否用于 StudyCore。
+- Figma：连接可访问，但账号 seat 为 View；目前不能写入或创建设计文件。代码与 GitHub 仍是界面实现事实来源。
+- Context：共享项目摘要已更新，跨助手继续以 GitHub 状态为准。
