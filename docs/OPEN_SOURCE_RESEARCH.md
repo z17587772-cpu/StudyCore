@@ -122,3 +122,14 @@ npx cap add android
 ## 集成顺序
 
 M2：KaTeX → M3：Dexie → M7：ts-fsrs → M10：Capacitor。MathLive 由实际公式输入需求触发。H5P/Exameow 只作研究，不进入初始依赖。
+
+
+## 2026-12-07 官方文档核验补充
+
+- Dexie 官方文档的安装命令为 `npm install dexie`；仓库页面标注 Apache-2.0。参考：https://dexie.org/docs/Download 、https://github.com/dexie/Dexie.js
+- KaTeX 官方仓库提供 `katex.render` 与 `katex.renderToString`；使用时需同时加载 CSS 和字体文件；仓库标注 MIT。参考：https://github.com/KaTeX/KaTeX
+- ts-fsrs 当前 v6 安装说明要求 Node.js >=24；npm 页面当前显示 6.0.1。项目后端运行时需考虑 Node 24 基线，安装前锁定版本。参考：https://github.com/open-spaced-repetition/ts-fsrs 、https://www.npmjs.com/package/ts-fsrs
+- Capacitor 当前文档要求 Node.js 24+；Android 平台需 Android Studio 与 Android SDK，v8 文档列出 Android API 24+。将 Capacitor 延后到 M10，避免为尚未验证的原型提前引入 Android 工具链。参考：https://capacitorjs.com/docs/getting-started/environment-setup 、https://capacitorjs.com/docs/v8/android
+- Capacitor 可加入现有 Web 项目，但要求 package.json、独立 web assets 目录及含 head 的 index.html；基本流程是安装 core/cli、npx cap init、安装 @capacitor/android、npx cap add android、npx cap sync。参考：https://capacitorjs.com/docs/getting-started
+
+> 版本与环境要求会随主版本变化；本节是核验日期的快照，不替代依赖锁文件和 CI 环境检查。
