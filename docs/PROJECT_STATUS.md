@@ -50,3 +50,16 @@
 - M1 Issue：[#2](https://github.com/z17587772-cpu/StudyCore/issues/2)。开源验证 Issue：[#3](https://github.com/z17587772-cpu/StudyCore/issues/3)。M0 归档 Issue：[#1](https://github.com/z17587772-cpu/StudyCore/issues/1)。
 - 原型的关键缺口：两道硬编码题、单选状态、静态统计、无真实题库/本地持久化/同步/AI/公式动画。
 - Star 限制仍存在：当前 GitHub 工具集没有 star repository 写操作；研究清单已入库，点星需要通过 GitHub 页面手动完成。
+
+
+## 2026-12-07 — M1 手机优先原型优化
+
+- 用户明确：StudyCore 主要服务手机；桌面端为响应式次要体验。
+- MagicPath 组件 `480352069983809536` 已提交新修订 `480359063587266560`，构建状态 completed。
+- 手机布局：底部四栏导航；答题时隐藏主导航；答题操作区贴近底部；safe-area inset；360px 以下压缩布局；760px 以上显示桌面侧栏。
+- 交互：题库关键词搜索、科目筛选、示例题进入答题、选择/提交/解析/下一题、今日任务完成状态。
+- 本地状态：仅将演示任务状态、演示答题次数和主题偏好写入 localStorage；不等于正式题目持久化或离线数据库。
+- 真实性：将未接入的正确率、错题量、连续学习天数显示为占位符，不再显示伪造的统计数字。
+- 新增手机优先验收规范：`docs/MOBILE_UX_GUIDELINES.md`。
+- 未完成：真实手机真机验收、IndexedDB/Dexie、本地题目/答题模型、离线题包、FSRS、同步、AI。当前构建完成不代表这些模块已实现。
+- 下一步：先取得手机端预览并在 Android Chrome 检查窄屏/安全区/长题干，再拆分答题领域逻辑，建立 Dexie 本地数据层。
