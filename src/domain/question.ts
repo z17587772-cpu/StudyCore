@@ -26,7 +26,8 @@ export function gradeQuestion(question: Question, selected: string[]): boolean {
     throw new Error(`Scoring is not implemented for question type: ${question.type}`);
   }
   const expected = [...question.answer].sort();
-  const actual = [...new Set(selected)].sort();
+  if (selected.length !== new Set(selected).size) return false;
+  const actual = [...selected].sort();
   return expected.length === actual.length && expected.every((value, index) => value === actual[index]);
 }
 
