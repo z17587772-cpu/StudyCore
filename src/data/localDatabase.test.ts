@@ -51,19 +51,19 @@ describe("StudyCore local database", () => {
     });
   });
 
-  it("marks a mistake resolved after a later correct answer", async () => {
+  it("keeps a mistake in review after one later correct answer", async () => {
     const target = makeDatabase();
     await recordAttempt(target, "chem-001", ["A"], false, 100);
     await recordAttempt(target, "chem-001", ["B"], true, 300);
 
     expect(await target.mistakes.get("chem-001")).toMatchObject({
       wrongCount: 1,
-      resolved: 1,
+      resolved: 0,
       lastCorrectAt: 300,
     });
     expect(await getLearningSummary(target)).toEqual({
       attempts: 2,
-      mistakes: 0,
+      mistakes: 1,
       correct: 1,
     });
   });

@@ -5,7 +5,7 @@ export interface AttemptRecord {
   id?: number;
   questionId: string;
   selectedAnswer: string[];
-  isCorrect: boolean;
+  isCorrect: 0 | 1;
   answeredAt: number;
 }
 
@@ -53,7 +53,7 @@ export class StudyCoreDatabase extends Dexie {
       questions: "id, subject, chapter, type, difficulty",
       attempts: "++id, questionId, answeredAt, isCorrect",
       mistakes: "questionId, resolved, lastWrongAt",
-      studyTasks: "id, subject, completed, updatedAt",
+      studyTasks: "id, subject, updatedAt",
       syncQueue: "++id, entityType, entityId, createdAt, &idempotencyKey",
     });
   }
@@ -84,7 +84,7 @@ export async function recordAttempt(
     await target.attempts.add({
       questionId,
       selectedAnswer: [...selectedAnswer],
-      isCorrect,
+      isCorrect: isCorrect ? 1 : 0,
       answeredAt,
     });
 
@@ -93,7 +93,7 @@ export async function recordAttempt(
       if (previous) {
         await target.mistakes.put({
           ...previous,
-          resolved: 1,
+          resolved: previous.resolved,
           lastCorrectAt: answeredAt,
         });
       }
