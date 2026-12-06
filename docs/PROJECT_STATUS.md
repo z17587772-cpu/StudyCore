@@ -63,3 +63,12 @@
 - 新增手机优先验收规范：`docs/MOBILE_UX_GUIDELINES.md`。
 - 未完成：真实手机真机验收、IndexedDB/Dexie、本地题目/答题模型、离线题包、FSRS、同步、AI。当前构建完成不代表这些模块已实现。
 - 下一步：先取得手机端预览并在 Android Chrome 检查窄屏/安全区/长题干，再拆分答题领域逻辑，建立 Dexie 本地数据层。
+
+
+### M1 字体渲染复核补充（2026-12-07）
+
+- 首次预览发现中文缺字形，出现方框；未将首次构建误判为验收通过。
+- 已加入 Noto Sans SC Web Font，并复查第二次预览：中文标题、导航、卡片与说明文字正常显示。
+- 最新 MagicPath revision：`480361068921765888`，build completed。
+- 当前预览使用 Google Fonts 在线字体；正式离线版应优先使用 Android/iOS 系统 CJK 字体，并评估将可许可的 Noto Sans SC 字体子集打包到本地 assets，避免离线时依赖外网。
+- 已完成的是构建与预览图检查；尚未完成用户 Android 真机触控/安全区/软键盘验收。
