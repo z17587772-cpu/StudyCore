@@ -18,6 +18,7 @@ StudyCore 面向个人高考备考，目标是把刷题、错题复习、学习�
 - [产品需求 PRD](docs/PRD.md)
 - [技术架构](docs/ARCHITECTURE.md)
 - [V0.1 原型审查](docs/PROTOTYPE_AUDIT.md)
+- [手机优先设计规范](docs/MOBILE_UX_GUIDELINES.md)
 - [V2.0 项目计划](docs/plans/02-studycore-plan-v2.0.md)
 - [V1.0 原计划与 V2.0 变更说明](docs/PLAN_CHANGELOG.md)
 - [开源项目研究与集成指南](docs/OPEN_SOURCE_RESEARCH.md)
