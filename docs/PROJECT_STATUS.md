@@ -82,3 +82,17 @@
 4. M0 仍有原始 V1.0 PDF 二进制归档任务（Issue #1）；开源许可证/版本验证继续跟踪 Issue #3。
 
 **执行原则**：手机体验优先；每个阶段遇到工具/技术限制先评估替代路径；不能完成的项目明确记为阻塞，不伪报完成。
+
+
+## 2026-12-07 — M1 工程骨架迁移进展
+
+- 创建分支：`feature/mobile-first-app-foundation`。
+- 建立 React + TypeScript + Vite 工程骨架；迁入手机优先四栏导航、首页/题库/学习/我的、演示答题流程和响应式样式。
+- 拆出 `src/domain/question.ts` 题目模型、校验与评分函数；`src/domain/question.test.ts` 添加 Vitest 初始测试。
+- 增加 GitHub Actions workflow：npm install → npm test → npm run build。
+- 修正判题边界：拒绝重复选择项；填空和题组未实现判分时显式报错，不静默给出错误结果。
+- 创建 PR #5（草稿）：https://github.com/z17587772-cpu/StudyCore/pull/5
+- 重要限制：当前执行环境无法运行 npm install/本地浏览器测试；CI workflow 尚未确认运行结果。PR 不可合并，直到 Actions 通过且代码审查完成。
+- MagicPath 外部 API 配额已耗尽，当前无法继续调用远端导出/编辑；本轮通过已审查原型结构与源代码上下文建立 GitHub 工程替代迁移，不宣称是 MagicPath ZIP 导出。
+- 插件候选已向用户提供连接入口：Supabase（云数据库/Auth/Storage）、PostHog（产品分析与错误追踪）、Figma（设计协作）；均未视为已连接。
+- 下一步：检查 GitHub Actions 首次运行结果；添加 Playwright 手机 E2E；再实现 Dexie 本地数据层。
