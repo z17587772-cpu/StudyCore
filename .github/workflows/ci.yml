@@ -15,7 +15,9 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: |
-          npm install || {
+          # Vitest 4 declares optional browser/coverage peer adapters that this project does not use.
+          # Skip peer auto-installation; required direct dependencies (including Vite) remain explicitly installed.
+          npm install --legacy-peer-deps || {
             log_file="$(ls -t ~/.npm/_logs/*-debug-0.log 2>/dev/null | head -n 1)"
             if [ -n "$log_file" ]; then tail -n 120 "$log_file"; fi
             exit 1
