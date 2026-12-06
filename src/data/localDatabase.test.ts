@@ -42,7 +42,7 @@ describe("StudyCore local database", () => {
     expect(await target.mistakes.get("phy-001")).toMatchObject({
       wrongCount: 2,
       lastWrongAt: 200,
-      resolved: false,
+      resolved: 0,
     });
     expect(await getLearningSummary(target)).toEqual({
       attempts: 2,
@@ -58,7 +58,7 @@ describe("StudyCore local database", () => {
 
     expect(await target.mistakes.get("chem-001")).toMatchObject({
       wrongCount: 1,
-      resolved: true,
+      resolved: 1,
       lastCorrectAt: 300,
     });
     expect(await getLearningSummary(target)).toEqual({

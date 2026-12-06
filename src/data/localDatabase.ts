@@ -14,7 +14,7 @@ export interface MistakeRecord {
   wrongCount: number;
   lastWrongAt: number;
   lastCorrectAt?: number;
-  resolved: boolean;
+  resolved: 0 | 1;
 }
 
 export interface StudyTaskRecord {
@@ -93,7 +93,7 @@ export async function recordAttempt(
       if (previous) {
         await target.mistakes.put({
           ...previous,
-          resolved: true,
+          resolved: 1,
           lastCorrectAt: answeredAt,
         });
       }
@@ -104,7 +104,7 @@ export async function recordAttempt(
       questionId,
       wrongCount: (previous?.wrongCount ?? 0) + 1,
       lastWrongAt: answeredAt,
-      resolved: false,
+      resolved: 0,
     });
   });
 }

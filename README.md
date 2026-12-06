@@ -9,14 +9,14 @@
 ### 已有
 - 手机优先首页、题库、学习中心、个人设置四个入口
 - 独立答题页、单选演示题、提交与解析
-- 本机演示状态保存（localStorage）
+- 本机主题/偏好保存（localStorage）；作答与错题保存（Dexie/IndexedDB）
 - 题目领域类型与评分函数初版
 - Vitest 单元测试初版
 - GitHub Actions 构建、Vitest 与 Playwright 手机端 E2E 工作流
 - CodeQL 静态分析与 Dependabot 周期依赖更新
 
 ### 尚未接入
-Dexie/IndexedDB、正式题库、错题复习算法、真实统计、云同步、用户认证、AI 服务、KaTeX、动画实验、错误监控和 Android 原生封装。演示题与本机演示统计不能当作正式数据。
+正式题库、错题复习算法、真实统计、云同步、用户认证、AI 服务、KaTeX、动画实验、错误监控和 Android 原生封装。演示题与本机演示统计不能当作正式数据。
 
 ## 本地开发
 

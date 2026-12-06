@@ -37,6 +37,7 @@ function App() {
   const [dark, setDark] = useState(initial.dark);
   const [done, setDone] = useState(initial.done);
   const [attempts, setAttempts] = useState(0);
+  const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [storageError, setStorageError] = useState("");
   const [filter, setFilter] = useState<"全部" | Subject>("全部");
@@ -45,8 +46,28 @@ function App() {
   const question: Question = demoQuestions[questionIndex % demoQuestions.length];
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ dark, done, attempts })); } catch { /* Storage can be unavailable in private browsing. */ }
-  }, [dark, done, attempts]);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ dark, done })); } catch { /* Preferences are optional. */ }
+  }, [dark, done]);
+
+  useEffect(() => {
+    let active = true;
+    async function hydrateLocalData() {
+      try {
+        await seedQuestions(database, demoQuestions);
+        const summary = await getLearningSummary(database);
+        if (active) {
+          setAttempts(summary.attempts);
+          setCorrect(summary.correct);
+          setMistakes(summary.mistakes);
+          setStorageError("");
+        }
+      } catch {
+        if (active) setStorageError("本机数据库暂不可用，当前作答可能无法保存。请检查浏览器存储权限。");
+      }
+    }
+    void hydrateLocalData();
+    return () => { active = false; };
+  }, []);
 
   const filtered = demoQuestions.filter(item =>
     (filter === "全部" || item.subject === filter) &&
@@ -59,9 +80,20 @@ function App() {
   function startPractice(index = 0) {
     setQuestionIndex(index); setSelected([]); setGraded(false); setShowExplanation(false); setPractice(true);
   }
-  function submitAnswer() {
+  async function submitAnswer() {
     if (!selected.length || graded) return;
-    setGraded(true); setAttempts(value => value + 1);
+    setGraded(true);
+    const isCorrect = gradeQuestion(question, selected);
+    try {
+      await recordAttempt(database, question.id, selected, isCorrect);
+      const summary = await getLearningSummary(database);
+      setAttempts(summary.attempts);
+      setCorrect(summary.correct);
+      setMistakes(summary.mistakes);
+      setStorageError("");
+    } catch {
+      setStorageError("答案已判定，但本次记录未能保存到本机数据库。请检查浏览器存储权限。");
+    }
   }
   function nextQuestion() {
     setQuestionIndex(value => (value + 1) % demoQuestions.length);
@@ -94,11 +126,11 @@ function App() {
           {graded ? <div className={`feedback ${gradeQuestion(question, selected) ? "is-correct" : "is-wrong"}`}><strong>{gradeQuestion(question, selected) ? "回答正确" : "再理解一下"}</strong><span>正确答案：{question.answer.join("、")}</span><p>{question.explanation}</p><button className="text-button" onClick={() => setShowExplanation(value => !value)}>{showExplanation ? "收起完整解析" : "查看完整解析"}</button>{showExplanation ? <div className="explanation-extra">核心方法：先识别题目考查的条件，再将条件转化为对应的物理或化学关系，最后检查结论是否符合题意。</div> : null}</div> : null}
         </article>
         <div className="practice-actions">{graded ? <button className="primary-button" onClick={nextQuestion}>下一题　→</button> : <button className="primary-button" disabled={!selected.length} onClick={submitAnswer}>提交答案</button>}<button className="secondary-button" onClick={leavePractice}>退出练习</button></div>
-        <p className="demo-note">当前为交互原型演示题，正式题库与答题记录将在后续阶段接入。</p>
+        <p className="demo-note">当前为演示题；作答与错题记录已保存到本机，正式题库与云同步仍在建设。</p>
       </section> : <div className="page-content">
         {tab === "首页" ? <>
           {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}\n          <section className="welcome"><div className="welcome-kicker"><i />今日学习空间</div><h1>把今天，变成<br />向前的一天。</h1><p>从一个小目标开始，让每一道题都成为进步的依据。</p><button className="welcome-button" onClick={() => startPractice()}>开始今日练习　→</button><div className="welcome-orb" /></section>
-          <section className="stat-grid"><div className="stat-card"><span>累计作答</span><strong>{attempts}<small>道</small></strong><em>本机 IndexedDB 记录</em></div><div className="stat-card"><span>累计正确率</span><strong>{attempts ? Math.round((attempts - mistakes) / attempts * 100) : "—"}<small>%</small></strong><em>暂按未解决错题估算，后续完善</em></div><div className="stat-card"><span>待复习错题</span><strong>{mistakes}<small>道</small></strong><em>本机未解决错题记录</em></div><div className="stat-card"><span>连续学习</span><strong>—<small>天</small></strong><em>真实记录待接入</em></div></section>
+          <section className="stat-grid"><div className="stat-card"><span>累计作答</span><strong>{attempts}<small>道</small></strong><em>本机 IndexedDB 记录</em></div><div className="stat-card"><span>累计正确率</span><strong>{attempts ? Math.round(correct / attempts * 100) : "—"}<small>%</small></strong><em>本机已记录作答的正确率</em></div><div className="stat-card"><span>待复习错题</span><strong>{mistakes}<small>道</small></strong><em>本机未解决错题记录</em></div><div className="stat-card"><span>连续学习</span><strong>—<small>天</small></strong><em>真实记录待接入</em></div></section>
           <section className="section"><div className="section-heading"><div><h2>今日学习计划</h2><p>按计划推进，不必一次完成所有内容</p></div><button className="link-button" onClick={() => setTab("学习")}>全部　›</button></div><div className="task-list">{[{ s: "物理", t: "力的分解与共点力平衡", d: "专题训练 · 中档/拔高" }, { s: "化学", t: "氧化还原反应", d: "薄弱知识点巩固" }, { s: "数学", t: "函数与导数", d: "错题复习 · 变式训练" }].map(item => <div className="task-row" key={item.t}><span className="subject-icon">{item.s[0]}</span><div className="task-copy"><strong>{item.t}</strong><small>{item.s} · {item.d}</small></div><button className={`task-check ${done.includes(item.t) ? "checked" : ""}`} onClick={() => setDone(list => list.includes(item.t) ? list.filter(x => x !== item.t) : [...list, item.t])}>{done.includes(item.t) ? "✓" : "完成"}</button></div>)}</div></section>
           <section className="section"><div className="section-heading"><div><h2>快速进入题库</h2><p>选择科目，开始针对性训练</p></div><button className="link-button" onClick={() => setTab("题库")}>题库　›</button></div><div className="subject-grid">{subjects.map(subject => <button className="subject-card" key={subject} onClick={() => { setTab("题库"); setFilter(subject); }}><span>{subject[0]}</span><strong>{subject}</strong><b>›</b></button>)}</div></section>
         </> : null}
