@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { demoQuestions } from "./data/demoQuestions";
 import { gradeQuestion, type Question, type Subject } from "./domain/question";
+import { database, getLearningSummary, recordAttempt, seedQuestions } from "./data/localDatabase";
 
 type Tab = "首页" | "题库" | "学习" | "我的";
-type PersistedState = { dark: boolean; done: string[]; attempts: number };
+type PersistedState = { dark: boolean; done: string[] };
 const STORAGE_KEY = "studycore-ui-v1";
 const subjects: Subject[] = ["数学", "物理", "化学", "英语"];
 const nav: { label: Tab; icon: string }[] = [
@@ -14,15 +15,15 @@ const nav: { label: Tab; icon: string }[] = [
 function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { dark: false, done: [], attempts: 0 };
+    if (!raw) return { dark: false, done: [] };
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     return {
       dark: Boolean(parsed.dark),
       done: Array.isArray(parsed.done) ? parsed.done.filter((x): x is string => typeof x === "string") : [],
-      attempts: Number.isFinite(parsed.attempts) ? Math.max(0, Number(parsed.attempts)) : 0,
+
     };
   } catch {
-    return { dark: false, done: [], attempts: 0 };
+    return { dark: false, done: [] };
   }
 }
 
@@ -35,7 +36,9 @@ function App() {
   const [graded, setGraded] = useState(false);
   const [dark, setDark] = useState(initial.dark);
   const [done, setDone] = useState(initial.done);
-  const [attempts, setAttempts] = useState(initial.attempts);
+  const [attempts, setAttempts] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [storageError, setStorageError] = useState("");
   const [filter, setFilter] = useState<"全部" | Subject>("全部");
   const [query, setQuery] = useState("");
   const [showExplanation, setShowExplanation] = useState(false);
@@ -81,7 +84,7 @@ function App() {
       </header>
 
       {practice ? <section className="practice-view">
-        <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty}</span></div>
+        {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}\n        <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty}</span></div>
         <div className="progress-track"><span style={{ width: `${(questionIndex + 1) / demoQuestions.length * 100}%` }} /></div>
         <p className="question-count">演示题 {questionIndex + 1} / {demoQuestions.length}</p>
         <article className="question-card">
@@ -94,8 +97,8 @@ function App() {
         <p className="demo-note">当前为交互原型演示题，正式题库与答题记录将在后续阶段接入。</p>
       </section> : <div className="page-content">
         {tab === "首页" ? <>
-          <section className="welcome"><div className="welcome-kicker"><i />今日学习空间</div><h1>把今天，变成<br />向前的一天。</h1><p>从一个小目标开始，让每一道题都成为进步的依据。</p><button className="welcome-button" onClick={() => startPractice()}>开始今日练习　→</button><div className="welcome-orb" /></section>
-          <section className="stat-grid"><div className="stat-card"><span>今日做题</span><strong>{attempts}<small>道</small></strong><em>本设备演示记录</em></div><div className="stat-card"><span>累计正确率</span><strong>—<small>%</small></strong><em>接入题库后统计</em></div><div className="stat-card"><span>待复习错题</span><strong>—<small>道</small></strong><em>复习模块待接入</em></div><div className="stat-card"><span>连续学习</span><strong>—<small>天</small></strong><em>真实记录待接入</em></div></section>
+          {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}\n          <section className="welcome"><div className="welcome-kicker"><i />今日学习空间</div><h1>把今天，变成<br />向前的一天。</h1><p>从一个小目标开始，让每一道题都成为进步的依据。</p><button className="welcome-button" onClick={() => startPractice()}>开始今日练习　→</button><div className="welcome-orb" /></section>
+          <section className="stat-grid"><div className="stat-card"><span>累计作答</span><strong>{attempts}<small>道</small></strong><em>本机 IndexedDB 记录</em></div><div className="stat-card"><span>累计正确率</span><strong>{attempts ? Math.round((attempts - mistakes) / attempts * 100) : "—"}<small>%</small></strong><em>暂按未解决错题估算，后续完善</em></div><div className="stat-card"><span>待复习错题</span><strong>{mistakes}<small>道</small></strong><em>本机未解决错题记录</em></div><div className="stat-card"><span>连续学习</span><strong>—<small>天</small></strong><em>真实记录待接入</em></div></section>
           <section className="section"><div className="section-heading"><div><h2>今日学习计划</h2><p>按计划推进，不必一次完成所有内容</p></div><button className="link-button" onClick={() => setTab("学习")}>全部　›</button></div><div className="task-list">{[{ s: "物理", t: "力的分解与共点力平衡", d: "专题训练 · 中档/拔高" }, { s: "化学", t: "氧化还原反应", d: "薄弱知识点巩固" }, { s: "数学", t: "函数与导数", d: "错题复习 · 变式训练" }].map(item => <div className="task-row" key={item.t}><span className="subject-icon">{item.s[0]}</span><div className="task-copy"><strong>{item.t}</strong><small>{item.s} · {item.d}</small></div><button className={`task-check ${done.includes(item.t) ? "checked" : ""}`} onClick={() => setDone(list => list.includes(item.t) ? list.filter(x => x !== item.t) : [...list, item.t])}>{done.includes(item.t) ? "✓" : "完成"}</button></div>)}</div></section>
           <section className="section"><div className="section-heading"><div><h2>快速进入题库</h2><p>选择科目，开始针对性训练</p></div><button className="link-button" onClick={() => setTab("题库")}>题库　›</button></div><div className="subject-grid">{subjects.map(subject => <button className="subject-card" key={subject} onClick={() => { setTab("题库"); setFilter(subject); }}><span>{subject[0]}</span><strong>{subject}</strong><b>›</b></button>)}</div></section>
         </> : null}
@@ -114,7 +117,7 @@ function App() {
         {tab === "我的" ? <>
           <section className="page-intro"><span className="eyebrow">PERSONAL SPACE</span><h1>我的</h1><p>管理你的学习偏好与设备设置。</p></section>
           <div className="profile-card"><div className="profile-avatar">S</div><div><strong>我的学习空间</strong><small>个人高考备考工作台</small></div></div>
-          <div className="settings-list"><button onClick={() => setDark(value => !value)}><span><strong>外观模式</strong><small>{dark ? "深色模式" : "浅色模式"}</small></span><b>›</b></button><button onClick={() => { setDone([]); setAttempts(0); }}><span><strong>本机演示数据</strong><small>清除本机原型状态</small></span><b>›</b></button><button><span><strong>数据与隐私</strong><small>正式同步功能将在后续阶段接入</small></span><b>›</b></button><button><span><strong>关于 StudyCore</strong><small>手机优先的个人学习系统</small></span><b>›</b></button></div>
+          <div className="settings-list"><button onClick={() => setDark(value => !value)}><span><strong>外观模式</strong><small>{dark ? "深色模式" : "浅色模式"}</small></span><b>›</b></button><button onClick={() => { setDone([]); void database.transaction("rw", database.attempts, database.mistakes, async () => { await database.attempts.clear(); await database.mistakes.clear(); }).then(() => { setAttempts(0); setMistakes(0); setStorageError(""); }).catch(() => setStorageError("清除本机学习记录失败，请检查浏览器存储权限。")); }}><span><strong>本机演示数据</strong><small>清除本机作答与错题记录</small></span><b>›</b></button><button><span><strong>数据与隐私</strong><small>本机 IndexedDB；云同步尚未连接</small></span><b>›</b></button><button><span><strong>关于 StudyCore</strong><small>手机优先的个人学习系统</small></span><b>›</b></button></div>
         </> : null}
       </div>}
     </main>

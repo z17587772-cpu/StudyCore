@@ -1,0 +1,121 @@
+import Dexie, { type Table } from "dexie";
+import type { Question } from "../domain/question";
+
+export interface AttemptRecord {
+  id?: number;
+  questionId: string;
+  selectedAnswer: string[];
+  isCorrect: boolean;
+  answeredAt: number;
+}
+
+export interface MistakeRecord {
+  questionId: string;
+  wrongCount: number;
+  lastWrongAt: number;
+  lastCorrectAt?: number;
+  resolved: boolean;
+}
+
+export interface StudyTaskRecord {
+  id: string;
+  title: string;
+  subject: string;
+  completed: boolean;
+  updatedAt: number;
+}
+
+export interface SyncQueueRecord {
+  id?: number;
+  entityType: "question" | "attempt" | "mistake" | "studyTask";
+  entityId: string;
+  operation: "upsert" | "delete";
+  createdAt: number;
+  idempotencyKey: string;
+}
+
+export interface LearningSummary {
+  attempts: number;
+  mistakes: number;
+  correct: number;
+}
+
+export class StudyCoreDatabase extends Dexie {
+  questions!: Table<Question, string>;
+  attempts!: Table<AttemptRecord, number>;
+  mistakes!: Table<MistakeRecord, string>;
+  studyTasks!: Table<StudyTaskRecord, string>;
+  syncQueue!: Table<SyncQueueRecord, number>;
+
+  constructor(name = "StudyCore") {
+    super(name);
+    this.version(1).stores({
+      questions: "id, subject, chapter, type, difficulty",
+      attempts: "++id, questionId, answeredAt, isCorrect",
+      mistakes: "questionId, resolved, lastWrongAt",
+      studyTasks: "id, subject, completed, updatedAt",
+      syncQueue: "++id, entityType, entityId, createdAt, &idempotencyKey",
+    });
+  }
+}
+
+export const database = new StudyCoreDatabase();
+
+export async function seedQuestions(
+  target: StudyCoreDatabase,
+  questions: Question[],
+): Promise<void> {
+  await target.transaction("rw", target.questions, async () => {
+    for (const question of questions) {
+      const existing = await target.questions.get(question.id);
+      if (!existing) await target.questions.add(question);
+    }
+  });
+}
+
+export async function recordAttempt(
+  target: StudyCoreDatabase,
+  questionId: string,
+  selectedAnswer: string[],
+  isCorrect: boolean,
+  answeredAt = Date.now(),
+): Promise<void> {
+  await target.transaction("rw", target.attempts, target.mistakes, async () => {
+    await target.attempts.add({
+      questionId,
+      selectedAnswer: [...selectedAnswer],
+      isCorrect,
+      answeredAt,
+    });
+
+    const previous = await target.mistakes.get(questionId);
+    if (isCorrect) {
+      if (previous) {
+        await target.mistakes.put({
+          ...previous,
+          resolved: true,
+          lastCorrectAt: answeredAt,
+        });
+      }
+      return;
+    }
+
+    await target.mistakes.put({
+      questionId,
+      wrongCount: (previous?.wrongCount ?? 0) + 1,
+      lastWrongAt: answeredAt,
+      resolved: false,
+    });
+  });
+}
+
+export async function getLearningSummary(
+  target: StudyCoreDatabase,
+): Promise<LearningSummary> {
+  const [attempts, mistakes, correct] = await Promise.all([
+    target.attempts.count(),
+    target.mistakes.where("resolved").equals(0).count(),
+    target.attempts.where("isCorrect").equals(1).count(),
+  ]);
+  return { attempts, mistakes, correct };
+}
