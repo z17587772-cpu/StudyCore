@@ -190,3 +190,12 @@
 - 实现提交 `1f321525c8072b5b5b54c6571189a64fec207078` 的 CI run `47712246596` 已完整成功：Vitest、生产构建、Playwright Chromium 安装及手机端 E2E 均通过；CodeQL run `47712246621` 也成功。
 - CI 已生成并上传 npm audit 报告 artifact；其中具体依赖漏洞尚未逐项核实，不能仅凭报告生成就判定依赖安全。
 - Android 真机验收仍需用户设备参与；PR #14 保持 Draft。
+
+
+## 2026-12-07 — M2-02 手机公式渲染推进
+
+- 按 V2.0 计划推进 M2：引入 KaTeX `^0.19.1`（MIT），采用本地 npm bundle，不依赖 CDN；CSS 与字体由 Vite 打包，首次加载后由现有 Service Worker 运行时缓存。
+- 新增 `MathText` 与纯文本/数学片段解析器，支持 `$...$`、`$$...$$`、`\\(...\\)`、`\\[...\\]`；渲染选项显式 `trust: false`、`throwOnError: false`。
+- 题干、解析与错题卡片接入公式渲染；演示题加入力的平衡矢量公式和氧化态电子变化公式。
+- 手机长公式限制在独立横向滚动容器中，不允许撑宽页面；Playwright 覆盖 320px 视口及离线加载公式资源。
+- 当前提交为实现初版；需等待 CI（Vitest、构建、Playwright）与 CodeQL 验证后再确认完成。此分支基于 PR #14 的已验证 head，PR #17 将以 PR #14 分支为 base，保持任务增量清晰。
