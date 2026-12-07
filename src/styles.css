@@ -54,3 +54,42 @@
 .force-control-group input:focus-visible,.force-playback button:focus-visible,.force-speed select:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
 @media(min-width:680px){.force-lab-layout{grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);align-items:start}.force-visual{position:sticky;top:82px}.force-lab{padding:20px}}
 @media(prefers-reduced-motion:reduce){.force-svg *{transition:none!important;animation:none!important}}
+
+/* M2-03 chemistry example: redox electron transfer. */
+.redox-lab{margin-top:16px;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.redox-lab .section-heading{align-items:flex-start;flex-wrap:wrap}
+.redox-status{padding:7px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:10px;font-weight:750;white-space:nowrap}
+.redox-status.complete{background:#e7f7ef;color:#16734c}
+.redox-visual{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}
+.redox-svg{display:block;width:100%;height:auto;max-height:300px;overflow:visible}
+.redox-svg-heading{fill:var(--text);font-size:11px;font-weight:800}
+.redox-svg-subheading{fill:var(--muted);font-size:9px}
+.redox-donor{fill:var(--blue-soft);stroke:#3478f6;stroke-width:1.5}
+.redox-donor.oxidized{fill:#e7f7ef;stroke:#24976a}
+.redox-ion-label{fill:var(--text);font-size:9px;font-weight:800}
+.redox-electron-path{stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:4 4;opacity:.55}
+.redox-electron-path.transferred{stroke:#d58a2d;stroke-width:2.2;stroke-dasharray:none;opacity:1}
+.redox-electron-dot{fill:#d58a2d;stroke:var(--surface);stroke-width:1.5}
+.redox-pending{fill:var(--muted);font-size:10px}
+.redox-acceptor{fill:#f7eaf0;stroke:#bf648b;stroke-width:1.5}
+.redox-acceptor.complete{fill:#e7f7ef;stroke:#24976a}
+.redox-acceptor-label{fill:var(--text);font-size:12px;font-weight:850}
+.redox-count-label{fill:var(--muted);font-size:10px;font-weight:750}
+.redox-progress-wrap{padding:5px 2px 0}
+.redox-progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.redox-progress-label strong{color:var(--text);font-variant-numeric:tabular-nums}
+.redox-progress-track{height:7px;margin-top:7px;overflow:hidden;border-radius:99px;background:var(--line)}
+.redox-progress-track span{display:block;height:100%;border-radius:99px;background:#d58a2d;transition:width .18s ease}
+.redox-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.redox-controls .secondary-button{min-height:40px;padding:0 11px;font-size:10px}
+.redox-controls button:disabled{opacity:.45}
+.redox-speed{display:flex;align-items:center;gap:7px;margin-left:auto;color:var(--muted);font-size:10px}
+.redox-speed select{min-height:38px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+.redox-chemistry{display:grid;gap:9px;margin-top:12px}
+.redox-chemistry>div{display:grid;gap:5px;padding:11px;border:1px solid var(--line);border-radius:12px}
+.redox-chemistry span{color:var(--muted);font-size:10px}
+.redox-chemistry strong{color:var(--text);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.redox-chemistry .redox-conservation{background:var(--blue-soft);border-color:transparent}
+.redox-chemistry p{margin:0;color:var(--muted);font-size:10px;line-height:1.65}
+.redox-controls button:focus-visible,.redox-speed select:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.redox-progress-track span{transition:none}}
