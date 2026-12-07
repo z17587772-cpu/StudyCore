@@ -13,7 +13,7 @@
 - PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1` 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务及 M3-01 父节点读写约束同步。
 - PR #18 已修复 GPT 静态审查发现的最大合力箭头裁切：最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` 将 SVG 比例调整为 2.4 px/N，并新增最大 40 N 合力在 0°/90°方向的 Playwright 边界测试；CI `47867757711` 与 CodeQL `47867757457` 均成功。PR 描述已澄清电子转移示意不包含完整原子/电荷守恒配平教学。
 - PR #20 最新 head `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` 已同步 PR #18 最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c`（ahead 17 / behind 0）；新 head CI `47868370841` 与 CodeQL `47868370846` 均成功。
-- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步最新 PR #20 head（ahead 27 / behind 0）；CI `47868793217` 与 CodeQL `47868793248` 正在运行，旧 head 检查不代表新 head 已通过。
+- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步最新 PR #20 head（ahead 27 / behind 0）；CI `47868793217` 与 CodeQL `47868793248` 均成功，包含 Vitest、生产构建、完整 Playwright E2E 和 CodeQL。
 - Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
 - 尚需 GPT/Claude 交叉评审。
 - GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22，并继续检查安全升级依赖链。
