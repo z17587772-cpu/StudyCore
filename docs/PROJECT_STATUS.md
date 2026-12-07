@@ -1,84 +1,63 @@
 # StudyCore 项目状态
 
-> 最后更新：2026-12-07
+> 最后更新：2026-12-07  
+> 注意：main 分支仍保留早期 M0 文档快照；以下跨分支状态以 GitHub 当前开放 PR、分支 head 和 Actions 为准。
 
-## 当前阶段
+## 当前实际开发状态（跨分支）
 
-**M0 — 项目治理与文档基线**
+**当前主开发位置：M3 — 知识树与本地数据层，待人工验收。**
 
-## 已完成
+- PR #5、#14、#16、#17、#18、#20、#22 均为 Open / Draft / 未合并。
+- PR #22 依赖 PR #20，PR #20 依赖 PR #18，PR #18 依赖 PR #17；PR #17 依赖 PR #14；PR #14 依赖 PR #5。
+- PR #16 是独立安全升级工作线，基于 PR #5。
+- PR #22 代码 head 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务和并发测试。
+- 代码 head `a007d01c9e931116b5b9d68e98721eb22e589d5a`：CI run `47759413626` 成功，CodeQL run `47759413642` 成功。
+- 文档 head `ef609106c37b2d0735c1750f4e6b10b673e22a03`：CI run `47759557622` 成功，CodeQL run `47759557605` 成功。
+- Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
+- 尚需 GPT/Claude 交叉评审。
+- Issue #19 仍跟踪 M3-01 Repository 未强制知识点父节点必须为章节的问题，应在 PR #20 分支修复。
+- 所有 PR 继续 Draft；未经用户明确授权不合并。
 
-- [x] 确认 GitHub 仓库：z17587772-cpu/StudyCore。
-- [x] 初始化 README。
-- [x] 建立 V2.0 计划文档。
-- [x] 建立 PRD、技术架构、计划变更记录。
-- [x] 建立开源项目评估与集成指南。
-- [x] 建立 GPT/Claude 协作规范。
-- [ ] 将原始 V1.0 PDF 二进制文件归档进仓库（当前连接器无直接二进制上传操作）。
+## 当前优先队列
 
-## 当前技术决策
+1. 修复 Issue #19：Repository 层强制 parent.kind === 'chapter'，覆盖 create/update 的测试；只在 PR #20 对应分支修改。
+2. 按 PR 依赖顺序对 #5 → #14 → #17 → #18 → #20 → #22 做 GPT/Claude 交叉评审。
+3. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干和刷新持久化。
+4. 满足以上条件后再评估 M3-02 是否验收完成和推进后续阶段。
+5. 题库专项当前只执行 Q0 文档和工具研究，不打断 M3。
 
-- 前端：React + TypeScript + Vite（待检查现有原型后锁定）。
-- 离线：PWA + Dexie / IndexedDB。
-- 后端：Node.js + TypeScript + Express + Prisma。
+## 题库专项
+
+- [Issue #23](https://github.com/z17587772-cpu/StudyCore/issues/23)：M5/Q0 题库扩充规范、开源工具评估与实施路线图。
+- [题库扩充方案](QUESTION_BANK_STRATEGY.md)。
+- [题库实施路线图](QUESTION_BANK_ROADMAP.md)。
+- 首轮试点建议：高一物理第三章（力的合成与分解、共点力平衡）。
+- 题源必须记录来源和权利状态；代码许可证不能代替题目数据授权。
+- OCR/AI 结果先进入待审核区；正式题目必须答案核验、知识点审核和来源追溯。
+- 题库质量优先于题目数量；目标指标是试点验收门槛，不是已达成数据。
+
+## 当前技术决策与约束
+
+- 前端：React + TypeScript + Vite。
+- 本地数据：Dexie / IndexedDB；离线优先。
 - 公式：KaTeX。
-- 复习：ts-fsrs（版本与运行时要求需验证）。
-- Android：Capacitor，后期实施。
+- 云端：不创建 Supabase、不启用云同步。
+- 分析：不发送 PostHog 事件。
+- Android：先完成 Android Chrome/真机验证，再评估 Capacitor。
+- AI：生成结果必须审核；未经批准不引入付费 API 或密钥。
+- 不允许 GPT/Claude 同时编辑同一分支或同一文件。
 
-## 本轮工作记录
+## 历史记录说明
 
-### 2026-12-07 — M0 文档基线启动
+以下旧记录保留作为历史过程，不再作为当前执行状态。旧章节中出现的 M0 当前阶段、M1 原型下一步等信息，是项目早期快照；应优先参考本文顶部的跨分支状态和 V2.0 路线图。
 
-- 确认仓库为空仓库，默认分支 main，当前连接账号有管理/写入权限。
-- 创建 README、V2.0 计划、PRD、架构提案、计划变更记录、开源研究、AI 协作规范。
-- 记录 GitHub Star 操作限制：当前连接器没有 star repository 写操作；已保存可收藏项目清单和链接，未伪称已点星。
-- 插件核实：Superpowers installed=true；Context7 当前 installed=false。
-- 遗留：归档原始 PDF 二进制；创建第一批开发 Issue；检查实际 React 原型代码；M0 完成后进入 M1。
+## 早期 M0 / M1 记录（历史）
 
-## 下一步
+### M0 文档基线
+- 建立 README、V2.0 计划、PRD、架构提案、计划变更记录、开源研究、AI 协作规范。
+- 原始 V1.0 PDF 二进制归档仍待完成。
 
-1. 创建 M0 文档/协作任务 Issue 与 M1 原型代码审查 Issue。
-2. 把原始 PDF 二进制文件补充到 docs/plans。
-3. 获取并检查现有 V0.1 原型源码后，决定是否完全沿用当前 React 技术栈。
-4. M0 验收后建立 M1 的实现计划和 UI 原型任务。
-
-
-## 2026-12-07 补充：V0.1 原型已定位
-
-- 找到 MagicPath 项目「StudyCore 智能高考学习系统」（项目 ID: `480352034239942656`），组件「StudyCore 可交互产品原型」（组件 ID: `480352069983809536`）。
-- 已完成源码层面审查，记录在 [PROTOTYPE_AUDIT.md](PROTOTYPE_AUDIT.md)。保留 UI 骨架；不将单文件 demo 直接当作生产代码。
-- M1 Issue：[#2](https://github.com/z17587772-cpu/StudyCore/issues/2)。开源验证 Issue：[#3](https://github.com/z17587772-cpu/StudyCore/issues/3)。M0 归档 Issue：[#1](https://github.com/z17587772-cpu/StudyCore/issues/1)。
-- 原型的关键缺口：两道硬编码题、单选状态、静态统计、无真实题库/本地持久化/同步/AI/公式动画。
-- Star 限制仍存在：当前 GitHub 工具集没有 star repository 写操作；研究清单已入库，点星需要通过 GitHub 页面手动完成。
-
-
-## 2026-12-07 — M1 手机优先原型优化
-
-- 用户明确：StudyCore 主要服务手机；桌面端为响应式次要体验。
-- MagicPath 组件 `480352069983809536` 已提交新修订 `480359063587266560`，构建状态 completed。
-- 手机布局：底部四栏导航；答题时隐藏主导航；答题操作区贴近底部；safe-area inset；360px 以下压缩布局；760px 以上显示桌面侧栏。
-- 交互：题库关键词搜索、科目筛选、示例题进入答题、选择/提交/解析/下一题、今日任务完成状态。
-- 本地状态：仅将演示任务状态、演示答题次数和主题偏好写入 localStorage；不等于正式题目持久化或离线数据库。
-- 真实性：将未接入的正确率、错题量、连续学习天数显示为占位符，不再显示伪造的统计数字。
-- 新增手机优先验收规范：`docs/MOBILE_UX_GUIDELINES.md`。
-- 未完成：真实手机真机验收、IndexedDB/Dexie、本地题目/答题模型、离线题包、FSRS、同步、AI。当前构建完成不代表这些模块已实现。
-- 下一步：先取得手机端预览并在 Android Chrome 检查窄屏/安全区/长题干，再拆分答题领域逻辑，建立 Dexie 本地数据层。
-
-
-### M1 字体渲染复核补充（2026-12-07）
-
-- 首次预览发现中文缺字形，出现方框；未将首次构建误判为验收通过。
-- 已加入 Noto Sans SC Web Font，并复查第二次预览：中文标题、导航、卡片与说明文字正常显示。
-- 最新 MagicPath revision：`480361068921765888`，build completed。
-- 当前预览使用 Google Fonts 在线字体；正式离线版应优先使用 Android/iOS 系统 CJK 字体，并评估将可许可的 Noto Sans SC 字体子集打包到本地 assets，避免离线时依赖外网。
-- 已完成的是构建与预览图检查；尚未完成用户 Android 真机触控/安全区/软键盘验收。
-
-
-## 当前执行队列（2026-12-07）
-
-1. [M1-02 手机真机验收](https://github.com/z17587772-cpu/StudyCore/issues/4)：优先在 Android Chrome 检查窄屏、安全区、触控、长题干和离线字体。
-2. [M1-03 MagicPath 源码导入 GitHub](https://github.com/z17587772-cpu/StudyCore/issues/5)：将当前原型变成可 clone、可构建、可持续协作的代码仓库。
-3. M2：公式展示验证（KaTeX）与本地数据层 spike（Dexie），需先确认前端工程已进入 GitHub。
-4. M0 仍有原始 V1.0 PDF 二进制归档任务（Issue #1）；开源许可证/版本验证继续跟踪 Issue #3。
-
-**执行原则**：手机体验优先；每个阶段遇到工具/技术限制先评估替代路径；不能完成的项目明确记为阻塞，不伪报完成。
+### M1 手机优先原型
+- MagicPath 原型已完成源码层面审查和手机布局优化。
+- 预览构建完成不等于 Android 真机触控/安全区/软键盘验收。
+- 原型和早期文档记录保留，作为历史决策依据。
