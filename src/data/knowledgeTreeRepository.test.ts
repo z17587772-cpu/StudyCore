@@ -54,12 +54,26 @@ describe("knowledge tree repository", () => {
       id: "orphan", kind: "knowledge_point", title: "孤立知识点", parentId: "missing",
     }))).rejects.toThrow("not found");
   });
-  it("prevents parent cycles when moving a node", async () => {
+  it("requires knowledge points to be direct children of chapters on create and update", async () => {
     const target = makeDatabase();
     await createKnowledgeNode(target, node({ id: "chapter", title: "力学" }));
     await createKnowledgeNode(target, node({ id: "point-a", kind: "knowledge_point", title: "A", parentId: "chapter" }));
-    await createKnowledgeNode(target, node({ id: "point-b", kind: "knowledge_point", title: "B", parentId: "point-a" }));
-    await expect(updateKnowledgeNode(target, "point-a", { parentId: "point-b" })).rejects.toThrow("cycle");
+    await createKnowledgeNode(target, node({ id: "point-b", kind: "knowledge_point", title: "B", parentId: "chapter" }));
+    await expect(createKnowledgeNode(target, node({
+      id: "point-c", kind: "knowledge_point", title: "C", parentId: "point-a",
+    }))).rejects.toThrow("direct children of chapter");
+    await expect(updateKnowledgeNode(target, "point-a", { parentId: "point-b" }))
+      .rejects.toThrow("direct children of chapter");
+    expect((await target.knowledgeNodes.get("point-a"))?.parentId).toBe("chapter");
+  });
+  it("rejects malformed stored trees containing a detached parent cycle", async () => {
+    const target = makeDatabase();
+    await target.knowledgeNodes.bulkAdd([
+      node({ id: "chapter", title: "力学" }),
+      node({ id: "point-a", kind: "knowledge_point", title: "A", parentId: "point-b" }),
+      node({ id: "point-b", kind: "knowledge_point", title: "B", parentId: "point-a" }),
+    ]);
+    await expect(getKnowledgeTree(target, "物理")).rejects.toThrow("unreachable nodes or a cycle");
   });
   it("links questions to multiple same-subject knowledge points and queries the multi-entry index", async () => {
     const target = makeDatabase();
