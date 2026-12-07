@@ -17,12 +17,11 @@ export function RedoxTransferLab() {
   }, []);
   useEffect(() => {
     if (!playing || reducedMotion || complete) return;
-    const timer = window.setInterval(() => setTransferred(value => {
-      if (value >= ledger.electronsGained - 1) { setPlaying(false); return ledger.electronsGained; }
-      return value + 1;
-    }), 1100 / speed);
+    const timer = window.setInterval(() => setTransferred(value => Math.min(ledger.electronsGained, value + 1)), 1100 / speed);
     return () => window.clearInterval(timer);
   }, [playing, reducedMotion, complete, speed, ledger.electronsGained]);
+  // Stop the timer as soon as the final electron has been transferred.
+  useEffect(() => { if (complete) setPlaying(false); }, [complete]);
   function reset() { setPlaying(false); setTransferred(0); }
   function stepForward() { setTransferred(value => Math.min(ledger.electronsGained, value + 1)); }
   function stepBack() { setPlaying(false); setTransferred(value => Math.max(0, value - 1)); }
