@@ -18,6 +18,7 @@ export function ForceResultantLab() {
     update(); query.addEventListener?.("change", update);
     return () => query.removeEventListener?.("change", update);
   }, []);
+  useEffect(() => { if (reducedMotion) setPlaying(false); }, [reducedMotion]);
   useEffect(() => {
     if (!playing || reducedMotion) return;
     const timer = window.setInterval(() => setForces(current => [current[0], { ...current[1], angleDegrees: (current[1].angleDegrees + 5) % 360 }]), 1000 / speed);
