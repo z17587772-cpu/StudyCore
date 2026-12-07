@@ -19,6 +19,8 @@ export interface Question {
   explanation: string;
   difficulty: "基础" | "中档" | "拔高";
   source: { kind: "demo" | "user" | "exam" | "school"; label: string };
+  /** Optional during migration; existing questions remain valid without a knowledge-tree link. */
+  knowledgePointIds?: string[];
 }
 
 export function gradeQuestion(question: Question, selected: string[]): boolean {
