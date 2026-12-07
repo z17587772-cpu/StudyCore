@@ -134,6 +134,14 @@ export async function getLearningSummary(
 }
 
 
+/** Clear only learning-history records; keep the question bank and study setup intact. */
+export async function clearLearningRecords(target: StudyCoreDatabase): Promise<void> {
+  await target.transaction("rw", target.attempts, target.mistakes, async () => {
+    await target.attempts.clear();
+    await target.mistakes.clear();
+  });
+}
+
 /**
  * Mark a mistake as mastered only after the learner explicitly confirms it.
  * A correct attempt alone never resolves a mistake automatically.

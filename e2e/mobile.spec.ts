@@ -204,3 +204,74 @@ test("maximum same-direction forces keep resultant arrow inside the SVG viewBox"
   expect(vertical.y).toBeGreaterThan(18);
   expect(vertical.y).toBeLessThan(226);
 });
+
+
+test("clearing local learning history requires a backup and explicit confirmation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await nav.getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await page.getByRole("button", { name: /A.*5 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByText("再理解一下")).toBeVisible();
+  await page.getByRole("button", { name: /退出练习/ }).click();
+
+  await nav.getByRole("button", { name: /我的/ }).click();
+  await page.getByRole("button", { name: /本机演示数据/ }).click();
+  const clearPanel = page.getByRole("region", { name: "清除本机学习记录确认" });
+  await expect(clearPanel.getByText(/永久删除本机的作答历史/)).toBeVisible();
+  const clearButton = clearPanel.getByRole("button", { name: "确认清除学习记录" });
+  await expect(clearButton).toBeDisabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await clearPanel.getByRole("button", { name: "导出完整 JSON 备份" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^studycore-local-backup-.*\.json$/);
+  await expect(clearPanel.getByText(/已发起备份下载/)).toBeVisible();
+  await clearPanel.getByRole("checkbox", { name: /我已确认备份文件已保存/ }).check();
+  await expect(clearButton).toBeEnabled();
+  await clearButton.click();
+
+  await nav.getByRole("button", { name: /首页/ }).click();
+  await expect(page.locator(".stat-card").nth(0).locator("strong")).toContainText("0");
+  await expect(page.locator(".stat-card").nth(1).locator("strong")).toContainText("—");
+  await expect(page.locator(".stat-card").nth(2).locator("strong")).toContainText("0");
+
+  await nav.getByRole("button", { name: /学习/ }).click();
+  await page.getByRole("button", { name: /错题与难题/ }).click();
+  await expect(page.getByText(/目前没有待复习错题/)).toBeVisible();
+});
+
+test("unsupported question types show a safe fallback instead of crashing practice", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 20));
+  await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction("questions", "readwrite");
+      transaction.objectStore("questions").put({
+        id: "000-e2e-fill-blank", subject: "物理", chapter: "E2E", title: "题组降级回归",
+        stem: "这是一道用于验证题型安全降级的填空题。", type: "fill_blank", options: [],
+        answer: ["测试答案"], explanation: "此题不应进入单选判分流程。", difficulty: "基础",
+        source: { kind: "user", label: "Playwright 回归测试" },
+      });
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    db.close();
+  });
+  await page.reload();
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await nav.getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /题组降级回归/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "该题型暂不支持" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "暂不支持该题型" })).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "页面暂时无法显示" })).toHaveCount(0);
+});

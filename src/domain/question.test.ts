@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeQuestion, validateQuestion, type Question } from "./question";
+import { gradeQuestion, isPracticeQuestionSupported, validateQuestion, type Question } from "./question";
 
 const single: Question = {
   id: "demo-1", subject: "物理", chapter: "力学", title: "平衡判断",
@@ -8,6 +8,19 @@ const single: Question = {
   answer: ["A"], explanation: "合力为零意味着加速度为零。", difficulty: "基础",
   source: { kind: "demo", label: "原型示例" },
 };
+
+describe("practice question support", () => {
+  it("supports single-choice and true-false interactions", () => {
+    expect(isPracticeQuestionSupported(single)).toBe(true);
+    expect(isPracticeQuestionSupported({ type: "true_false" })).toBe(true);
+  });
+
+  it("keeps question types without a matching UI out of the practice flow", () => {
+    for (const type of ["multiple_choice", "fill_blank", "question_group"] as const) {
+      expect(isPracticeQuestionSupported({ type })).toBe(false);
+    }
+  });
+});
 
 describe("gradeQuestion", () => {
   it("grades a correct single choice", () => expect(gradeQuestion(single, ["A"])).toBe(true));

@@ -152,3 +152,22 @@
   .knowledge-action{padding:0 5px;font-size:8px}
   .knowledge-node-title{font-size:10px}
 }
+
+
+/* MJ-2: explicit, backup-first local learning-history deletion. */
+.clear-records-panel{display:grid;gap:12px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.clear-records-panel h2{margin:0;font-size:14px}
+.clear-records-panel>p{margin:0;color:var(--muted);font-size:11px;line-height:1.75}
+.clear-records-panel>.secondary-button{min-height:42px;justify-self:start;padding:0 14px;font-size:11px}
+.backup-status{color:var(--blue)!important}
+.clear-records-error{color:#a33b32!important}
+.clear-records-check{display:flex;align-items:flex-start;gap:9px;color:var(--text);font-size:11px;line-height:1.6}
+.clear-records-check input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:var(--blue)}
+.clear-records-actions{display:flex;gap:9px}
+.clear-records-actions button{flex:1;min-height:43px;font-size:10px}
+.clear-records-actions button:disabled{opacity:.45}
+.unsupported-question{margin-top:14px;padding:15px;border:1px solid #e8c98f;border-radius:14px;background:#fff8e9;color:#80520f}
+.unsupported-question strong{font-size:12px}
+.unsupported-question p{margin:7px 0 0;font-size:11px;line-height:1.75}
+.theme-dark .unsupported-question{border-color:#725a34;background:#302817;color:#f4d49c}
+@media(max-width:360px){.clear-records-panel{padding:12px}.clear-records-actions{flex-direction:column}}

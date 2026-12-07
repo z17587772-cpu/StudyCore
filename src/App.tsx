@@ -4,13 +4,17 @@ import { MathText } from "./components/MathText";
 import { ForceResultantLab } from "./components/ForceResultantLab";
 import { RedoxTransferLab } from "./components/RedoxTransferLab";
 import { KnowledgeTreeManager } from "./components/KnowledgeTreeManager";
-import { gradeQuestion, type Question, type Subject } from "./domain/question";
-import { database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
+import { gradeQuestion, isPracticeQuestionSupported, type Question, type Subject } from "./domain/question";
+import { clearLearningRecords, database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
 
 type Tab = "首页" | "题库" | "学习" | "我的";
 type PersistedState = { dark: boolean; done: string[] };
 const STORAGE_KEY = "studycore-ui-v1";
 const subjects: Subject[] = ["数学", "物理", "化学", "英语"];
+const questionTypeLabels: Record<Question["type"], string> = {
+  single_choice: "单选题", multiple_choice: "多选题", true_false: "判断题",
+  fill_blank: "填空题", question_group: "题组",
+};
 const nav: { label: Tab; icon: string }[] = [
   { label: "首页", icon: "⌂" }, { label: "题库", icon: "▤" },
   { label: "学习", icon: "◉" }, { label: "我的", icon: "◎" },
@@ -38,6 +42,7 @@ function App() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [graded, setGraded] = useState(false);
+  const [gradedCorrect, setGradedCorrect] = useState<boolean | null>(null);
   const [dark, setDark] = useState(initial.dark);
   const [done, setDone] = useState(initial.done);
   const [questionBank, setQuestionBank] = useState<Question[]>(demoQuestions);
@@ -53,7 +58,13 @@ function App() {
   const [mistakeLoading, setMistakeLoading] = useState(false);
   const [reflectionDrafts, setReflectionDrafts] = useState<Record<string, string>>({});
   const [mistakeMessage, setMistakeMessage] = useState("");
+  const [clearRecordsRequested, setClearRecordsRequested] = useState(false);
+  const [backupExported, setBackupExported] = useState(false);
+  const [clearConfirmationChecked, setClearConfirmationChecked] = useState(false);
+  const [clearingRecords, setClearingRecords] = useState(false);
+  const [clearRecordsError, setClearRecordsError] = useState("");
   const question: Question = questionBank[questionIndex % questionBank.length] ?? demoQuestions[0];
+  const practiceSupported = isPracticeQuestionSupported(question);
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ dark, done })); } catch { /* Preferences are optional. */ }
@@ -87,15 +98,16 @@ function App() {
   );
 
   function leavePractice() {
-    setPractice(false); setSelected([]); setGraded(false); setShowExplanation(false);
+    setPractice(false); setSelected([]); setGraded(false); setGradedCorrect(null); setShowExplanation(false);
   }
   function startPractice(index = 0) {
-    setQuestionIndex(index); setSelected([]); setGraded(false); setShowExplanation(false); setPractice(true);
+    setQuestionIndex(index); setSelected([]); setGraded(false); setGradedCorrect(null); setShowExplanation(false); setPractice(true);
   }
   async function submitAnswer() {
-    if (!selected.length || graded) return;
-    setGraded(true);
+    if (!practiceSupported || !selected.length || graded) return;
     const isCorrect = gradeQuestion(question, selected);
+    setGradedCorrect(isCorrect);
+    setGraded(true);
     try {
       await recordAttempt(database, question.id, selected, isCorrect);
       const summary = await getLearningSummary(database);
@@ -109,7 +121,7 @@ function App() {
   }
   function nextQuestion() {
     setQuestionIndex(value => (value + 1) % questionBank.length);
-    setSelected([]); setGraded(false); setShowExplanation(false);
+    setSelected([]); setGraded(false); setGradedCorrect(null); setShowExplanation(false);
   }
   async function openMistakeBook() {
     setMistakeBookOpen(true);
@@ -164,6 +176,59 @@ function App() {
     }
   }
 
+  async function exportLocalBackup() {
+    try {
+      const [questions, savedAttempts, savedMistakes, studyTasks, syncQueue, knowledgeNodes] = await Promise.all([
+        database.questions.toArray(), database.attempts.toArray(), database.mistakes.toArray(),
+        database.studyTasks.toArray(), database.syncQueue.toArray(), database.knowledgeNodes.toArray(),
+      ]);
+      const backup = {
+        format: "studycore-local-backup", version: 1, exportedAt: new Date().toISOString(),
+        preferences: { dark, done },
+        data: { questions, attempts: savedAttempts, mistakes: savedMistakes, studyTasks, syncQueue, knowledgeNodes },
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `studycore-local-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupExported(true);
+      setClearRecordsError("");
+    } catch {
+      setBackupExported(false);
+      setClearRecordsError("导出失败；本机记录尚未清除。请检查存储权限后重试。");
+    }
+  }
+
+  async function clearLocalRecords() {
+    if (!backupExported || !clearConfirmationChecked || clearingRecords) return;
+    setClearingRecords(true);
+    setClearRecordsError("");
+    try {
+      await clearLearningRecords(database);
+      setAttempts(0);
+      setCorrect(0);
+      setMistakes(0);
+      setMistakeItems([]);
+      setMistakeLoading(false);
+      setReflectionDrafts({});
+      setMistakeMessage("");
+      setDone([]);
+      setClearRecordsRequested(false);
+      setBackupExported(false);
+      setClearConfirmationChecked(false);
+      setStorageError("");
+    } catch {
+      setClearRecordsError("清除失败；原有界面状态已保留。请检查本机存储权限后重试。");
+    } finally {
+      setClearingRecords(false);
+    }
+  }
+
   return <div className={`app-shell ${dark ? "theme-dark" : ""}`}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">S</div><div><strong>StudyCore</strong><span>智能学习系统</span></div></div>
@@ -181,16 +246,15 @@ function App() {
 
       {practice ? <section className="practice-view">
         {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}
-        <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty}</span></div>
+        <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty} · {questionTypeLabels[question.type]}</span></div>
         <div className="progress-track"><span style={{ width: `${(questionIndex + 1) / questionBank.length * 100}%` }} /></div>
         <p className="question-count">题目 {questionIndex + 1} / {questionBank.length}</p>
         <article className="question-card">
           <span className="eyebrow">{question.title}</span><h1><MathText text={question.stem} /></h1>
-          <p className="hint">请选择一个最合适的答案</p>
-          <div className="options">{question.options?.map(option => <button key={option.id} disabled={graded} className={`option ${selected.includes(option.id) ? "selected" : ""} ${graded && question.answer.includes(option.id) ? "correct" : ""} ${graded && selected.includes(option.id) && !question.answer.includes(option.id) ? "wrong" : ""}`} onClick={() => setSelected([option.id])}><span className="option-letter">{option.label}</span><span>{option.content}</span>{graded && question.answer.includes(option.id) ? <b>✓</b> : null}</button>)}</div>
-          {graded ? <div className={`feedback ${gradeQuestion(question, selected) ? "is-correct" : "is-wrong"}`}><strong>{gradeQuestion(question, selected) ? "回答正确" : "再理解一下"}</strong><span>正确答案：{question.answer.join("、")}</span><p><MathText text={question.explanation} /></p><button className="text-button" onClick={() => setShowExplanation(value => !value)}>{showExplanation ? "收起完整解析" : "查看完整解析"}</button>{showExplanation ? <div className="explanation-extra">核心方法：先识别题目考查的条件，再将条件转化为对应的物理或化学关系，最后检查结论是否符合题意。</div> : null}</div> : null}
+          {practiceSupported ? <><p className="hint">{question.type === "true_false" ? "请选择正确判断" : "请选择一个最合适的答案"}</p><div className="options">{question.options?.map(option => <button key={option.id} disabled={graded} className={`option ${selected.includes(option.id) ? "selected" : ""} ${graded && question.answer.includes(option.id) ? "correct" : ""} ${graded && selected.includes(option.id) && !question.answer.includes(option.id) ? "wrong" : ""}`} onClick={() => setSelected([option.id])}><span className="option-letter">{option.label}</span><span>{option.content}</span>{graded && question.answer.includes(option.id) ? <b>✓</b> : null}</button>)}</div></> : <div className="unsupported-question" role="status"><strong>该题型暂不支持</strong><p>当前练习界面尚未支持{questionTypeLabels[question.type]}。题目内容已保留，你可以退出练习；不会尝试判分，也不会写入错误的作答记录。</p></div>}
+          {graded ? <div className={`feedback ${gradedCorrect ? "is-correct" : "is-wrong"}`}><strong>{gradedCorrect ? "回答正确" : "再理解一下"}</strong><span>正确答案：{question.answer.join("、")}</span><p><MathText text={question.explanation} /></p><button className="text-button" onClick={() => setShowExplanation(value => !value)}>{showExplanation ? "收起完整解析" : "查看完整解析"}</button>{showExplanation ? <div className="explanation-extra">核心方法：先识别题目考查的条件，再将条件转化为对应的物理或化学关系，最后检查结论是否符合题意。</div> : null}</div> : null}
         </article>
-        <div className="practice-actions">{graded ? <button className="primary-button" onClick={nextQuestion}>下一题　→</button> : <button className="primary-button" disabled={!selected.length} onClick={submitAnswer}>提交答案</button>}<button className="secondary-button" onClick={leavePractice}>退出练习</button></div>
+        <div className="practice-actions">{graded ? <button className="primary-button" onClick={nextQuestion}>下一题　→</button> : <button className="primary-button" disabled={!practiceSupported || !selected.length} onClick={submitAnswer}>{practiceSupported ? "提交答案" : "暂不支持该题型"}</button>}<button className="secondary-button" onClick={leavePractice}>退出练习</button></div>
         <p className="demo-note">当前为演示题；作答与错题记录已保存到本机，正式题库与云同步仍在建设。</p>
       </section> : <div className="page-content">
         {tab === "首页" ? <>
@@ -219,7 +283,8 @@ function App() {
         {tab === "我的" ? <>
           <section className="page-intro"><span className="eyebrow">PERSONAL SPACE</span><h1>我的</h1><p>管理你的学习偏好与设备设置。</p></section>
           <div className="profile-card"><div className="profile-avatar">S</div><div><strong>我的学习空间</strong><small>个人高考备考工作台</small></div></div>
-          <div className="settings-list"><button onClick={() => setDark(value => !value)}><span><strong>外观模式</strong><small>{dark ? "深色模式" : "浅色模式"}</small></span><b>›</b></button><button onClick={() => { setDone([]); void database.transaction("rw", database.attempts, database.mistakes, async () => { await database.attempts.clear(); await database.mistakes.clear(); }).then(() => { setAttempts(0); setMistakes(0); setStorageError(""); }).catch(() => setStorageError("清除本机学习记录失败，请检查浏览器存储权限。")); }}><span><strong>本机演示数据</strong><small>清除本机作答与错题记录</small></span><b>›</b></button><button><span><strong>数据与隐私</strong><small>本机 IndexedDB；云同步尚未连接</small></span><b>›</b></button><button><span><strong>关于 StudyCore</strong><small>手机优先的个人学习系统</small></span><b>›</b></button></div>
+          <div className="settings-list"><button onClick={() => setDark(value => !value)}><span><strong>外观模式</strong><small>{dark ? "深色模式" : "浅色模式"}</small></span><b>›</b></button><button onClick={() => { setClearRecordsRequested(true); setBackupExported(false); setClearConfirmationChecked(false); setClearRecordsError(""); }}><span><strong>本机演示数据</strong><small>导出备份并确认后，清除本机作答与错题记录</small></span><b>›</b></button><button><span><strong>数据与隐私</strong><small>本机 IndexedDB；云同步尚未连接</small></span><b>›</b></button><button><span><strong>关于 StudyCore</strong><small>手机优先的个人学习系统</small></span><b>›</b></button></div>
+          {clearRecordsRequested ? <section className="clear-records-panel" aria-label="清除本机学习记录确认"><h2>清除本机学习记录</h2><p>此操作会永久删除本机的作答历史、错题及错题复盘。题库、知识树和学习任务内容不会被清除；首页演示任务的完成标记会重置。云同步尚未启用，清除后无法从云端恢复。</p><button className="secondary-button" onClick={() => void exportLocalBackup()}>导出完整 JSON 备份</button>{backupExported ? <p className="backup-status" role="status">已发起备份下载。请确认文件已保存，再继续清除。</p> : <p className="backup-status">请先导出备份；确认文件已保存后，才能继续。</p>}{clearRecordsError ? <p className="clear-records-error" role="alert">{clearRecordsError}</p> : null}<label className="clear-records-check"><input type="checkbox" checked={clearConfirmationChecked} disabled={!backupExported || clearingRecords} onChange={event => setClearConfirmationChecked(event.target.checked)} />我已确认备份文件已保存，并理解清除后无法恢复。</label><div className="clear-records-actions"><button className="secondary-button" disabled={clearingRecords} onClick={() => { setClearRecordsRequested(false); setBackupExported(false); setClearConfirmationChecked(false); setClearRecordsError(""); }}>取消</button><button className="primary-button" disabled={!backupExported || !clearConfirmationChecked || clearingRecords} onClick={() => void clearLocalRecords()}>{clearingRecords ? "正在清除…" : "确认清除学习记录"}</button></div></section> : null}
         </> : null}
       </div>}
     </main>

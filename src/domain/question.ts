@@ -23,6 +23,11 @@ export interface Question {
   knowledgePointIds?: string[];
 }
 
+/** The current practice UI only has a single-select interaction. */
+export function isPracticeQuestionSupported(question: Pick<Question, "type">): boolean {
+  return question.type === "single_choice" || question.type === "true_false";
+}
+
 export function gradeQuestion(question: Question, selected: string[]): boolean {
   if (question.type !== "single_choice" && question.type !== "multiple_choice" && question.type !== "true_false") {
     throw new Error(`Scoring is not implemented for question type: ${question.type}`);
