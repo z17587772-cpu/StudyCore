@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**当前执行：M2 — 公式与媒体验证（M2-02 KaTeX 初版已通过 CI/CodeQL，PR #17 待审）；M0 原始 V1.0 PDF 二进制归档仍有遗留。**
+**当前执行：M3 — 本地知识树。M3-01 数据层在 PR #20（Draft）已通过 CI/CodeQL；M3-02 UI 在 PR #22（Draft）最新 head 7102dec 已通过 CI 与 CodeQL，待代码评审及真机验收。PR #18/#20/#22 均未合并；M0 原始 V1.0 PDF 归档仍有遗留。**
 
 ## 已完成
 
@@ -37,9 +37,9 @@
 
 ## 当前执行顺序
 
-1. 完成 M2-02 KaTeX 公式渲染的代码评审，保留本地打包与离线字体缓存方案。
-2. 推进 M2-03：手机端图片、SVG/Canvas 媒体排版与轻量动画验证（Issue #9）。
-3. 完善 M3 本地知识树、题目/作答事件模型与数据迁移策略。
+1. 按依赖顺序评审 PR #18 → PR #20 → PR #22；Draft 未经明确批准不得合并。
+2. 完成 M3-02 知识树 UI 的交互审查、Android 真机验收与边界测试。
+3. 继续规划知识点专题训练、掌握统计与题目筛选；云同步仍暂停。
 4. 按依赖关系审查 PR #5、#14、#16、#17；PR 仍为 Draft 时不视为合并。
 5. 继续跟踪 M0 原始 V1.0 PDF 二进制归档遗留项。
 
@@ -244,3 +244,15 @@
 - 首次 CI 暴露 Dexie MultiEntry 查询参数误用（schema 声明的 `*` 不应放入 where 查询字段）；已修复并重新运行。
 - 最新代码 head `dc5fc104935471b6c561fb9b8924a2ea6169dc46` 的 CI run `47754264465` 和 CodeQL run `47754264480` 均成功：Vitest、生产构建、Playwright E2E 和 CodeQL 全部通过。
 - PR #20 为 stacked Draft PR，基于 PR #18；尚未合并。当前阶段未创建云项目、未启用遥测、未进行 Android 真机验收。
+
+
+## 2026-12-07 — M3-02 本地知识树 UI 接入
+
+- Issue #21：建立 M3-02 范围；分支 feature/m3-02-knowledge-tree-ui 从 PR #20 head 877b38cf2bc3705d67fc67dfe86c7ccf002fa2b9 派生。
+- Draft PR #22：https://github.com/z17587772-cpu/StudyCore/pull/22，基于 PR #20；PR #18、#20、#22 均保持未合并。
+- 新增 KnowledgeTreeManager：数学/物理/化学/英语切换，章节与知识点创建/编辑/安全删除，树节点展开/折叠与选中详情。
+- UI 通过 knowledgeTreeRepository 访问数据；新增 getQuestionsBySubject，知识点可与同科目题目建立/移除多对多关联，保存至 Dexie/IndexedDB。
+- 题目关联复选框采用乐观 UI 更新；IndexedDB 写入失败时回滚，避免受控状态与异步写入竞争。
+- 新增 Playwright 两项知识树 E2E：节点 CRUD、题目关联、刷新持久化、禁止删除有子节点的章节、320px/360px 无横向溢出；新增 repository 科目查询 Vitest。
+- 首轮 CI 暴露一个 checkbox 状态时序问题；已定位并修复。最终 head 7102dec99727c25bc8e81a29e0b24eaa5f234114：CI run 47756092710 success（14/14 E2E、Vitest、生产构建）；CodeQL run 47756092698 success。
+- 未新增运行时依赖；未创建 Supabase 项目、未启用云同步、未发送 PostHog 事件；未进行 Android 真机验收。

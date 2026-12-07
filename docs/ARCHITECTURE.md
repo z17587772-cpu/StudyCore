@@ -60,6 +60,12 @@ Subject、Chapter、KnowledgePoint、Question、QuestionOption、QuestionGroup�
 - Dexie v2 新增 knowledgeNodes 表与题目多入口索引；v1→v2 不重写旧题目，其他已有数据表保持不变。
 - 通过 Repository 访问知识树，禁止 UI 直接拼接多表 IndexedDB 查询；删除仅允许无子节点、无题目引用的叶子节点。
 
+## 5.2 知识树 UI 接入（M3-02）
+- KnowledgeTreeManager 位于学习中心，负责科目切换、章节/知识点编辑与题目关联；不直接查询 Dexie。
+- UI 通过 knowledgeTreeRepository 读取树、按科目读取题目、创建/更新/删除节点和更新题目多知识点关联。
+- 题目可关联同一科目的多个知识点；节点删除规则由 Repository 强制执行，UI 展示不可删除原因。
+- 所有变更写入本机 IndexedDB；没有自动生成课程目录或批量改写旧题目。云同步与遥测不属于本阶段。
+
 ## 6. 公式、题型与媒体
 
 - Question body 使用结构化内容块，不将所有题干硬编码成纯 HTML。
