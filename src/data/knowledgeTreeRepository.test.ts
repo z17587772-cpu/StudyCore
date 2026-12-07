@@ -98,4 +98,11 @@ describe("knowledge tree repository", () => {
     expect(await deleteKnowledgeNode(target, "point")).toBe(true);
     expect(await target.knowledgeNodes.get("point")).toBeUndefined();
   });
+  it("returns only questions belonging to the selected subject", async () => {
+    const target = makeDatabase();
+    await target.questions.bulkAdd(demoQuestions);
+    const physics = await getQuestionsBySubject(target, "物理");
+    expect(physics.map(question => question.id)).toEqual(["phy-001"]);
+    expect(await getQuestionsBySubject(target, "化学")).toHaveLength(1);
+  });
 });
