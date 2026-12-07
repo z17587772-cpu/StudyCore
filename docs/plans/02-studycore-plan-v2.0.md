@@ -103,3 +103,11 @@ V1.0 原始 7 页计划不被 V2.0 覆盖。V2.0 将平台优先级调整为网�
 - 已在提交 `0cf2041126206ad157165016e794ed2817cc834c` 增加请求序号、科目一致性检查和 effect 清理失效机制。
 - 修复提交后的 CI/CodeQL 仍待 GitHub Actions 结果；不沿用旧 head 的通过状态。
 - 代码评审与 Android 真机验收未完成，PR #22 继续保持 Draft；完成后再进入 M3-03 专题训练。
+
+
+### M3-02 并发读取修复验证（2026-12-07）
+
+- 修复后的 head `b8627ea4e41f7745cd0873dfd0c85ae835d35e9f`：CI run `47759124587` 与 CodeQL run `47759124610` 均成功；Vitest、生产构建、Playwright E2E 和 CodeQL 全部通过。
+- PR #18 与 PR #20 现有 head 的 CI/CodeQL 也已复核成功。
+- PR #22 仍待正式代码评审与 Android 真机验收，继续保持 Draft；两项门槛完成后再开始 M3-03。
+- 已在 Issue #19 记录依赖 Repository 的层级校验缺口：知识点父节点目前未限制为章节，需在 PR #20 独立分支补测试和约束。
