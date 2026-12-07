@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**当前执行：M2 — 公式与媒体验证（M2-02 KaTeX 初版已通过 CI/CodeQL，PR #17 待审）；M0 原始 V1.0 PDF 二进制归档仍有遗留。**
+**当前执行：M3 — 本地知识树。M3-01 数据层在 PR #20（Draft）已通过 CI/CodeQL；M3-02 UI 在 PR #22（Draft）最新 head 7102dec 已通过 CI 与 CodeQL，待代码评审及真机验收。PR #18/#20/#22 均未合并；M0 原始 V1.0 PDF 归档仍有遗留。**
 
 ## 已完成
 
@@ -37,9 +37,9 @@
 
 ## 当前执行顺序
 
-1. 完成 M2-02 KaTeX 公式渲染的代码评审，保留本地打包与离线字体缓存方案。
-2. 推进 M2-03：手机端图片、SVG/Canvas 媒体排版与轻量动画验证（Issue #9）。
-3. 完善 M3 本地知识树、题目/作答事件模型与数据迁移策略。
+1. 按依赖顺序评审 PR #18 → PR #20 → PR #22；Draft 未经明确批准不得合并。
+2. 完成 M3-02 知识树 UI 的交互审查、Android 真机验收与边界测试。
+3. 继续规划知识点专题训练、掌握统计与题目筛选；云同步仍暂停。
 4. 按依赖关系审查 PR #5、#14、#16、#17；PR 仍为 Draft 时不视为合并。
 5. 继续跟踪 M0 原始 V1.0 PDF 二进制归档遗留项。
 
@@ -244,3 +244,44 @@
 - 首次 CI 暴露 Dexie MultiEntry 查询参数误用（schema 声明的 `*` 不应放入 where 查询字段）；已修复并重新运行。
 - 最新代码 head `dc5fc104935471b6c561fb9b8924a2ea6169dc46` 的 CI run `47754264465` 和 CodeQL run `47754264480` 均成功：Vitest、生产构建、Playwright E2E 和 CodeQL 全部通过。
 - PR #20 为 stacked Draft PR，基于 PR #18；尚未合并。当前阶段未创建云项目、未启用遥测、未进行 Android 真机验收。
+
+
+## 2026-12-07 — M3-02 本地知识树 UI 接入
+
+- Issue #21：建立 M3-02 范围；分支 feature/m3-02-knowledge-tree-ui 从 PR #20 head 877b38cf2bc3705d67fc67dfe86c7ccf002fa2b9 派生。
+- Draft PR #22：https://github.com/z17587772-cpu/StudyCore/pull/22，基于 PR #20；PR #18、#20、#22 均保持未合并。
+- 新增 KnowledgeTreeManager：数学/物理/化学/英语切换，章节与知识点创建/编辑/安全删除，树节点展开/折叠与选中详情。
+- UI 通过 knowledgeTreeRepository 访问数据；新增 getQuestionsBySubject，知识点可与同科目题目建立/移除多对多关联，保存至 Dexie/IndexedDB。
+- 题目关联复选框采用乐观 UI 更新；IndexedDB 写入失败时回滚，避免受控状态与异步写入竞争。
+- 新增 Playwright 两项知识树 E2E：节点 CRUD、题目关联、刷新持久化、禁止删除有子节点的章节、320px/360px 无横向溢出；新增 repository 科目查询 Vitest。
+- 首轮 CI 暴露一个 checkbox 状态时序问题；已定位并修复。最终 head 7102dec99727c25bc8e81a29e0b24eaa5f234114：CI run 47756092710 success（14/14 E2E、Vitest、生产构建）；CodeQL run 47756092698 success。
+- 未新增运行时依赖；未创建 Supabase 项目、未启用云同步、未发送 PostHog 事件；未进行 Android 真机验收。
+
+
+## 2026-12-07 — M3-02 并发读取审查修复
+
+- 复核 PR #22 的组件、Repository、E2E 与差异文件；未发现已有 GitHub review 或 inline review thread。
+- 发现知识树科目切换/组件卸载时，较早发起的 IndexedDB 读取可能晚于新请求返回并覆盖当前科目视图。
+- 提交 `0cf2041126206ad157165016e794ed2817cc834c` 为知识树读取加入请求序号与当前科目校验，并在 effect 清理时使未完成请求失效。
+- 该提交后的 CI/CodeQL 尚未从 GitHub Actions 获取到新 run；之前 head `bf81c4df3e05ae1a2a542aae3c0a05659fef2bbb` 的 CI `47756346591` 与 CodeQL `47756346590` 均成功，但不能替代新 head 验证。
+- PR #22 继续保持 Draft；Android 真机验收仍待用户设备执行。PR #18/#20/#22 均未合并。
+
+
+## 2026-12-07 — M3-02 并发读取修复验证完成
+
+- 修复提交 `0cf2041126206ad157165016e794ed2817cc834c` 后，最新文档 head `b8627ea4e41f7745cd0873dfd0c85ae835d35e9f` 的 CI run `47759124587` 与 CodeQL run `47759124610` 均已完成并成功。
+- CI 的 npm install、依赖审计、Vitest、生产构建、Playwright Chromium 安装与完整 E2E 均通过；CodeQL TypeScript/JavaScript 分析成功。
+- PR #18 的 CI/CodeQL（`47753712486`/`47753712427`）与 PR #20 的 CI/CodeQL（`47755645910`/`47755645911`）复核均成功。
+- PR #22 仍无代码 review/inline review thread，仍为 Draft；Android 真机验收未执行，Issue #21 保持 open。
+- 依赖层另发现 PR #20 Repository 未限制知识点父节点必须为章节，已在 Issue #19 记录后续修复建议；该项不由 M3-02 分支直接改写，避免跨分支同时编辑。
+
+
+## 2026-12-07 — M3-02 关联并发保护与最终代码验证
+
+- 发现同一道题快速关联不同知识点时，组件基于旧题目快照提交整组 ID 可能覆盖并发写入。
+- Repository 新增 `setQuestionKnowledgePointLink`：在 Dexie read-write transaction 内读取最新 Question，原子添加/移除单个知识点，校验知识点存在、类型及同科目约束，并返回最新关联集合。
+- KnowledgeTreeManager 改为逐项调用该原子接口；写入失败或题目消失时重新读取题目列表，避免乐观 UI 状态残留。
+- 新增 Vitest 并发测试：对同一道题并发添加两个知识点，验证两项均保留，并验证移除其中一项后另一项仍存在。
+- 代码 head `a007d01c9e931116b5b9d68e98721eb22e589d5a` 的 CI run `47759413626` success（npm install、依赖审计、Vitest、生产构建、Playwright Chromium 安装、完整 E2E）；CodeQL run `47759413642` success。
+- PR #22 继续 Draft；没有 GitHub review submissions 或 inline review threads。Android 真机验收仍待实际设备。
+- PR #20 Repository 的父节点类型校验缺口已记录于 Issue #19，需在上游分支单独修复后再按 stacked PR 顺序同步。

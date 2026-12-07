@@ -7,7 +7,9 @@ import {
   deleteKnowledgeNode,
   getKnowledgeTree,
   getQuestionsByKnowledgePoint,
+  getQuestionsBySubject,
   linkQuestionKnowledgePoints,
+  setQuestionKnowledgePointLink,
   updateKnowledgeNode,
 } from "./knowledgeTreeRepository";
 import type { KnowledgeNodeRecord } from "../domain/knowledgeTree";
@@ -119,5 +121,30 @@ describe("knowledge tree repository", () => {
     await createKnowledgeNode(target, node({ id: "point", kind: "knowledge_point", title: "合力", parentId: "chapter" }));
     expect(await deleteKnowledgeNode(target, "point")).toBe(true);
     expect(await target.knowledgeNodes.get("point")).toBeUndefined();
+  });
+  it("preserves concurrent links to different knowledge points", async () => {
+    const target = makeDatabase();
+    await target.questions.add(demoQuestions[0]);
+    await createKnowledgeNode(target, node({ id: "chapter", title: "力学" }));
+    await createKnowledgeNode(target, node({ id: "kp-force", kind: "knowledge_point", title: "力的合成", parentId: "chapter" }));
+    await createKnowledgeNode(target, node({ id: "kp-balance", kind: "knowledge_point", title: "共点力平衡", parentId: "chapter" }));
+
+    await Promise.all([
+      setQuestionKnowledgePointLink(target, "phy-001", "kp-force", true),
+      setQuestionKnowledgePointLink(target, "phy-001", "kp-balance", true),
+    ]);
+
+    const saved = await target.questions.get("phy-001");
+    expect(saved?.knowledgePointIds).toHaveLength(2);
+    expect(saved?.knowledgePointIds).toEqual(expect.arrayContaining(["kp-force", "kp-balance"]));
+    await setQuestionKnowledgePointLink(target, "phy-001", "kp-force", false);
+    expect((await target.questions.get("phy-001"))?.knowledgePointIds).toEqual(["kp-balance"]);
+  });
+  it("returns only questions belonging to the selected subject", async () => {
+    const target = makeDatabase();
+    await target.questions.bulkAdd(demoQuestions);
+    const physics = await getQuestionsBySubject(target, "物理");
+    expect(physics.map(question => question.id)).toEqual(["phy-001"]);
+    expect(await getQuestionsBySubject(target, "化学")).toHaveLength(1);
   });
 });
