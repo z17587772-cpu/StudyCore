@@ -51,3 +51,14 @@
 ## 尚未归档的原始文件
 
 原始 PDF 仍需以二进制文件方式加入 `docs/plans/01-original-plan-v1.0.pdf`。当前 GitHub 连接器可创建 UTF-8 文件和 Git blobs，但本轮可用的文件创建接口无法直接从本地附件上传二进制文件；因此不能把 Markdown 转录冒充原 PDF。先保留来源标识与归档路径，待支持二进制上传时补齐。
+
+## 2026-12-07 — 题库专项路线细化（Q0–Q8）
+
+- 新增 [QUESTION_BANK_STRATEGY.md](QUESTION_BANK_STRATEGY.md)：定义题源和版权状态、Question 逻辑模型、OCR/导入、去重、题目谱系、答案审核和质量门禁。
+- 新增 [QUESTION_BANK_ROADMAP.md](QUESTION_BANK_ROADMAP.md)：将题库扩充拆为 Q0–Q8 工作包，明确交付物、依赖、验收和试点。
+- 新增 [PROJECT_INVENTORY.md](PROJECT_INVENTORY.md)：统一仓库、分支、PR、Issue、工具和协作规则索引。
+- 此细化属于 V2.0 的 M5 题库导入与内容审核专项设计，不替代 V2.0、不改变 M0–M11 编号和依赖顺序。
+- 当前只执行 Q0 文档/研究归档；Q1–Q8 按 M5/M6/M7/M9 等主计划阶段推进，不提前开发。
+- 新增 Issue #23 跟踪此项规划工作。
+- 版权门禁：代码许可证不代表题目数据集内容自动开放；题目、图片、解析须分别核验来源与使用权。
+- AI/OCR 输出必须先进入待审核状态；正式题答案须核验；不允许未审核题目自动参与正式组卷。
