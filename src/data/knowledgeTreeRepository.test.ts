@@ -66,6 +66,15 @@ describe("knowledge tree repository", () => {
       .rejects.toThrow("direct children of chapter");
     expect((await target.knowledgeNodes.get("point-a"))?.parentId).toBe("chapter");
   });
+  it("rejects stored knowledge points nested below another knowledge point", async () => {
+    const target = makeDatabase();
+    await target.knowledgeNodes.bulkAdd([
+      node({ id: "chapter", title: "力学" }),
+      node({ id: "point-a", kind: "knowledge_point", title: "A", parentId: "chapter" }),
+      node({ id: "point-b", kind: "knowledge_point", title: "B", parentId: "point-a" }),
+    ]);
+    await expect(getKnowledgeTree(target, "物理")).rejects.toThrow("parent must be a chapter");
+  });
   it("rejects malformed stored trees containing a detached parent cycle", async () => {
     const target = makeDatabase();
     await target.knowledgeNodes.bulkAdd([
