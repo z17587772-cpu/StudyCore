@@ -232,3 +232,15 @@
 - 尊重 `prefers-reduced-motion`：减少动态效果时禁用自动演示，手动步骤仍可用；SVG 提供标题/描述，进度使用可访问 progressbar。
 - 新增 Vitest 电子守恒单元测试和 Playwright 360px 逐步控制、重置、无横向溢出及减少动态效果测试。
 - 最新代码 head `27913167a1ea6384e1b2eb7acfa72a648dcc26bd` 的 CI run `47753545063` 与 CodeQL run `47753544970` 均 completed/success；CI 中 Vitest、生产构建、Playwright Chromium 安装和完整 E2E 全部通过。第二例不代表完成配平教学，仍需继续补充原子/电荷守恒解释与教学审查。
+
+
+## 2026-12-07 — M3-01 知识树数据模型与 Dexie v2
+
+- 新增稳定 ID 的 `KnowledgeNodeRecord`：章节节点为根节点，知识点必须有父节点；记录科目、类型、排序、描述和时间戳。
+- `Question.knowledgePointIds` 为可选字段，兼容尚未分类的旧题目；Dexie v2 为题目新增多值索引，并新增 `knowledgeNodes` 表。
+- 保留 Dexie v1 声明；v1→v2 升级保留 questions、attempts、mistakes、studyTasks 和 syncQueue 原有数据，不批量重写题目。
+- 新增 `knowledgeTreeRepository`：节点创建/更新/安全删除、排序树查询、题目多知识点关联与反向查询；阻止跨学科父子关系、孤儿节点、循环引用、章节被当作知识点关联，以及删除仍被引用的节点。
+- 新增填充数据的 v1→v2 迁移测试和知识树 Repository 约束测试。
+- 首次 CI 暴露 Dexie MultiEntry 查询参数误用（schema 声明的 `*` 不应放入 where 查询字段）；已修复并重新运行。
+- 最新代码 head `dc5fc104935471b6c561fb9b8924a2ea6169dc46` 的 CI run `47754264465` 和 CodeQL run `47754264480` 均成功：Vitest、生产构建、Playwright E2E 和 CodeQL 全部通过。
+- PR #20 为 stacked Draft PR，基于 PR #18；尚未合并。当前阶段未创建云项目、未启用遥测、未进行 Android 真机验收。
