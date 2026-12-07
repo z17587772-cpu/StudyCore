@@ -10,13 +10,14 @@
 - PR #5、#14、#16、#17、#18、#20、#22、#24 均为 Open / Draft / 未合并。
 - PR #22 依赖 PR #20，PR #20 依赖 PR #18，PR #18 依赖 PR #17；PR #17 依赖 PR #14；PR #14 依赖 PR #5。
 - PR #16 是独立安全升级工作线，基于 PR #5。
-- PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1` 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务及 M3-01 父节点读写约束同步。
+- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务及 M3-01 父节点读写约束同步，并已同步最新 PR #20 上游。
 - PR #18 已修复 GPT 静态审查发现的最大合力箭头裁切：最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` 将 SVG 比例调整为 2.4 px/N，并新增最大 40 N 合力在 0°/90°方向的 Playwright 边界测试；CI `47867757711` 与 CodeQL `47867757457` 均成功。PR 描述已澄清电子转移示意不包含完整原子/电荷守恒配平教学。
 - PR #20 最新 head `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` 已同步 PR #18 最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c`（ahead 17 / behind 0）；新 head CI `47868370841` 与 CodeQL `47868370846` 均成功。
 - PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步最新 PR #20 head（ahead 27 / behind 0）；CI `47868793217` 与 CodeQL `47868793248` 均成功，包含 Vitest、生产构建、完整 Playwright E2E 和 CodeQL。
 - Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
 - 尚需 GPT/Claude 交叉评审。
-- GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22，并继续检查安全升级依赖链。
+- GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22。
+- PR #16 是 PR #5 基线上的独立安全维护分支（ahead 3 / behind 0），不是 M3 stacked 链中的直接下游。其 Vitest 4.1.12 升级及 CI `npm install --legacy-peer-deps` workaround 的 CI/CodeQL 均通过，npm audit artifact 声称 0 vulnerabilities；但尚无人工 review。应先审查 peer 依赖绕过的影响，再决定是否把 PR #16 合入 PR #17 上游链；不得直接把它并入 M3 分支。
 - Issue #19 的父节点类型缺口已在 PR #20 上游修复，并同步至 PR #22；两条分支最新自动化检查均通过。Issue 暂保持 open，等待人工评审与依赖 PR 合并后再关闭。
 - 所有 PR 继续 Draft；未经用户明确授权不合并。
 
@@ -47,7 +48,7 @@
 - 分析：不发送 PostHog 事件。
 - Android：先完成 Android Chrome/真机验证，再评估 Capacitor。
 - AI：生成结果必须审核；未经批准不引入付费 API 或密钥。
-- 依赖安全提示：PR #16 独立分支 `feature/vitest-security-upgrade` 的 head `e9aa277b818ff74823c2699bad28734cb50afdf0` CI/CodeQL 通过，npm audit artifact 为 0 vulnerabilities；但当前 M3 stacked 分支仍报告 Vitest/tinypool 相关 3 项开发依赖漏洞（1 moderate、2 critical），因为 PR #16 尚未整合。CI 中 audit 目前非阻断，不能将 M3 CI success 解释为依赖零漏洞。需在后续评审中确定安全升级的依赖链整合方式。
+- 依赖安全提示：PR #16 独立分支 `feature/vitest-security-upgrade` head `e9aa277b818ff74823c2699bad28734cb50afdf0` 的 CI/CodeQL 通过，npm audit artifact 报告 0 vulnerabilities；当前 M3 stacked 分支仍有 Vitest/tinypool 开发依赖告警（1 moderate、2 critical）。CI audit 步骤非阻断，因此 M3 CI success 不代表依赖零漏洞。PR #16 尚无人工 review；其 `--legacy-peer-deps` workaround 需先审查，再决定通过 PR #17 依赖链整合。
 - 不允许 GPT/Claude 同时编辑同一分支或同一文件。
 
 ## 历史记录说明
