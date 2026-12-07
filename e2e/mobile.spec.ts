@@ -246,9 +246,9 @@ test("clearing local learning history requires a backup and explicit confirmatio
 test("unsupported question types show a safe fallback instead of crashing practice", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 2));
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 20));
   await page.evaluate(async () => {
-    const request = indexedDB.open("StudyCore", 2);
+    const request = indexedDB.open("StudyCore", 20);
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
