@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import Dexie from "dexie";
 import { afterEach, describe, expect, it } from "vitest";
 import { demoQuestions } from "./demoQuestions";
 import {
@@ -67,4 +68,35 @@ describe("StudyCore local database", () => {
       correct: 1,
     });
   });
+  it("upgrades a populated v1 database to v2 without losing existing records", async () => {
+    const name = `StudyCore-v1-migration-${crypto.randomUUID()}`;
+    const legacy = new Dexie(name);
+    legacy.version(1).stores({
+      questions: "id, subject, chapter, type, difficulty",
+      attempts: "++id, questionId, answeredAt, isCorrect",
+      mistakes: "questionId, resolved, lastWrongAt",
+      studyTasks: "id, subject, updatedAt",
+      syncQueue: "++id, entityType, entityId, createdAt, &idempotencyKey",
+    });
+    await legacy.open();
+    await legacy.table("questions").add(demoQuestions[0]);
+    await legacy.table("attempts").add({ questionId: "phy-001", selectedAnswer: ["A"], isCorrect: 0, answeredAt: 123 });
+    await legacy.table("mistakes").add({ questionId: "phy-001", wrongCount: 1, lastWrongAt: 123, resolved: 0 });
+    await legacy.table("studyTasks").add({ id: "task-1", title: "复习力学", subject: "物理", completed: false, updatedAt: 123 });
+    await legacy.table("syncQueue").add({ entityType: "attempt", entityId: "phy-001", operation: "upsert", createdAt: 123, idempotencyKey: "legacy-op-1" });
+    legacy.close();
+
+    const upgraded = new StudyCoreDatabase(name);
+    databases.push(upgraded);
+    await upgraded.open();
+    expect(upgraded.verno).toBe(2);
+    expect(await upgraded.questions.get("phy-001")).toMatchObject({ title: demoQuestions[0].title });
+    expect((await upgraded.questions.get("phy-001"))?.knowledgePointIds).toBeUndefined();
+    expect(await upgraded.attempts.count()).toBe(1);
+    expect(await upgraded.mistakes.count()).toBe(1);
+    expect(await upgraded.studyTasks.count()).toBe(1);
+    expect(await upgraded.syncQueue.count()).toBe(1);
+    expect(await upgraded.knowledgeNodes.count()).toBe(0);
+  });
+
 });
