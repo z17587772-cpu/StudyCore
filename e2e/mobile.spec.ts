@@ -139,3 +139,27 @@ test("force lab disables automatic playback when reduced motion is preferred", a
   await expect(lab.getByRole("button", { name: "播放" })).toBeDisabled();
   await expect(lab.getByRole("button", { name: /单步/ })).toBeEnabled();
 });
+
+test("redox electron transfer lab steps through five electrons on a 360px phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 844 });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "学习" }).click();
+  const lab = page.getByRole("region", { name: "氧化还原：电子转移" });
+  await expect(lab.getByRole("progressbar", { name: "电子转移进度" })).toHaveAttribute("aria-valuenow", "0");
+  await lab.getByRole("button", { name: "转移下一个电子" }).click();
+  await expect(lab.getByRole("progressbar", { name: "电子转移进度" })).toHaveAttribute("aria-valuenow", "1");
+  await expect(lab.getByText("1 / 5 e⁻")).toBeVisible();
+  await lab.getByRole("button", { name: "重置" }).click();
+  await expect(lab.getByRole("progressbar", { name: "电子转移进度" })).toHaveAttribute("aria-valuenow", "0");
+  const layout = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }));
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport);
+});
+
+test("redox lab respects reduced motion and keeps manual stepping available", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "学习" }).click();
+  const lab = page.getByRole("region", { name: "氧化还原：电子转移" });
+  await expect(lab.getByRole("button", { name: "自动演示" })).toBeDisabled();
+  await expect(lab.getByRole("button", { name: "转移下一个电子" })).toBeEnabled();
+});
