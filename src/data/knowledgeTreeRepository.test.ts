@@ -7,6 +7,7 @@ import {
   deleteKnowledgeNode,
   getKnowledgeTree,
   getQuestionsByKnowledgePoint,
+  getQuestionsBySubject,
   linkQuestionKnowledgePoints,
   updateKnowledgeNode,
 } from "./knowledgeTreeRepository";
