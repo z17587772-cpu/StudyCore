@@ -1,26 +1,26 @@
 # StudyCore 项目状态
 
-> 最后更新：2026-12-07  
+> 最后更新：2026-12-08  
 > 注意：main 分支仍保留早期 M0 文档快照；以下跨分支状态以 GitHub 当前开放 PR、分支 head 和 Actions 为准。
 
 ## 当前实际开发状态（跨分支）
 
 **当前主开发位置：M3 — 知识树与本地数据层，待人工验收。**
 
-- PR #5、#14、#16、#17、#18、#20、#22 均为 Open / Draft / 未合并。
+- PR #5、#14、#16、#17、#18、#20、#22、#24 均为 Open / Draft / 未合并。
 - PR #22 依赖 PR #20，PR #20 依赖 PR #18，PR #18 依赖 PR #17；PR #17 依赖 PR #14；PR #14 依赖 PR #5。
 - PR #16 是独立安全升级工作线，基于 PR #5。
-- PR #22 代码 head 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务和并发测试。
-- 代码 head `a007d01c9e931116b5b9d68e98721eb22e589d5a`：CI run `47759413626` 成功，CodeQL run `47759413642` 成功。
-- 文档 head `ef609106c37b2d0735c1750f4e6b10b673e22a03`：CI run `47759557622` 成功，CodeQL run `47759557605` 成功。
+- PR #22 最新 head `2b9e4c152531c73a1744e803add2740672f8574e` 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务和 M3-01 父节点约束同步；CI 正在排队，CodeQL 状态待核对。
+- PR #20 上游修复 head `6f9fba7a2b781a20464cc54d9850be5a6fac400c`：CI run `47862776938` 成功，CodeQL run `47862776947` 成功；覆盖 Repository create/update 父节点类型约束。
+- PR #22 原文档 head `ef609106c37b2d0735c1750f4e6b10b673e22a03` 的 CI run `47759557622` 与 CodeQL run `47759557605` 成功；新同步 head 的检查必须重新通过后才能视为验证完成。
 - Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
 - 尚需 GPT/Claude 交叉评审。
-- Issue #19 仍跟踪 M3-01 Repository 未强制知识点父节点必须为章节的问题，应在 PR #20 分支修复。
+- Issue #19 的父节点类型缺口已在 PR #20 分支修复并通过 CI/CodeQL，且同步到 PR #22；Issue 暂保持 open，等待评审与 PR 合并后再关闭。
 - 所有 PR 继续 Draft；未经用户明确授权不合并。
 
 ## 当前优先队列
 
-1. 修复 Issue #19：Repository 层强制 parent.kind === 'chapter'，覆盖 create/update 的测试；只在 PR #20 对应分支修改。
+1. 核对 PR #22 新 head `2b9e4c152531c73a1744e803add2740672f8574e` 的 CI/CodeQL；PR #20 修复 head 已通过自动化验证。
 2. 按 PR 依赖顺序对 #5 → #14 → #17 → #18 → #20 → #22 做 GPT/Claude 交叉评审。
 3. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干和刷新持久化。
 4. 满足以上条件后再评估 M3-02 是否验收完成和推进后续阶段。
