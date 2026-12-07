@@ -210,3 +210,25 @@
 - Capacitor 8 官方要求 Node 22+、Android Studio 2025.2.1+、SDK API 24+；后续主版本要求可能变化，M10 前重新锁定。
 - M4 拆分为可先做的 M4-A（协议/Mock/冲突测试）和暂停的 M4-B（真实 Supabase 云项目）；保持不创建 Supabase、不发送 PostHog 事件。
 - 估算 57–86 工程工作日；12–18 周只适用于全职且反馈/外部条件顺畅的目标，建议增加 20–30% 缓冲。
+
+
+## 2026-12-07 — M2-03 共点力 SVG 教学演示（首例自动化验证通过）
+
+- 已核验 PR #17 最新依赖提交 `0337b0a264fb96bee21cc350278f80520c7ef5ba` 的 CI run `47751258184` 与 CodeQL run `47751258246` 均为 completed/success。
+- Issue #9 的第一例从独立分支 `feature/m2-03-resultant-force-svg` 开始，基于上述 PR #17 已验证 head；PR #17 分支保持不变。
+- 新增 `src/domain/vectors.ts`：力的极坐标分量、矢量合成、合力大小/方向和平衡判断；新增 Vitest 覆盖垂直力、等大反向力和非平衡情况。
+- 新增 `src/components/ForceResultantLab.tsx`：SVG 同点受力图、两个力的大小/方向调节、合力实时反馈、播放/暂停/单步/重置/速度控制；尊重 `prefers-reduced-motion`，并为 SVG 提供标题和动态描述。
+- 学习中心嵌入首个物理演示，不引入额外运行时依赖；样式采用手机优先布局，保留 320px 窄屏和键盘焦点状态。
+- Playwright 新增 320px 键盘操作/无横向溢出与减少动态效果测试。
+- 最新 head `a67359542e92576ce67226693a1ff0b7732fae81` 的 CI run `47752126372` 与 CodeQL run `47752126327` 均 completed/success；CI 内 Vitest、生产构建、Playwright Chromium 安装及完整 E2E 全部通过。
+- 首次 E2E 暴露了状态选择器过宽的问题（`<output>` 也匹配 status role），已在后续提交中缩小定位范围；修复后全套 E2E 通过。
+- 尚未进行 Android 真机验收。第二例氧化还原电子转移示意准备继续在同一 Issue 分支开发。
+
+
+## 2026-12-07 — M2-03 第二例氧化还原电子转移（自动化验证通过）
+
+- 在 PR #18 同一功能分支新增 `src/domain/redoxTransfer.ts`，独立核算 5 个 Fe²⁺ 各失去 1 e⁻ 与 Mn(+7) 得到 5 e⁻ 的电子守恒关系；对负数和非有限输入进行校验。
+- 新增 `RedoxTransferLab`：以酸性条件下 `MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O` 为例，逐个演示五个电子转移；展示氧化/还原半反应、氧化剂/还原剂、电子守恒；支持自动演示、暂停、上一步、单步、重置和速度控制。
+- 尊重 `prefers-reduced-motion`：减少动态效果时禁用自动演示，手动步骤仍可用；SVG 提供标题/描述，进度使用可访问 progressbar。
+- 新增 Vitest 电子守恒单元测试和 Playwright 360px 逐步控制、重置、无横向溢出及减少动态效果测试。
+- 最新代码 head `27913167a1ea6384e1b2eb7acfa72a648dcc26bd` 的 CI run `47753545063` 与 CodeQL run `47753544970` 均 completed/success；CI 中 Vitest、生产构建、Playwright Chromium 安装和完整 E2E 全部通过。第二例不代表完成配平教学，仍需继续补充原子/电荷守恒解释与教学审查。
