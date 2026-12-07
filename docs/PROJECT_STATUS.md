@@ -45,6 +45,7 @@
 - 分析：不发送 PostHog 事件。
 - Android：先完成 Android Chrome/真机验证，再评估 Capacitor。
 - AI：生成结果必须审核；未经批准不引入付费 API 或密钥。
+- 依赖安全提示：PR #16 独立分支 `feature/vitest-security-upgrade` 的 head `e9aa277b818ff74823c2699bad28734cb50afdf0` CI/CodeQL 通过，npm audit artifact 为 0 vulnerabilities；但当前 M3 stacked 分支仍报告 Vitest/tinypool 相关 3 项开发依赖漏洞（1 moderate、2 critical），因为 PR #16 尚未整合。CI 中 audit 目前非阻断，不能将 M3 CI success 解释为依赖零漏洞。需在后续评审中确定安全升级的依赖链整合方式。
 - 不允许 GPT/Claude 同时编辑同一分支或同一文件。
 
 ## 历史记录说明
