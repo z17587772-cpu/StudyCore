@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { demoQuestions } from "./demoQuestions";
 import {
   StudyCoreDatabase,
+  clearLearningRecords,
   getLearningSummary,
   recordAttempt,
   seedQuestions,
@@ -68,6 +69,20 @@ describe("StudyCore local database", () => {
       correct: 1,
     });
   });
+  it("clears attempts and mistakes together while preserving questions and study tasks", async () => {
+    const target = makeDatabase();
+    await seedQuestions(target, demoQuestions);
+    await recordAttempt(target, "phy-001", ["A"], false, 100);
+    await target.studyTasks.add({ id: "task-keep", title: "保留的学习任务", subject: "物理", completed: false, updatedAt: 100 });
+
+    await clearLearningRecords(target);
+
+    expect(await target.attempts.count()).toBe(0);
+    expect(await target.mistakes.count()).toBe(0);
+    expect(await target.questions.count()).toBe(demoQuestions.length);
+    expect(await target.studyTasks.count()).toBe(1);
+  });
+
   it("upgrades a populated v1 database to v2 without losing existing records", async () => {
     const name = `StudyCore-v1-migration-${crypto.randomUUID()}`;
     const legacy = new Dexie(name);
