@@ -53,6 +53,13 @@ Node.js + TypeScript + Express
 
 Subject、Chapter、KnowledgePoint、Question、QuestionOption、QuestionGroup、QuestionAsset、QuestionSource、LicenseRecord、ReviewStatus、Attempt、AnswerRecord、WrongQuestion、ErrorTag、ReviewLog、FSRSCard、StudyPlan、PlanTask、DailyGoal、UserPreference、SyncOperation、AuditLog。
 
+## 5.1 知识树与题目关联（M3-01）
+- `KnowledgeNodeRecord` 使用稳定 ID，节点类型为 chapter 或 knowledge_point；章节为根节点，知识点通过 parentId 构成层级。
+- 节点包含 subject、title、sortOrder、description、createdAt、updatedAt；父子节点必须属于同一科目，禁止循环引用。
+- `Question.knowledgePointIds` 为可选多值关系；旧题目可以暂时不分类，保留原有自由文本 chapter 字段。
+- Dexie v2 新增 knowledgeNodes 表与题目多入口索引；v1→v2 不重写旧题目，其他已有数据表保持不变。
+- 通过 Repository 访问知识树，禁止 UI 直接拼接多表 IndexedDB 查询；删除仅允许无子节点、无题目引用的叶子节点。
+
 ## 6. 公式、题型与媒体
 
 - Question body 使用结构化内容块，不将所有题干硬编码成纯 HTML。
