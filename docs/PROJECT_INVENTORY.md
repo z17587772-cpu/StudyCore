@@ -70,7 +70,7 @@ GitHub 当前可见开放 Issue 包含 #1–#14、#16–#23。部分 Issue 与 P
 
 - PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1` 已包含知识树 UI、题目多知识点关联、Dexie 原子事务、并发测试及上游 Repository 读写父节点约束。
 - PR #20 最新 head `13324a58b3a277bc8e51b351b0f28a877f863244` 的 CI run `47864454306` 与 CodeQL run `47864454330` 均成功。
-- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步 PR #20 最新基线，CI `47868793217` / CodeQL `47868793248` 正在运行。
+- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步 PR #20 最新基线；CI `47868793217` / CodeQL `47868793248` 均成功。
 - 这些自动化结果不等于 Android 真机验收或 GPT/Claude 人工代码评审完成。
 - Issue #19 已在 PR #20 上游分支修复，且通过 CI/CodeQL 后同步到 PR #22；PR #22 依赖比较 behind 0。
 
