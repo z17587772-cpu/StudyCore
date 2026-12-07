@@ -51,6 +51,15 @@
 - 依赖安全提示：PR #16 独立分支 `feature/vitest-security-upgrade` head `e9aa277b818ff74823c2699bad28734cb50afdf0` 的 CI/CodeQL 通过，npm audit artifact 报告 0 vulnerabilities；当前 M3 stacked 分支仍有 Vitest/tinypool 开发依赖告警（1 moderate、2 critical）。CI audit 步骤非阻断，因此 M3 CI success 不代表依赖零漏洞。PR #16 尚无人工 review；其 `--legacy-peer-deps` workaround 需先审查，再决定通过 PR #17 依赖链整合。
 - 不允许 GPT/Claude 同时编辑同一分支或同一文件。
 
+## 2026-12-08 — M0–M3 收尾与 Claude 独立审查
+
+- 新建 [Issue #25：M0–M3 收尾审查](https://github.com/z17587772-cpu/StudyCore/issues/25)，统一跟踪 M0–M3 事实核对、Claude 独立代码审查、缺陷整改和验收。
+- 当前核验的 PR #18/#20/#22 CI 与 CodeQL 均成功；PR #16 安全升级分支 CI 与 CodeQL 也成功；相关 PR 均 Open / Draft / 未合并，尚无人工 review。
+- GPT 首轮静态核对提示：M3 分支 package.json 仍使用 Vitest `^3.2.0`；仓库未跟踪 package-lock.json，CI 使用 `npm install`；npm audit 步骤以 `|| true` 生成非阻断报告。需 Claude 独立确认依赖可复现性与 PR #16 的 `--legacy-peer-deps` 风险。
+- 已在 Issue #25 及 PR #16/#22 评论中记录审查安排；Claude 任务限定为只读审查，不修改任何代码分支或文件，避免与 GPT 并行编辑冲突。
+- M0 原始 V1.0 PDF 二进制归档仍待 Issue #1；Android 真机验收仍待 Issue #4。两项不能由代码审查或 Playwright 代替。
+- M3 正式验收前不启动 Q1 题库模型开发；所有 Draft PR 继续保持未合并。
+
 ## 历史记录说明
 
 以下旧记录保留作为历史过程，不再作为当前执行状态。旧章节中出现的 M0 当前阶段、M1 原型下一步等信息，是项目早期快照；应优先参考本文顶部的跨分支状态和 V2.0 路线图。
@@ -58,7 +67,7 @@
 ## 早期 M0 / M1 记录（历史）
 
 ### M0 文档基线
-- 建立 README、V2.0 计划、PRD、架构提案、计划变更记录、开源研究、AI 协作规范。
+- 建立 README、V2.0 计划、PRD、架构提案、计划变更记录、开源调研、协作规范、项目状态。
 - 原始 V1.0 PDF 二进制归档仍待完成。
 
 ### M1 手机优先原型
