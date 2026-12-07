@@ -82,7 +82,7 @@ describe("knowledge tree repository", () => {
       node({ id: "point-a", kind: "knowledge_point", title: "A", parentId: "point-b" }),
       node({ id: "point-b", kind: "knowledge_point", title: "B", parentId: "point-a" }),
     ]);
-    await expect(getKnowledgeTree(target, "物理")).rejects.toThrow("unreachable nodes or a cycle");
+    await expect(getKnowledgeTree(target, "物理")).rejects.toThrow("parent must be a chapter");
   });
   it("links questions to multiple same-subject knowledge points and queries the multi-entry index", async () => {
     const target = makeDatabase();
