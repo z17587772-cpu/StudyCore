@@ -6,7 +6,7 @@ import {
   deleteKnowledgeNode,
   getKnowledgeTree,
   getQuestionsBySubject,
-  linkQuestionKnowledgePoints,
+  setQuestionKnowledgePointLink,
   updateKnowledgeNode,
 } from "../data/knowledgeTreeRepository";
 import type { Question, Subject } from "../domain/question";
@@ -157,29 +157,28 @@ export function KnowledgeTreeManager() {
 
   async function changeQuestionLink(question: Question, checked: boolean) {
     if (!selectedNode || selectedNode.kind !== "knowledge_point") return;
-    const previous = question.knowledgePointIds ?? [];
-    const next = checked
-      ? [...new Set([...previous, selectedNode.id])]
-      : previous.filter(id => id !== selectedNode.id);
-    // Update the controlled checkbox immediately; persist asynchronously and roll back on failure.
-    setQuestions(current => current.map(item => item.id === question.id
-      ? { ...item, knowledgePointIds: next }
-      : item));
+    const pointId = selectedNode.id;
+    // Optimistically update this one link; the repository performs the read-modify-write atomically.
+    setQuestions(current => current.map(item => {
+      if (item.id !== question.id) return item;
+      const nextIds = new Set(item.knowledgePointIds ?? []);
+      if (checked) nextIds.add(pointId);
+      else nextIds.delete(pointId);
+      return { ...item, knowledgePointIds: [...nextIds] };
+    }));
     try {
-      const updated = await linkQuestionKnowledgePoints(database, question.id, next);
-      if (!updated) {
-        setQuestions(current => current.map(item => item.id === question.id
-          ? { ...item, knowledgePointIds: previous }
-          : item));
+      const nextIds = await setQuestionKnowledgePointLink(database, question.id, pointId, checked);
+      if (nextIds === null) {
         setError("题目不存在，关联未保存。");
         return;
       }
+      setQuestions(current => current.map(item => item.id === question.id
+        ? { ...item, knowledgePointIds: nextIds }
+        : item));
       setError("");
       setNotice("题目关联已保存到本机。");
     } catch {
-      setQuestions(current => current.map(item => item.id === question.id
-        ? { ...item, knowledgePointIds: previous }
-        : item));
+      await reload();
       setError("关联保存失败，请确认题目与知识点属于同一科目。");
     }
   }
