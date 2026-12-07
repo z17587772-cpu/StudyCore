@@ -46,4 +46,4 @@ GitHub Actions validation passed on code head `7b778aaa9ddceea720470014fcf746842
 - Playwright: 17/17 passed, including backup-first deletion and unsupported fill-blank fallback.
 - CodeQL: passed.
 
-A final assertion was then added to verify the post-clear summary resets attempts, mistakes, and correct counts; the newest head is being revalidated. Android real-device acceptance remains separate and is not replaced by Playwright.
+After adding the final assertion that the post-clear summary resets attempts, mistakes, and correct counts, the latest code head `34f977d0594122dabd5d1d3decb6815b85b58b12` was also fully revalidated: CI run `47938863679` and CodeQL run `47938863680` both succeeded. Android real-device acceptance remains separate and is not replaced by Playwright.
