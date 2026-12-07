@@ -169,6 +169,7 @@ export function KnowledgeTreeManager() {
     try {
       const nextIds = await setQuestionKnowledgePointLink(database, question.id, pointId, checked);
       if (nextIds === null) {
+        await reload();
         setError("题目不存在，关联未保存。");
         return;
       }
