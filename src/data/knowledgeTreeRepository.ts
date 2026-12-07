@@ -98,6 +98,7 @@ export async function getKnowledgeTree(
     if (!node.parentId) throw new TypeError(`Knowledge point is missing a parent: ${node.id}`);
     const parent = nodes.get(node.parentId);
     if (!parent) throw new RangeError(`Knowledge node has a missing or cross-subject parent: ${node.id}`);
+    if (parent.kind !== "chapter") throw new TypeError(`Knowledge point parent must be a chapter: ${node.id}`);
     parent.children.push(node);
   }
   const visited = new Set<string>();
