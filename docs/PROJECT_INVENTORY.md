@@ -38,7 +38,7 @@
 | `feature/m2-03-resultant-force-svg` | `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` | SVG 教学演示 |
 | `feature/m3-01-knowledge-tree-schema` | `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` | 知识树数据模型 |
 | `feature/m3-02-knowledge-tree-ui` | `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` | 知识树 UI |
-| `docs/question-bank-research-roadmap` | PR #24 文档分支（head 以 GitHub 实时状态为准） |
+| `docs/question-bank-research-roadmap` | `32c22d8874c7bc28a64c0b6e0b4db3f96465d24a` | PR #24 文档分支 |
 
 ## 4. 当前开放 PR
 
@@ -68,9 +68,11 @@ GitHub 当前可见开放 Issue 包含 #1–#14、#16–#23。部分 Issue 与 P
 
 ## 6. 当前 M3 开发事实
 
-- PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1` 已包含知识树 UI、题目多知识点关联、Dexie 原子事务、并发测试及上游 Repository 读写父节点约束。
-- PR #20 最新 head `13324a58b3a277bc8e51b351b0f28a877f863244` 的 CI run `47864454306` 与 CodeQL run `47864454330` 均成功。
+- PR #18 最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` 已修复最大合力 SVG 边界并通过 CI/CodeQL。
+- PR #20 最新 head `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` 已同步 PR #18，CI `47868370841` 与 CodeQL `47868370846` 均成功。
 - PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步 PR #20 最新基线；CI `47868793217` / CodeQL `47868793248` 均成功。
+- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步 PR #20，CI `47868793217` 与 CodeQL `47868793248` 均成功。
+- PR #24 最新 head `32c22d8874c7bc28a64c0b6e0b4db3f96465d24a`，文档分支相对 main ahead 26 / behind 0；无 CI/CodeQL runs，保持 Draft。
 - 这些自动化结果不等于 Android 真机验收或 GPT/Claude 人工代码评审完成。
 - Issue #19 已在 PR #20 上游分支修复，且通过 CI/CodeQL 后同步到 PR #22；PR #22 依赖比较 behind 0。
 
