@@ -42,11 +42,15 @@ export function RedoxTransferLab() {
         {donorRows.map((row) => {
           const y = 49 + row * 38;
           const done = row < transferred;
+          // Aim every electron path at the MnO4- ion's circumference.
+          const dx = 231, dy = 144 - y, distance = Math.hypot(dx, dy);
+          const targetX = 306 - 27 * dx / distance;
+          const targetY = 144 - 27 * dy / distance;
           return <g key={row}>
             <circle cx="52" cy={y} r="14" className={done ? "redox-donor oxidized" : "redox-donor"} />
             <text x="52" y={y + 4} textAnchor="middle" className="redox-ion-label">{done ? "Fe³⁺" : "Fe²⁺"}</text>
-            <line x1="75" y1={y} x2="278" y2={y} className={done ? "redox-electron-path transferred" : "redox-electron-path"} markerEnd={done ? "url(#redox-electron-arrow)" : undefined} />
-            {done ? <circle cx="180" cy={y} r="5" className="redox-electron-dot" /> : <text x="180" y={y - 6} className="redox-pending" textAnchor="middle">e⁻</text>}
+            <line x1="75" y1={y} x2={targetX} y2={targetY} className={done ? "redox-electron-path transferred" : "redox-electron-path"} markerEnd={done ? "url(#redox-electron-arrow)" : undefined} />
+            {done ? <circle cx={(75 + targetX) / 2} cy={(y + targetY) / 2} r="5" className="redox-electron-dot" /> : <text x="180" y={y - 6} className="redox-pending" textAnchor="middle">e⁻</text>}
           </g>;
         })}
         <circle cx="306" cy="144" r="27" className={complete ? "redox-acceptor complete" : "redox-acceptor"} />
