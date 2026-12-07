@@ -114,3 +114,28 @@ test("KaTeX formulas stay inside the mobile viewport", async ({ page }) => {
   expect(layout.document).toBeLessThanOrEqual(layout.viewport);
   expect(["auto", "scroll"]).toContain(layout.formulaOverflow);
 });
+
+test("force resultant lab is keyboard accessible and fits a 320px phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "学习" }).click();
+  const lab = page.getByRole("region", { name: "共点力合成与平衡" });
+  await expect(lab.getByRole("status")).toHaveText("合力为零 · 平衡");
+  const direction = lab.getByRole("slider", { name: "力 F2 方向" });
+  await direction.focus();
+  await direction.press("ArrowRight");
+  await expect(lab.getByRole("status")).toHaveText("合力不为零");
+  const layout = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }));
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport);
+  await expect(lab.locator("svg[role=img]")).toHaveAttribute("aria-labelledby", "force-svg-title force-svg-desc");
+});
+
+test("force lab disables automatic playback when reduced motion is preferred", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "学习" }).click();
+  const lab = page.getByRole("region", { name: "共点力合成与平衡" });
+  await expect(lab.getByText(/自动播放已关闭/)).toBeVisible();
+  await expect(lab.getByRole("button", { name: "播放" })).toBeDisabled();
+  await expect(lab.getByRole("button", { name: /单步/ })).toBeEnabled();
+});
