@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { Question } from "../domain/question";
+import type { KnowledgeNodeRecord } from "../domain/knowledgeTree";
 
 export interface AttemptRecord {
   id?: number;
@@ -48,15 +49,23 @@ export class StudyCoreDatabase extends Dexie {
   mistakes!: Table<MistakeRecord, string>;
   studyTasks!: Table<StudyTaskRecord, string>;
   syncQueue!: Table<SyncQueueRecord, number>;
+  knowledgeNodes!: Table<KnowledgeNodeRecord, string>;
 
   constructor(name = "StudyCore") {
     super(name);
+    // Keep v1 declared so existing installs can upgrade safely to v2.
     this.version(1).stores({
       questions: "id, subject, chapter, type, difficulty",
       attempts: "++id, questionId, answeredAt, isCorrect",
       mistakes: "questionId, resolved, lastWrongAt",
       studyTasks: "id, subject, updatedAt",
       syncQueue: "++id, entityType, entityId, createdAt, &idempotencyKey",
+    });
+    // v2 adds an optional multi-entry relation index and the local knowledge tree.
+    // Existing questions are intentionally not rewritten: missing knowledgePointIds means unclassified.
+    this.version(2).stores({
+      questions: "id, subject, chapter, type, difficulty, *knowledgePointIds",
+      knowledgeNodes: "id, subject, kind, parentId, sortOrder, [subject+parentId], [subject+sortOrder]",
     });
   }
 }
