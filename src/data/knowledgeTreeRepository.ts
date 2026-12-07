@@ -18,6 +18,9 @@ async function assertParentIsValid(
   const parent = await target.knowledgeNodes.get(node.parentId);
   if (!parent) throw new RangeError(`Parent knowledge node not found: ${node.parentId}`);
   if (parent.subject !== node.subject) throw new TypeError("Parent and child must belong to the same subject.");
+  if (node.kind === "knowledge_point" && parent.kind !== "chapter") {
+    throw new TypeError("Knowledge points must be direct children of chapter nodes.");
+  }
 }
 async function assertNoParentCycle(target: StudyCoreDatabase, nodeId: string, parentId?: string): Promise<void> {
   const visited = new Set([nodeId]);
