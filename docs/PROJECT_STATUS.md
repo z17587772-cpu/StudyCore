@@ -210,3 +210,14 @@
 - Capacitor 8 官方要求 Node 22+、Android Studio 2025.2.1+、SDK API 24+；后续主版本要求可能变化，M10 前重新锁定。
 - M4 拆分为可先做的 M4-A（协议/Mock/冲突测试）和暂停的 M4-B（真实 Supabase 云项目）；保持不创建 Supabase、不发送 PostHog 事件。
 - 估算 57–86 工程工作日；12–18 周只适用于全职且反馈/外部条件顺畅的目标，建议增加 20–30% 缓冲。
+
+
+## 2026-12-07 — M2-03 共点力 SVG 教学演示（开发中）
+
+- 已核验 PR #17 最新依赖提交 `0337b0a264fb96bee21cc350278f80520c7ef5ba` 的 CI run `47751258184` 与 CodeQL run `47751258246` 均为 completed/success。
+- Issue #9 的第一例从独立分支 `feature/m2-03-resultant-force-svg` 开始，基于上述 PR #17 已验证 head；PR #17 分支保持不变。
+- 新增 `src/domain/vectors.ts`：力的极坐标分量、矢量合成、合力大小/方向和平衡判断；新增 Vitest 覆盖垂直力、等大反向力和非平衡情况。
+- 新增 `src/components/ForceResultantLab.tsx`：SVG 同点受力图、两个力的大小/方向调节、合力实时反馈、播放/暂停/单步/重置/速度控制；尊重 `prefers-reduced-motion`，并为 SVG 提供标题和动态描述。
+- 学习中心嵌入首个物理演示，不引入额外运行时依赖；样式采用手机优先布局，保留 320px 窄屏和键盘焦点状态。
+- Playwright 新增 320px 键盘操作/无横向溢出与减少动态效果测试。
+- 当前状态：代码与自动化测试已提交到开发分支，等待该分支最新 SHA 的 CI/CodeQL 结果；尚未通过 CI 验证，也未进行 Android 真机验收。氧化还原电子转移示意仍未开始。
