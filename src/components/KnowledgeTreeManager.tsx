@@ -137,20 +137,29 @@ export function KnowledgeTreeManager() {
 
   async function changeQuestionLink(question: Question, checked: boolean) {
     if (!selectedNode || selectedNode.kind !== "knowledge_point") return;
-    const current = question.knowledgePointIds ?? [];
+    const previous = question.knowledgePointIds ?? [];
     const next = checked
-      ? [...new Set([...current, selectedNode.id])]
-      : current.filter(id => id !== selectedNode.id);
+      ? [...new Set([...previous, selectedNode.id])]
+      : previous.filter(id => id !== selectedNode.id);
+    // Update the controlled checkbox immediately; persist asynchronously and roll back on failure.
+    setQuestions(current => current.map(item => item.id === question.id
+      ? { ...item, knowledgePointIds: next }
+      : item));
     try {
       const updated = await linkQuestionKnowledgePoints(database, question.id, next);
       if (!updated) {
+        setQuestions(current => current.map(item => item.id === question.id
+          ? { ...item, knowledgePointIds: previous }
+          : item));
         setError("题目不存在，关联未保存。");
         return;
       }
       setError("");
       setNotice("题目关联已保存到本机。");
-      await reload();
     } catch {
+      setQuestions(current => current.map(item => item.id === question.id
+        ? { ...item, knowledgePointIds: previous }
+        : item));
       setError("关联保存失败，请确认题目与知识点属于同一科目。");
     }
   }
