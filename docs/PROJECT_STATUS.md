@@ -256,3 +256,12 @@
 - 新增 Playwright 两项知识树 E2E：节点 CRUD、题目关联、刷新持久化、禁止删除有子节点的章节、320px/360px 无横向溢出；新增 repository 科目查询 Vitest。
 - 首轮 CI 暴露一个 checkbox 状态时序问题；已定位并修复。最终 head 7102dec99727c25bc8e81a29e0b24eaa5f234114：CI run 47756092710 success（14/14 E2E、Vitest、生产构建）；CodeQL run 47756092698 success。
 - 未新增运行时依赖；未创建 Supabase 项目、未启用云同步、未发送 PostHog 事件；未进行 Android 真机验收。
+
+
+## 2026-12-07 — M3-02 并发读取审查修复
+
+- 复核 PR #22 的组件、Repository、E2E 与差异文件；未发现已有 GitHub review 或 inline review thread。
+- 发现知识树科目切换/组件卸载时，较早发起的 IndexedDB 读取可能晚于新请求返回并覆盖当前科目视图。
+- 提交 `0cf2041126206ad157165016e794ed2817cc834c` 为知识树读取加入请求序号与当前科目校验，并在 effect 清理时使未完成请求失效。
+- 该提交后的 CI/CodeQL 尚未从 GitHub Actions 获取到新 run；之前 head `bf81c4df3e05ae1a2a542aae3c0a05659fef2bbb` 的 CI `47756346591` 与 CodeQL `47756346590` 均成功，但不能替代新 head 验证。
+- PR #22 继续保持 Draft；Android 真机验收仍待用户设备执行。PR #18/#20/#22 均未合并。
