@@ -15,6 +15,7 @@ export function RedoxTransferLab() {
     query.addEventListener?.("change", update);
     return () => query.removeEventListener?.("change", update);
   }, []);
+  useEffect(() => { if (reducedMotion) setPlaying(false); }, [reducedMotion]);
   useEffect(() => {
     if (!playing || reducedMotion || complete) return;
     const timer = window.setInterval(() => setTransferred(value => Math.min(ledger.electronsGained, value + 1)), 1100 / speed);
