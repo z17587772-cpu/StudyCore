@@ -223,3 +223,12 @@
 - 最新 head `a67359542e92576ce67226693a1ff0b7732fae81` 的 CI run `47752126372` 与 CodeQL run `47752126327` 均 completed/success；CI 内 Vitest、生产构建、Playwright Chromium 安装及完整 E2E 全部通过。
 - 首次 E2E 暴露了状态选择器过宽的问题（`<output>` 也匹配 status role），已在后续提交中缩小定位范围；修复后全套 E2E 通过。
 - 尚未进行 Android 真机验收。第二例氧化还原电子转移示意准备继续在同一 Issue 分支开发。
+
+
+## 2026-12-07 — M2-03 第二例氧化还原电子转移（等待验证）
+
+- 在 PR #18 同一功能分支新增 `src/domain/redoxTransfer.ts`，独立核算 5 个 Fe²⁺ 各失去 1 e⁻ 与 Mn(+7) 得到 5 e⁻ 的电子守恒关系；对负数和非有限输入进行校验。
+- 新增 `RedoxTransferLab`：以酸性条件下 `MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O` 为例，逐个演示五个电子转移；展示氧化/还原半反应、氧化剂/还原剂、电子守恒；支持自动演示、暂停、上一步、单步、重置和速度控制。
+- 尊重 `prefers-reduced-motion`：减少动态效果时禁用自动演示，手动步骤仍可用；SVG 提供标题/描述，进度使用可访问 progressbar。
+- 新增 Vitest 电子守恒单元测试和 Playwright 360px 逐步控制、重置、无横向溢出及减少动态效果测试。
+- 最新代码提交 `ae9d5e1e6d108f848ec5e4742c853d67e9bf8bc1`；完整 CI/CodeQL 尚待此 head 的工作流结果。第二例不代表完成配平教学，仍需继续补充原子/电荷守恒解释与教学审查。
