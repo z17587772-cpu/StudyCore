@@ -274,3 +274,14 @@
 - PR #18 的 CI/CodeQL（`47753712486`/`47753712427`）与 PR #20 的 CI/CodeQL（`47755645910`/`47755645911`）复核均成功。
 - PR #22 仍无代码 review/inline review thread，仍为 Draft；Android 真机验收未执行，Issue #21 保持 open。
 - 依赖层另发现 PR #20 Repository 未限制知识点父节点必须为章节，已在 Issue #19 记录后续修复建议；该项不由 M3-02 分支直接改写，避免跨分支同时编辑。
+
+
+## 2026-12-07 — M3-02 关联并发保护与最终代码验证
+
+- 发现同一道题快速关联不同知识点时，组件基于旧题目快照提交整组 ID 可能覆盖并发写入。
+- Repository 新增 `setQuestionKnowledgePointLink`：在 Dexie read-write transaction 内读取最新 Question，原子添加/移除单个知识点，校验知识点存在、类型及同科目约束，并返回最新关联集合。
+- KnowledgeTreeManager 改为逐项调用该原子接口；写入失败或题目消失时重新读取题目列表，避免乐观 UI 状态残留。
+- 新增 Vitest 并发测试：对同一道题并发添加两个知识点，验证两项均保留，并验证移除其中一项后另一项仍存在。
+- 代码 head `a007d01c9e931116b5b9d68e98721eb22e589d5a` 的 CI run `47759413626` success（npm install、依赖审计、Vitest、生产构建、Playwright Chromium 安装、完整 E2E）；CodeQL run `47759413642` success。
+- PR #22 继续 Draft；没有 GitHub review submissions 或 inline review threads。Android 真机验收仍待实际设备。
+- PR #20 Repository 的父节点类型校验缺口已记录于 Issue #19，需在上游分支单独修复后再按 stacked PR 顺序同步。
