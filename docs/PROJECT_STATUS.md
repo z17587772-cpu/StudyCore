@@ -12,7 +12,7 @@
 - PR #16 是独立安全升级工作线，基于 PR #5。
 - PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1` 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务及 M3-01 父节点读写约束同步。
 - PR #18 已修复 GPT 静态审查发现的最大合力箭头裁切：最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` 将 SVG 比例调整为 2.4 px/N，并新增最大 40 N 合力在 0°/90°方向的 Playwright 边界测试；CI `47867757711` 与 CodeQL `47867757457` 均成功。PR 描述已澄清电子转移示意不包含完整原子/电荷守恒配平教学。
-- PR #20 最新上游修复 head `13324a58b3a277bc8e51b351b0f28a877f863244`：CI run `47864454306` 成功，CodeQL run `47864454330` 成功；覆盖 Repository create/update/read 父节点类型约束。
+- PR #20 最新 head `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` 已同步 PR #18 最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c`（ahead 17 / behind 0）；新 head CI `47868370841` 与 CodeQL `47868370846` 正在运行。此前 `13324a58` 的 CI/CodeQL 成功记录不替代新 head 检查。
 - PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1`：CI run `47864786940` 与 CodeQL run `47864786950` 均成功，包含 Vitest、生产构建和完整 Playwright E2E。
 - Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
 - 尚需 GPT/Claude 交叉评审。
