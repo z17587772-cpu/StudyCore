@@ -67,7 +67,7 @@
 .redox-donor{fill:var(--blue-soft);stroke:#3478f6;stroke-width:1.5}
 .redox-donor.oxidized{fill:#e7f7ef;stroke:#24976a}
 .redox-ion-label{fill:var(--text);font-size:9px;font-weight:800}
-.redox-electron-path{stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:4 4;opacity:.55}
+.redox-electron-path{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4;opacity:.55}
 .redox-electron-path.transferred{stroke:#d58a2d;stroke-width:2.2;stroke-dasharray:none;opacity:1}
 .redox-electron-dot{fill:#d58a2d;stroke:var(--surface);stroke-width:1.5}
 .redox-pending{fill:var(--muted);font-size:10px}
