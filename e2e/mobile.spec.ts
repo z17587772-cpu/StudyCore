@@ -246,39 +246,9 @@ test("clearing local learning history requires a backup and explicit confirmatio
 test("unsupported question types show a safe fallback instead of crashing practice", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 2));
   await page.evaluate(async () => {
     const request = indexedDB.open("StudyCore", 2);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      const questions = db.createObjectStore("questions", { keyPath: "id" });
-      questions.createIndex("subject", "subject");
-      questions.createIndex("chapter", "chapter");
-      questions.createIndex("type", "type");
-      questions.createIndex("difficulty", "difficulty");
-      questions.createIndex("knowledgePointIds", "knowledgePointIds", { multiEntry: true });
-      const attempts = db.createObjectStore("attempts", { keyPath: "id", autoIncrement: true });
-      attempts.createIndex("questionId", "questionId");
-      attempts.createIndex("answeredAt", "answeredAt");
-      attempts.createIndex("isCorrect", "isCorrect");
-      const mistakes = db.createObjectStore("mistakes", { keyPath: "questionId" });
-      mistakes.createIndex("resolved", "resolved");
-      mistakes.createIndex("lastWrongAt", "lastWrongAt");
-      const tasks = db.createObjectStore("studyTasks", { keyPath: "id" });
-      tasks.createIndex("subject", "subject");
-      tasks.createIndex("updatedAt", "updatedAt");
-      const sync = db.createObjectStore("syncQueue", { keyPath: "id", autoIncrement: true });
-      sync.createIndex("entityType", "entityType");
-      sync.createIndex("entityId", "entityId");
-      sync.createIndex("createdAt", "createdAt");
-      sync.createIndex("idempotencyKey", "idempotencyKey", { unique: true });
-      const nodes = db.createObjectStore("knowledgeNodes", { keyPath: "id" });
-      nodes.createIndex("subject", "subject");
-      nodes.createIndex("kind", "kind");
-      nodes.createIndex("parentId", "parentId");
-      nodes.createIndex("sortOrder", "sortOrder");
-      nodes.createIndex("[subject+parentId]", ["subject", "parentId"]);
-      nodes.createIndex("[subject+sortOrder]", ["subject", "sortOrder"]);
-    };
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
