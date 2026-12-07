@@ -36,7 +36,7 @@
 | `feature/vitest-security-upgrade` | `e9aa277b818ff74823c2699bad28734cb50afdf0` | 当前安全升级工作线 |
 | `feature/katex-mobile-rendering` | `0337b0a264fb96bee21cc350278f80520c7ef5ba` | KaTeX 移动端公式 |
 | `feature/m2-03-resultant-force-svg` | `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` | SVG 教学演示 |
-| `feature/m3-01-knowledge-tree-schema` | `13324a58b3a277bc8e51b351b0f28a877f863244` | 知识树数据模型 |
+| `feature/m3-01-knowledge-tree-schema` | `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` | 知识树数据模型 |
 | `feature/m3-02-knowledge-tree-ui` | `8e77f355cba7ccfa7918676f12409c307cde31d1` | 知识树 UI |
 | `docs/question-bank-research-roadmap` | PR #24 文档分支（head 以 GitHub 实时状态为准） |
 
