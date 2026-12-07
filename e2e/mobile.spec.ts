@@ -10,6 +10,7 @@ test("mobile navigation and demo answering flow work", async ({ page }) => {
   await nav.getByRole("button", { name: /题库/ }).click();
   await page.getByRole("button", { name: /共点力平衡/ }).click();
   await expect(nav).toHaveCount(0);
+  await expect(page.locator(".katex").first()).toBeVisible();
   await page.getByRole("button", { name: /B.*10 N/ }).click();
   await page.getByRole("button", { name: "提交答案" }).click();
   await expect(page.getByText("回答正确")).toBeVisible();
@@ -47,9 +48,16 @@ test("the app shell remains available after the first visit when offline", async
   await page.reload();
   await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "题库" }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await expect(page.locator(".katex").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "题库" }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await expect(page.locator(".katex").first()).toBeVisible();
   await context.setOffline(false);
 });
 
@@ -86,4 +94,23 @@ test("local mistake book lists a wrong answer and lets the learner confirm maste
   await page.getByRole("button", { name: /错题与难题/ }).click();
   await page.getByRole("button", { name: "已掌握" }).click();
   await expect(page.getByText(/目前没有待复习错题/)).toBeVisible();
+});
+
+
+test("KaTeX formulas stay inside the mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "题库" }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await expect(page.locator(".katex").first()).toBeVisible();
+  await page.getByRole("button", { name: /B.*10 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.locator(".math-expression-display").first()).toBeVisible();
+  const layout = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    formulaOverflow: getComputedStyle(document.querySelector(".math-expression-display")!).overflowX,
+  }));
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport);
+  expect(["auto", "scroll"]).toContain(layout.formulaOverflow);
 });

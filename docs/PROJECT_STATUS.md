@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**M0 — 项目治理与文档基线**
+**当前执行：M2 — 公式与媒体验证（M2-02 KaTeX 初版已通过 CI/CodeQL，PR #17 待审）；M0 原始 V1.0 PDF 二进制归档仍有遗留。**
 
 ## 已完成
 
@@ -35,12 +35,13 @@
 - 插件核实：Superpowers installed=true；Context7 当前 installed=false。
 - 遗留：归档原始 PDF 二进制；创建第一批开发 Issue；检查实际 React 原型代码；M0 完成后进入 M1。
 
-## 下一步
+## 当前执行顺序
 
-1. 创建 M0 文档/协作任务 Issue 与 M1 原型代码审查 Issue。
-2. 把原始 PDF 二进制文件补充到 docs/plans。
-3. 获取并检查现有 V0.1 原型源码后，决定是否完全沿用当前 React 技术栈。
-4. M0 验收后建立 M1 的实现计划和 UI 原型任务。
+1. 完成 M2-02 KaTeX 公式渲染的代码评审，保留本地打包与离线字体缓存方案。
+2. 推进 M2-03：手机端图片、SVG/Canvas 媒体排版与轻量动画验证（Issue #9）。
+3. 完善 M3 本地知识树、题目/作答事件模型与数据迁移策略。
+4. 按依赖关系审查 PR #5、#14、#16、#17；PR 仍为 Draft 时不视为合并。
+5. 继续跟踪 M0 原始 V1.0 PDF 二进制归档遗留项。
 
 
 ## 2026-12-07 补充：V0.1 原型已定位
@@ -188,5 +189,24 @@
 - 新分支 `feature/mistake-review-loop` 从已验证 head 派生，实施错题复盘文本本地持久化、重新练习入口和自动化测试；本分支完成后独立 PR，避免与主线并行编辑冲突。
 - 云端边界保持不变：不创建 Supabase 项目、不发送 PostHog 事件。
 - 实现提交 `1f321525c8072b5b5b54c6571189a64fec207078` 的 CI run `47712246596` 已完整成功：Vitest、生产构建、Playwright Chromium 安装及手机端 E2E 均通过；CodeQL run `47712246621` 也成功。
-- CI 已生成并上传 npm audit 报告 artifact；其中具体依赖漏洞尚未逐项核实，不能仅凭报告生成就判定依赖安全。
+- 已读取 npm audit artifact：Vitest 3.2.0 依赖树有 3 项发现（1 moderate、2 critical），位于 Vitest / @vitest/mocker / tinypool。PR #16 将 Vitest 升级至 4.1.12 后，最新 audit artifact 为 0 vulnerabilities，CI 与 CodeQL 均通过；PR #16 仍待评审。
 - Android 真机验收仍需用户设备参与；PR #14 保持 Draft。
+
+
+## 2026-12-07 — M2-02 手机公式渲染推进
+
+- 按 V2.0 计划推进 M2：引入 KaTeX `^0.19.1`（MIT），采用本地 npm bundle，不依赖 CDN；CSS 与字体由 Vite 打包，首次加载后由现有 Service Worker 运行时缓存。
+- 新增 `MathText` 与纯文本/数学片段解析器，支持 `$...$`、`$$...$$`、`\\(...\\)`、`\\[...\\]`；渲染选项显式 `trust: false`、`throwOnError: false`。
+- 题干、解析与错题卡片接入公式渲染；演示题加入力的平衡矢量公式和氧化态电子变化公式。
+- 手机长公式限制在独立横向滚动容器中，不允许撑宽页面；Playwright 覆盖 320px 视口及离线加载公式资源。
+- 实现提交 `9f6e0aebfb75bd2ba40271aca608e5b6f966bc4c` 已通过 CI run `47713186319`：npm install、Vitest、生产构建、Playwright Chromium 安装、8 项手机端 E2E（包括 320px 长公式布局与离线字体/公式加载）全部成功；CodeQL run `47713186314` 成功。PR #17 仍为 Draft，待代码评审与后续真机验收。
+
+
+## 2026-12-07 — V2.0 可行性审计
+
+- 完成 PRD、V2.0 计划、架构、依赖研究、package.json 与 CI Node 版本核对。
+- 新增 `docs/FEASIBILITY_AUDIT.md`：确认本地优先学习核心、答题、题库、错题、计划统计、SVG 演示和 PWA/Android 工程均可由 GPT 主导实现；真实云同步、真实 AI 服务、合法题源、真机验收和发布需外部授权/用户参与。
+- 关键技术风险：仓库当前 CI 使用 Node 22；ts-fsrs 6.0.1 要求 Node >=24。M7 前必须选兼容版本或统一升级运行时。
+- Capacitor 8 官方要求 Node 22+、Android Studio 2025.2.1+、SDK API 24+；后续主版本要求可能变化，M10 前重新锁定。
+- M4 拆分为可先做的 M4-A（协议/Mock/冲突测试）和暂停的 M4-B（真实 Supabase 云项目）；保持不创建 Supabase、不发送 PostHog 事件。
+- 估算 57–86 工程工作日；12–18 周只适用于全职且反馈/外部条件顺畅的目标，建议增加 20–30% 缓冲。
