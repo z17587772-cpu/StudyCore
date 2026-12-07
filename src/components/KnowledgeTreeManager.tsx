@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { database } from "../data/localDatabase";
 import {
@@ -38,25 +38,45 @@ export function KnowledgeTreeManager() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const reloadRequestId = useRef(0);
+  const activeSubject = useRef(subject);
+
+  useEffect(() => {
+    activeSubject.current = subject;
+  }, [subject]);
 
   const reload = useCallback(async () => {
+    // Ignore callbacks retained by an in-flight operation after the user switches subjects.
+    if (activeSubject.current !== subject) return;
+    const requestId = ++reloadRequestId.current;
     setLoading(true);
     try {
       const [nextTree, nextQuestions] = await Promise.all([
         getKnowledgeTree(database, subject),
         getQuestionsBySubject(database, subject),
       ]);
+      if (requestId !== reloadRequestId.current || activeSubject.current !== subject) return;
       setTree(nextTree);
       setQuestions(nextQuestions);
       setError("");
     } catch {
-      setError("知识树读取失败，请检查本机存储权限后重试。");
+      if (requestId === reloadRequestId.current && activeSubject.current === subject) {
+        setError("知识树读取失败，请检查本机存储权限后重试。");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === reloadRequestId.current && activeSubject.current === subject) {
+        setLoading(false);
+      }
     }
   }, [subject]);
 
-  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    void reload();
+    return () => {
+      // Invalidate pending reads when the subject changes or the component unmounts.
+      reloadRequestId.current += 1;
+    };
+  }, [reload]);
 
   const selectedNode = useMemo(() => findNode(tree, selectedNodeId), [tree, selectedNodeId]);
 
