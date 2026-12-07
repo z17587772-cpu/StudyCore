@@ -163,3 +163,44 @@ test("redox lab respects reduced motion and keeps manual stepping available", as
   await expect(lab.getByRole("button", { name: "自动演示" })).toBeDisabled();
   await expect(lab.getByRole("button", { name: "转移下一个电子" })).toBeEnabled();
 });
+
+
+test("maximum same-direction forces keep resultant arrow inside the SVG viewBox", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "学习" }).click();
+  const lab = page.getByRole("region", { name: "共点力合成与平衡" });
+  const f1Magnitude = lab.getByRole("slider", { name: "力 F1 大小" });
+  const f2Magnitude = lab.getByRole("slider", { name: "力 F2 大小" });
+  const f1Direction = lab.getByRole("slider", { name: "力 F1 方向" });
+  const f2Direction = lab.getByRole("slider", { name: "力 F2 方向" });
+
+  await f1Magnitude.press("End");
+  await f2Magnitude.press("End");
+  await f1Direction.press("Home");
+  await f2Direction.press("Home");
+  await expect(lab.locator(".force-result-panel strong").first()).toContainText("40.00");
+
+  const result = lab.locator(".force-result");
+  const horizontal = {
+    x: Number(await result.getAttribute("x2")),
+    y: Number(await result.getAttribute("y2")),
+  };
+  expect(horizontal.x).toBeGreaterThan(18);
+  expect(horizontal.x).toBeLessThan(302);
+  expect(horizontal.y).toBeGreaterThan(18);
+  expect(horizontal.y).toBeLessThan(226);
+
+  for (let step = 0; step < 18; step += 1) {
+    await f1Direction.press("ArrowRight");
+    await f2Direction.press("ArrowRight");
+  }
+  const vertical = {
+    x: Number(await result.getAttribute("x2")),
+    y: Number(await result.getAttribute("y2")),
+  };
+  expect(vertical.x).toBeGreaterThan(18);
+  expect(vertical.x).toBeLessThan(302);
+  expect(vertical.y).toBeGreaterThan(18);
+  expect(vertical.y).toBeLessThan(226);
+});

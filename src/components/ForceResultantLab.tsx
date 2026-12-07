@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { addForces, isInEquilibrium, type ForceVector } from "../domain/vectors";
 const initialForces: [ForceVector, ForceVector] = [{ magnitude: 10, angleDegrees: 0 }, { magnitude: 10, angleDegrees: 180 }];
-const point = { x: 160, y: 120 }, scale = 4;
+// The maximum resultant is 40 N; 2.4 px/N leaves room for the SVG arrow marker on every axis.
+const point = { x: 160, y: 120 }, scale = 2.4;
 function endpoint(force: ForceVector) {
   const radians = (force.angleDegrees * Math.PI) / 180;
   return { x: point.x + force.magnitude * Math.cos(radians) * scale, y: point.y - force.magnitude * Math.sin(radians) * scale };
