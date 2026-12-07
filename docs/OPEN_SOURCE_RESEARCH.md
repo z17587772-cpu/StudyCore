@@ -6,130 +6,101 @@
 
 |项目|仓库|用途|许可证（需复核）|决策|
 |---|---|---|---|---|
-|Dexie.js|https://github.com/dexie/Dexie.js|IndexedDB 本地题库与作答数据|Apache-2.0|M3 采用候选|
-|KaTeX|https://github.com/KaTeX/KaTeX|公式展示|MIT|M2 采用候选|
+|Dexie.js|https://github.com/dexie/Dexie.js|IndexedDB 本地题库与作答数据|Apache-2.0|M3 采用|
+|KaTeX|https://github.com/KaTeX/KaTeX|公式展示|MIT|M2 采用|
 |MathLive|https://github.com/arnog/mathlive|数学公式输入|MIT|按需评估|
-|ts-fsrs|https://github.com/open-spaced-repetition/ts-fsrs|错题间隔复习调度|MIT|M7 采用候选|
-|Capacitor|https://github.com/ionic-team/capacitor|将 Web 应用封装为 Android App|MIT|M10 采用候选|
-|H5P Question Set|https://github.com/h5p/h5p-question-set|交互题组与测验设计参考|仓库声明需逐项核验|仅参考|
+|ts-fsrs|https://github.com/open-spaced-repetition/ts-fsrs|错题间隔复习调度|MIT|M7 候选；v6 需 Node 24，当前运行时需协调|
+|Capacitor|https://github.com/ionic-team/capacitor|将 Web 应用封装为 Android App|MIT|M10 候选|
+|H5P Question Set|https://github.com/h5p/h5p-question-set|交互题组与测验设计参考|逐项核验|仅参考|
+|Moodle|https://github.com/moodle/moodle|成熟题库、测验和导入机制参考|GPL-3.0-or-later（核验上游）|只参考数据组织，不引入整套系统|
 |unibest|https://github.com/feige996/unibest|uni-app/Vue3 工程脚手架|MIT|暂不采用，避免双前端栈|
 |uview-plus|https://github.com/ijry/uview-plus|uni-app UI 组件|MIT|暂不采用|
 |Exameow|https://github.com/heshengtao/exameow|本地优先 AI 出题产品思路|需检查上游 LICENSE|研究参考，不直接作为底座|
+|Motion for React|https://github.com/motiondivision/motion|React 动画|MIT（需复核版本）|按需采用|
+|Playwright|https://github.com/microsoft/playwright|浏览器自动化测试|Apache-2.0|测试工具候选/现有测试体系|
+
+## 题库采集、OCR 与数据集候选（2026-12-07 新增）
+
+|项目/标准|仓库或官网|主要用途|采用策略|主要风险/待验证|
+|---|---|---|---|---|
+|PaddleOCR|https://github.com/PaddlePaddle/PaddleOCR|中文 OCR、版面与文档识别|Q3 优先 benchmark|模型体积、部署、表格/公式效果、模型及依赖许可|
+|Pix2Text|https://github.com/breezedeus/Pix2Text|数学公式与混排文档识别|Q3 优先 benchmark|公式准确率、模型依赖、部署成本和许可证|
+|Docling|https://github.com/docling-project/docling|PDF/Office 文档结构化与表格抽取|第二轮比较|与 OCR 重叠、中文效果、资源占用|
+|PDF.js|https://github.com/mozilla/pdf.js|浏览器端 PDF 预览、页码定位|前端候选|不是语义 OCR 或题目解析器|
+|QTI|https://www.1edtech.org/standards/qti|题目与测验交换格式|Q2/QTI 兼容性研究|版本差异、题型和媒体映射|
+|GAOKAO-Bench|https://github.com/OpenLMLab/GAOKAO-Bench|高考题型、能力维度和评测研究|仅研究结构和评测|逐项核验题目数据的来源与再分发权|
+|GAOKAO-Bench-Updates|https://github.com/OpenLMLab/GAOKAO-Bench-Updates|更新数据研究|仅研究|数据许可、答案和解析完整性待核验|
+|gaokao_math_corpus|https://github.com/TsubameHata/gaokao_math_corpus|高考数学题目语料研究|仅研究|数据集内容许可不等于代码许可|
+
+### 题库数据使用红线
+
+- 仓库代码许可证与题目/图片/解析/数据集内容的版权是两回事。
+- 任何数据集进入正式题库前，必须单独核验数据来源、授权范围、署名义务、衍生作品限制和再分发权限。
+- 许可不明的数据仅可用于受限研究，不得打包发布或自动导入正式题库。
+- 不允许把公开可访问误认为可复制、修改或再分发。
 
 ## 具体怎么用
 
 ### 1. Dexie.js：离线题库与作答
 
-安装（M3 开始时执行，不提前加依赖）：
+安装（仅在对应阶段执行）：
 
 ```bash
 npm install dexie
 ```
 
-最小示例：
-
-```ts
-import Dexie, { type Table } from 'dexie';
-
-type Attempt = {
-  id: string;
-  questionId: string;
-  answer: string[];
-  submittedAt: number;
-  synced: boolean;
-};
-
-class StudyCoreDB extends Dexie {
-  attempts!: Table<Attempt, string>;
-
-  constructor() {
-    super('StudyCoreDB');
-    this.version(1).stores({
-      attempts: 'id, questionId, submittedAt, synced'
-    });
-  }
-}
-
-export const db = new StudyCoreDB();
-```
-
-答题提交先写本地：
-
-```ts
-await db.attempts.put({
-  id: crypto.randomUUID(),
-  questionId,
-  answer: selectedOptionIds,
-  submittedAt: Date.now(),
-  synced: false
-});
-```
-
-集成要点：schema 版本升级；索引按题目、知识点、时间和同步状态设计；答题先落本地，再由同步队列上传；不能把 IndexedDB 当作唯一备份。
+集成要点：schema 版本升级；索引按题目、知识点、时间和同步状态设计；答题先落本地；事务保证关联更新；不能把 IndexedDB 当作唯一备份。
 
 ### 2. KaTeX：公式展示
-
-安装：
 
 ```bash
 npm install katex
 ```
 
-React 组件应将题库中受信任/经过清洗的 LaTeX 字符串交给 KaTeX 渲染，并加载 KaTeX CSS。不要将未经清洗的任意 HTML 注入 DOM。测试分式、根式、矩阵、上下标、长公式、化学离子符号及移动端换行。离线场景需把 CSS 和字体资源打包缓存。
+加载 KaTeX CSS 和字体；测试分式、根式、矩阵、上下标、长公式、化学离子符号及移动端换行。离线场景需将 CSS 和字体资源纳入本地缓存。不要把未经清洗的任意 HTML 注入 DOM。
 
 ### 3. MathLive：复杂公式输入（后续）
 
-```bash
-npm install mathlive
-```
-
-只在确实需要学生输入复杂数学表达式时引入。先做移动端键盘、中文输入法冲突、复制粘贴、表达式序列化与判分规范 spike；普通填空题不必默认使用它。
+只在学生确实需要输入复杂数学表达式时引入。先验证移动端键盘、中文输入法、复制粘贴、表达式序列化与判分规范。
 
 ### 4. ts-fsrs：错题复习调度
 
-```bash
-npm install ts-fsrs
-```
-
-在每张错题卡片上保存调度状态和复习历史；用户复习后根据评分更新下一次复习时间。算法输出只负责“何时复习”，不代替题目知识点掌握度评估。上游当前主版本对 Node 运行时有要求，安装时检查 README/engines 并锁定兼容版本。
+算法只负责复习时机，不代替知识点掌握度评估。当前 v6 需要 Node.js >=24；在项目运行时/CI 未协调前不得直接升级。
 
 ### 5. Capacitor：Android 封装（后期）
 
-```bash
-npm install @capacitor/core @capacitor/cli
-npx cap init
-npm install @capacitor/android
-npx cap add android
-```
+先确保 PWA 在 Android 浏览器运行稳定，再封装；重点测试本地数据库、文件导入、状态栏、安全区域、键盘、离线缓存与升级迁移。当前主线不提前引入。
 
-先确保 PWA 在 Android 浏览器运行稳定，再封装；重点测试本地数据库、文件导入、状态栏、安全区域、键盘、离线缓存与升级迁移。
+### 6. OCR 工具链：独立处理，不塞进 APK
 
-### 6. H5P / Exameow / uni-app
+- PaddleOCR：优先处理中文正文、版面与基础表格。
+- Pix2Text：补充数学公式、上下标和混排识别。
+- Docling：作为 PDF/Office 结构化解析的对照候选。
+- PDF.js：在浏览器中显示原卷并定位题目区域。
+- 所有识别输出先进入 Question Draft 和人工审核区，不直接写入正式题库。
 
-这些作为交互题型、产品思路或备选技术研究，不在 MVP 直接复制其完整项目。逐项核对 LICENSE、依赖树、数据模型、维护活跃度和二次开发成本。
+先用人工标注的小样本比较准确率、吞吐、模型体积、依赖和授权；达到门槛再实现适配器。
 
-## GitHub 收藏（Star）状态
+### 7. H5P / Moodle / QTI / Exameow
 
-本仓库保存候选项目清单与集成说明，便于 GPT/Claude 协作查阅。**本轮连接器未提供给仓库点 Star 的写操作**（读取接口为 GET、文件写入接口不包含 star API），因此没有声称已替用户点星。可通过下列链接打开项目后点击 GitHub 页面右上角 Star：
+参考题型组织、导入导出和测验体验，不直接复制完整平台。优先定义 StudyCore 自己的 Question schema，再实现 QTI 等交换格式适配，避免外部格式成为内部数据库模型。
 
-- https://github.com/dexie/Dexie.js
-- https://github.com/KaTeX/KaTeX
-- https://github.com/arnog/mathlive
-- https://github.com/open-spaced-repetition/ts-fsrs
-- https://github.com/ionic-team/capacitor
-- https://github.com/h5p/h5p-question-set
+## 当前采用顺序
 
-## 集成顺序
+- 已有技术主线：M2 KaTeX → M3 Dexie/知识树 → M5 题库导入与审核 → M6 答题 → M7 错题复习 → M10 Android 封装。
+- Q3 OCR：先 benchmark，不提前增加运行时依赖。
+- MathLive、H5P、Moodle、Exameow：研究或按需采用，不进入初始运行依赖。
 
-M2：KaTeX → M3：Dexie → M7：ts-fsrs → M10：Capacitor。MathLive 由实际公式输入需求触发。H5P/Exameow 只作研究，不进入初始依赖。
+## GitHub Star 状态
 
+当前连接器没有仓库 Star 写操作。本文件只保存收藏候选链接，不声称已替用户点 Star。
 
-## 2026-12-07 官方文档核验补充
+## 版本与环境核验快照（2026-12-07）
 
-- Dexie 官方文档的安装命令为 `npm install dexie`；仓库页面标注 Apache-2.0。参考：https://dexie.org/docs/Download 、https://github.com/dexie/Dexie.js
-- KaTeX 官方仓库提供 `katex.render` 与 `katex.renderToString`；使用时需同时加载 CSS 和字体文件；仓库标注 MIT。参考：https://github.com/KaTeX/KaTeX
-- ts-fsrs 当前 v6 安装说明要求 Node.js >=24；npm 页面当前显示 6.0.1。项目后端运行时需考虑 Node 24 基线，安装前锁定版本。参考：https://github.com/open-spaced-repetition/ts-fsrs 、https://www.npmjs.com/package/ts-fsrs
-- Capacitor 当前文档要求 Node.js 24+；Android 平台需 Android Studio 与 Android SDK，v8 文档列出 Android API 24+。将 Capacitor 延后到 M10，避免为尚未验证的原型提前引入 Android 工具链。参考：https://capacitorjs.com/docs/getting-started/environment-setup 、https://capacitorjs.com/docs/v8/android
-- Capacitor 可加入现有 Web 项目，但要求 package.json、独立 web assets 目录及含 head 的 index.html；基本流程是安装 core/cli、npx cap init、安装 @capacitor/android、npx cap add android、npx cap sync。参考：https://capacitorjs.com/docs/getting-started
+- Dexie 官方安装：`npm install dexie`；仓库声明 Apache-2.0。参考：https://dexie.org/docs/Download 、https://github.com/dexie/Dexie.js
+- KaTeX 仓库声明 MIT；使用时需 CSS 和字体。参考：https://github.com/KaTeX/KaTeX
+- ts-fsrs v6 文档要求 Node.js >=24；安装前锁定兼容版本。参考：https://github.com/open-spaced-repetition/ts-fsrs
+- Capacitor 当前文档要求 Node.js 24+；Android 需 Android Studio 与 SDK。参考：https://capacitorjs.com/docs/getting-started/environment-setup
+- 本轮 GitHub 元数据读取接口未返回新候选项目的 SPDX 字段，因此 PaddleOCR、Pix2Text、Docling、GAOKAO-Bench 等的许可证状态均应以其当前 LICENSE、模型许可和数据许可文件复核，不在本文件推测。
 
-> 版本与环境要求会随主版本变化；本节是核验日期的快照，不替代依赖锁文件和 CI 环境检查。
+> 版本与环境要求会随主版本变化；此节为核验快照，不替代依赖锁文件、许可证文件和 CI 检查。
