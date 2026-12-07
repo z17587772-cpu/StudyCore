@@ -38,6 +38,7 @@
 | `feature/m2-03-resultant-force-svg` | `dd9c008acc46afda3096c57cee72b9675bc8ea88` | SVG 教学演示 |
 | `feature/m3-01-knowledge-tree-schema` | `877b38cf2bc3705d67fc67dfe86c7ccf002fa2b9` | 知识树数据模型 |
 | `feature/m3-02-knowledge-tree-ui` | `ef609106c37b2d0735c1750f4e6b10b673e22a03` | 知识树 UI |
+| `docs/question-bank-research-roadmap` | `043096a2ce4805a58f677a6da9b957b7667720f0` | 题库专项与项目资产文档（PR #24） |
 
 ## 4. 当前开放 PR
 
