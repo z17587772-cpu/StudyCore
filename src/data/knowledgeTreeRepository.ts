@@ -139,6 +139,30 @@ export async function getQuestionsByKnowledgePoint(
   return target.questions.where("knowledgePointIds").equals(knowledgePointId).toArray();
 }
 
+
+/** Atomically add or remove one knowledge-point link without overwriting concurrent links. */
+export async function setQuestionKnowledgePointLink(
+  target: StudyCoreDatabase,
+  questionId: string,
+  knowledgePointId: string,
+  linked: boolean,
+): Promise<string[] | null> {
+  return target.transaction("rw", target.questions, target.knowledgeNodes, async () => {
+    const question = await target.questions.get(questionId);
+    if (!question) return null;
+    const node = await target.knowledgeNodes.get(knowledgePointId);
+    if (!node) throw new RangeError("Knowledge point does not exist.");
+    if (node.kind !== "knowledge_point") throw new TypeError("Questions can only link to knowledge-point nodes, not chapter roots.");
+    if (node.subject !== question.subject) throw new TypeError("Question and knowledge point must belong to the same subject.");
+    const nextIds = new Set(question.knowledgePointIds ?? []);
+    if (linked) nextIds.add(knowledgePointId);
+    else nextIds.delete(knowledgePointId);
+    const result = [...nextIds];
+    await target.questions.update(questionId, { knowledgePointIds: result });
+    return result;
+  });
+}
+
 /** Return local questions for one subject through the repository boundary. */
 export async function getQuestionsBySubject(
   target: StudyCoreDatabase,
