@@ -40,4 +40,10 @@ Tests:
 
 ## Validation status
 
-Pending GitHub Actions execution on this branch. Android real-device acceptance remains separate and is not replaced by Playwright.
+GitHub Actions validation passed on code head `7b778aaa9ddceea720470014fcf7468425e26f6b`:
+- Vitest: 7 test files passed (including the new local-record and question-type tests).
+- TypeScript / Vite production build: passed.
+- Playwright: 17/17 passed, including backup-first deletion and unsupported fill-blank fallback.
+- CodeQL: passed.
+
+A final assertion was then added to verify the post-clear summary resets attempts, mistakes, and correct counts; the newest head is being revalidated. Android real-device acceptance remains separate and is not replaced by Playwright.
