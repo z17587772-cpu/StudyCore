@@ -5,7 +5,7 @@ import { ForceResultantLab } from "./components/ForceResultantLab";
 import { RedoxTransferLab } from "./components/RedoxTransferLab";
 import { KnowledgeTreeManager } from "./components/KnowledgeTreeManager";
 import { gradeQuestion, isPracticeQuestionSupported, type Question, type Subject } from "./domain/question";
-import { database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
+import { clearLearningRecords, database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
 
 type Tab = "首页" | "题库" | "学习" | "我的";
 type PersistedState = { dark: boolean; done: string[] };
