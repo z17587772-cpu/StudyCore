@@ -171,3 +171,11 @@ M2：KaTeX → M3：Dexie → M7：ts-fsrs → M10：Capacitor。MathLive 由实
 - 动效：CSS + Motion for React + SVG/Canvas（按场景选择）
 - 错误监控：PostHog 或 Sentry（二选一后再接入）
 - 设计协作：现阶段继续 MagicPath；Figma 作为可选协作工具，不建立平行设计事实来源
+
+
+## 2026-12-07 可行性审计校正：Node 与 Capacitor 版本
+
+- 当前项目 CI 使用 Node 22；`ts-fsrs@6.0.1` 的 npm 官方页面明确要求 Node.js >=24。M7 集成前必须做运行时决策：要么选兼容 Node 22 的 ts-fsrs 版本，要么统一升级 package engines、CI 和开发环境至 Node 24。
+- Capacitor 版本要求不能写成一个笼统的“当前版本”。Capacitor 8 官方文档要求 Node 22+、Android Studio 2025.2.1+、Android SDK API 24+；更新主版本可能改变要求。M10 实施时先锁定主版本再复核环境。
+- Android-only 构建需要 Android Studio 和 Android SDK；Android Studio 会提供合适 JDK，不要求单独安装 JDK。iOS 原生构建才需要 macOS/Xcode。
+- 本项目暂定 Node 22 LTS 为当前前端/CI 基线；FSRS 和 Capacitor 的最终主版本在各自阶段 spike 后决定，不提前把未来依赖强行加入。
