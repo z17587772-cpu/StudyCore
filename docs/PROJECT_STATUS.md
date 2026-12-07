@@ -265,3 +265,12 @@
 - 提交 `0cf2041126206ad157165016e794ed2817cc834c` 为知识树读取加入请求序号与当前科目校验，并在 effect 清理时使未完成请求失效。
 - 该提交后的 CI/CodeQL 尚未从 GitHub Actions 获取到新 run；之前 head `bf81c4df3e05ae1a2a542aae3c0a05659fef2bbb` 的 CI `47756346591` 与 CodeQL `47756346590` 均成功，但不能替代新 head 验证。
 - PR #22 继续保持 Draft；Android 真机验收仍待用户设备执行。PR #18/#20/#22 均未合并。
+
+
+## 2026-12-07 — M3-02 并发读取修复验证完成
+
+- 修复提交 `0cf2041126206ad157165016e794ed2817cc834c` 后，最新文档 head `b8627ea4e41f7745cd0873dfd0c85ae835d35e9f` 的 CI run `47759124587` 与 CodeQL run `47759124610` 均已完成并成功。
+- CI 的 npm install、依赖审计、Vitest、生产构建、Playwright Chromium 安装与完整 E2E 均通过；CodeQL TypeScript/JavaScript 分析成功。
+- PR #18 的 CI/CodeQL（`47753712486`/`47753712427`）与 PR #20 的 CI/CodeQL（`47755645910`/`47755645911`）复核均成功。
+- PR #22 仍无代码 review/inline review thread，仍为 Draft；Android 真机验收未执行，Issue #21 保持 open。
+- 依赖层另发现 PR #20 Repository 未限制知识点父节点必须为章节，已在 Issue #19 记录后续修复建议；该项不由 M3-02 分支直接改写，避免跨分支同时编辑。
