@@ -36,8 +36,8 @@
 | `feature/vitest-security-upgrade` | `e9aa277b818ff74823c2699bad28734cb50afdf0` | 当前安全升级工作线 |
 | `feature/katex-mobile-rendering` | `0337b0a264fb96bee21cc350278f80520c7ef5ba` | KaTeX 移动端公式 |
 | `feature/m2-03-resultant-force-svg` | `dd9c008acc46afda3096c57cee72b9675bc8ea88` | SVG 教学演示 |
-| `feature/m3-01-knowledge-tree-schema` | `6f9fba7a2b781a20464cc54d9850be5a6fac400c` | 知识树数据模型 |
-| `feature/m3-02-knowledge-tree-ui` | `2b9e4c152531c73a1744e803add2740672f8574e` | 知识树 UI |
+| `feature/m3-01-knowledge-tree-schema` | `13324a58b3a277bc8e51b351b0f28a877f863244` | 知识树数据模型 |
+| `feature/m3-02-knowledge-tree-ui` | `8e77f355cba7ccfa7918676f12409c307cde31d1` | 知识树 UI |
 | `docs/question-bank-research-roadmap` | PR #24 文档分支（head 以 GitHub 实时状态为准） |
 
 ## 4. 当前开放 PR
@@ -68,11 +68,11 @@ GitHub 当前可见开放 Issue 包含 #1–#14、#16–#23。部分 Issue 与 P
 
 ## 6. 当前 M3 开发事实
 
-- PR #22 最新 head `2b9e4c152531c73a1744e803add2740672f8574e` 已包含知识树 UI、题目多知识点关联、Dexie 原子事务、并发测试及上游父节点类型约束。
-- PR #20 修复 head `6f9fba7a2b781a20464cc54d9850be5a6fac400c` 的 CI run `47862776938` 与 CodeQL run `47862776947` 均成功。
-- PR #22 原文档 head `ef609106c37b2d0735c1750f4e6b10b673e22a03` 的 CI run `47759557622` 与 CodeQL run `47759557605` 成功；同步上游修复后的新 head 必须重新验证。
+- PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1` 已包含知识树 UI、题目多知识点关联、Dexie 原子事务、并发测试及上游 Repository 读写父节点约束。
+- PR #20 最新 head `13324a58b3a277bc8e51b351b0f28a877f863244` 的 CI run `47864454306` 与 CodeQL run `47864454330` 均成功。
+- PR #22 最新 head `8e77f355cba7ccfa7918676f12409c307cde31d1` 的 CI run `47864786940` 与 CodeQL run `47864786950` 均成功。
 - 这些自动化结果不等于 Android 真机验收或 GPT/Claude 人工代码评审完成。
-- Issue #19 已在 PR #20 上游分支修复；修复先在上游通过 CI/CodeQL，再同步到 PR #22，下游不得反向改写上游。
+- Issue #19 已在 PR #20 上游分支修复，且通过 CI/CodeQL 后同步到 PR #22；PR #22 依赖比较 behind 0。
 
 ## 7. 插件与协作工具
 
