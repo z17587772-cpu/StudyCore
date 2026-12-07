@@ -138,3 +138,11 @@ export async function getQuestionsByKnowledgePoint(
 ): Promise<Question[]> {
   return target.questions.where("knowledgePointIds").equals(knowledgePointId).toArray();
 }
+
+/** Return local questions for one subject through the repository boundary. */
+export async function getQuestionsBySubject(
+  target: StudyCoreDatabase,
+  subject: Subject,
+): Promise<Question[]> {
+  return target.questions.where("subject").equals(subject).toArray();
+}
