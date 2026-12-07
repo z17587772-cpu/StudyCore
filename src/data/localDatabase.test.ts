@@ -73,6 +73,7 @@ describe("StudyCore local database", () => {
     const target = makeDatabase();
     await seedQuestions(target, demoQuestions);
     await recordAttempt(target, "phy-001", ["A"], false, 100);
+    await recordAttempt(target, "chem-001", ["B"], true, 200);
     await target.studyTasks.add({ id: "task-keep", title: "保留的学习任务", subject: "物理", completed: false, updatedAt: 100 });
 
     await clearLearningRecords(target);
@@ -81,6 +82,7 @@ describe("StudyCore local database", () => {
     expect(await target.mistakes.count()).toBe(0);
     expect(await target.questions.count()).toBe(demoQuestions.length);
     expect(await target.studyTasks.count()).toBe(1);
+    expect(await getLearningSummary(target)).toEqual({ attempts: 0, mistakes: 0, correct: 0 });
   });
 
   it("upgrades a populated v1 database to v2 without losing existing records", async () => {
