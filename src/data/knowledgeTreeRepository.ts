@@ -71,7 +71,7 @@ export async function deleteKnowledgeNode(target: StudyCoreDatabase, nodeId: str
     if (!node) return false;
     const [children, linkedQuestions] = await Promise.all([
       target.knowledgeNodes.where("parentId").equals(nodeId).count(),
-      target.questions.where("*knowledgePointIds").equals(nodeId).count(),
+      target.questions.where("knowledgePointIds").equals(nodeId).count(),
     ]);
     if (children > 0 || linkedQuestions > 0) return false;
     await target.knowledgeNodes.delete(nodeId);
@@ -136,5 +136,5 @@ export async function getQuestionsByKnowledgePoint(
   target: StudyCoreDatabase,
   knowledgePointId: string,
 ): Promise<Question[]> {
-  return target.questions.where("*knowledgePointIds").equals(knowledgePointId).toArray();
+  return target.questions.where("knowledgePointIds").equals(knowledgePointId).toArray();
 }
