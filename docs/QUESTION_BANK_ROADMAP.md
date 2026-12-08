@@ -17,7 +17,7 @@ V2.0 主线仍按 M0–M11 推进。题库专项主要落在 M5（题库导入�
 | Q0 规范基线 | 当前可并行文档工作 | 题源权利、OCR benchmark、QTI 3.0.1 映射、安全要求、质量审核政策 | 策略文档、来源清单 schema、QTI 映射、审核评分表 | 来源权利证据可追溯；未授权内容不能入库；QTI 不支持项不静默丢失 |
 | Q1 数据模型 | M5 前置设计（M3 正式验收后实施） | Question、Source、ImportBatch、Review、Lineage schema；基于 Q0 权利清单和 QTI 映射固化字段 | TypeScript 类型、Dexie migration 设计 | 多知识点、多来源、媒体、版权权限、版本、审计和状态可表达；迁移可回滚 |
 | Q2 导入器 | M5（Q1 后） | 原创/授权 PDF、图片、CSV/JSON；QTI 3.0.1 先只读识别/保留，再逐级呈现和评分 | 导入适配器、来源登记、错误报告、兼容性矩阵 | 幂等、事务、失败可恢复；未知 QTI 语义保留；不覆盖正式题 |
-| Q3 OCR/公式 | M5 | 按 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md) 建立 Gold Standard，比较 PDF.js/PaddleOCR/Pix2Text/Docling/Hybrid | benchmark 报告、OCR adapter 决策 | 逐页可复现；关键符号/公式错误进入人工复核；达到试点门槛后才实现适配器 |
+| Q3 OCR/公式 | M5 | 按 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md) 建立 Gold Standard，比较 PDF.js/PaddleOCR/Pix2Text/Docling/Hybrid | benchmark 报告、CSV 样本/运行记录、OCR adapter 决策 | 来源授权明确；逐页可复现；关键符号/公式错误进入人工复核；达到试点门槛后才实现适配器 |
 | Q4 去重与谱系 | M5 | 精确、文本、语义/公式/图像候选；原题/变式关联 | DuplicateCandidate、Lineage | 不自动误删；多来源可保留 |
 | Q5 审核工作台 | M5 | 原图对照、编辑、答案核验、来源许可检查、发布 | 审核 UI、审计记录 | 未审核或许可不符题目无法进入正式库 |
 | Q6 知识点分类 | M3 + M5 | 基于章节树推荐知识点、题型和难度 | 分类建议与人工确认 UI | 多知识点关联正确，低置信度可人工处理 |
