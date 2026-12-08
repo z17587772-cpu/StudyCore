@@ -29,6 +29,7 @@ export function KnowledgeTreeManager() {
   const [subject, setSubject] = useState<Subject>("数学");
   const [tree, setTree] = useState<KnowledgeTreeNode[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [loadedSubject, setLoadedSubject] = useState<Subject | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -50,6 +51,7 @@ export function KnowledgeTreeManager() {
     if (activeSubject.current !== subject) return;
     const requestId = ++reloadRequestId.current;
     setLoading(true);
+    setError("");
     try {
       const [nextTree, nextQuestions] = await Promise.all([
         getKnowledgeTree(database, subject),
@@ -58,9 +60,15 @@ export function KnowledgeTreeManager() {
       if (requestId !== reloadRequestId.current || activeSubject.current !== subject) return;
       setTree(nextTree);
       setQuestions(nextQuestions);
+      setLoadedSubject(subject);
       setError("");
     } catch {
       if (requestId === reloadRequestId.current && activeSubject.current === subject) {
+        // Never leave another subject's data visible after a failed read.
+        setTree([]);
+        setQuestions([]);
+        setSelectedNodeId(null);
+        setLoadedSubject(null);
         setError("知识树读取失败，请检查本机存储权限后重试。");
       }
     } finally {
@@ -79,6 +87,7 @@ export function KnowledgeTreeManager() {
   }, [reload]);
 
   const selectedNode = useMemo(() => findNode(tree, selectedNodeId), [tree, selectedNodeId]);
+  const dataReady = !loading && !error && loadedSubject === subject;
 
   function beginCreate(kind: KnowledgeNodeKind, parentId?: string) {
     setEditor({ kind, parentId });
@@ -233,7 +242,7 @@ export function KnowledgeTreeManager() {
           <h2>知识树</h2>
           <p>按科目整理章节与知识点，并关联本机题目</p>
         </div>
-        <button className="link-button" onClick={() => beginCreate("chapter")}>＋ 添加章节</button>
+        <button className="link-button" disabled={!dataReady} onClick={() => beginCreate("chapter")}>＋ 添加章节</button>
       </div>
 
       <div className="knowledge-subjects" role="group" aria-label="知识树科目">
@@ -264,7 +273,13 @@ export function KnowledgeTreeManager() {
         </form>
       ) : null}
 
-      {loading ? <div className="empty-state">正在读取本机知识树…</div> : tree.length ? (
+      {loading || loadedSubject !== subject ? <div className="empty-state" role="status">正在读取本机知识树…</div> : error ? (
+        <div className="knowledge-empty" role="alert">
+          <strong>暂时无法显示这个科目的知识树</strong>
+          <p>读取失败时不会显示其他科目的旧数据。请修复本机存储问题后重试。</p>
+          <button className="secondary-button" onClick={() => void reload()}>重试读取</button>
+        </div>
+      ) : tree.length ? (
         <ul className="knowledge-tree">{tree.map(renderChapter)}</ul>
       ) : (
         <div className="knowledge-empty">
@@ -274,7 +289,7 @@ export function KnowledgeTreeManager() {
         </div>
       )}
 
-      {selectedNode ? (
+      {dataReady && selectedNode ? (
         <div className="knowledge-detail">
           <div className="knowledge-detail-heading">
             <div><small>{selectedNode.kind === "chapter" ? "章节" : "知识点"} · {subject}</small><strong>{selectedNode.title}</strong></div>
