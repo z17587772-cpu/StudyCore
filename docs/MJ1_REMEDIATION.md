@@ -30,4 +30,15 @@ A Playwright scenario:
 
 ## Validation
 
-GitHub Actions validation is triggered by the branch push. Results will be recorded here after the exact branch head completes CI and CodeQL. Android real-device acceptance remains separate.
+Validated code head: `a555f015e542567e4d6a1b617dabaf333fa773c0`
+
+- Vitest: passed.
+- TypeScript / Vite production build: passed.
+- Playwright: 18/18 passed, including the cross-subject failure-isolation and recovery scenario.
+- CodeQL: passed.
+
+GitHub Actions:
+- CI run [48109338786](https://github.com/z17587772-cpu/StudyCore/actions/runs/48109338786)
+- CodeQL run [48109338951](https://github.com/z17587772-cpu/StudyCore/actions/runs/48109338951)
+
+The first two CI attempts exposed test-selector/ARIA duplication and an error-vs-loading branch-order issue; both were corrected before this validated head. Android real-device acceptance remains separate and is not replaced by Playwright.
