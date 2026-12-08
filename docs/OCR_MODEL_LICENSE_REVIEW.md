@@ -82,7 +82,58 @@ A candidate cannot pass the release gate based only on a repository-level `LICEN
 
 If any critical component has an unknown, conflicting or non-reviewable license, mark the candidate **HOLD — rights review required**. A benchmark score cannot override this gate.
 
-## 4. M5 benchmark implications
+## 4. External evaluation-dataset candidates and rights caveats
+
+The model shortlist is not enough: benchmark data has its own provenance and use restrictions. The following public datasets are useful references, but none should be copied into the StudyCore repository or redistributed until the exact release and source-document terms are reviewed.
+
+### 4.1 OmniDocBench
+
+Observed evidence:
+- The current upstream repository describes a 1,651-page benchmark with Chinese/English and mixed-language document types, including textbooks, exam papers, handwritten notes, tables, formulas, layout boxes and reading-order annotations.
+- Its upstream README copyright statement says the PDFs were collected from public online channels and community contributions, and explicitly says the dataset is for research purposes only and not for commercial use.
+- A separate ModelScope dataset listing displays Apache License 2.0 metadata. That metadata conflicts with, or at minimum does not resolve, the upstream source-document restriction.
+
+Decision:
+- **HOLD for any redistribution, commercial use, or bundling into StudyCore.**
+- Even for non-commercial internal evaluation, first preserve the exact dataset version, inspect the applicable terms and obtain clarification from the upstream rights contact if needed.
+- Do not treat an Apache-2.0 metadata badge as overriding the upstream copyright statement or the rights of source-document contributors.
+- The dataset is a strong task-coverage reference for our benchmark design, but is not currently an approved sample source.
+
+Sources:
+- [OmniDocBench upstream README and copyright statement](https://github.com/opendatalab/OmniDocBench)
+- [OmniDocBench Hugging Face dataset card](https://huggingface.co/datasets/opendatalab/OmniDocBench)
+- [ModelScope listing showing Apache-2.0 metadata](https://modelscope.cn/datasets/evalscope/OmniDocBench)
+
+### 4.2 MathWriting
+
+Observed evidence:
+- The Google Research paper describes 253,000 human-written expressions and 396,000 synthetic expressions, with normalized LaTeX ground truth.
+- The paper states that the dataset is released under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+- The benchmark is specifically for handwritten mathematical expression recognition. It is not a representative substitute for printed textbook formulas, chemistry notation, physics diagrams or full-page document parsing.
+
+Decision:
+- Consider only as a separate handwritten-formula evaluation track, not as the primary printed-STEM OCR benchmark.
+- Preserve attribution and the non-commercial/share-alike obligations if any use is approved.
+- Review the exact archive contents and any third-party/source-material terms before copying or redistributing samples.
+- Do not mix its handwriting score into the printed-formula score.
+
+Sources:
+- [MathWriting paper and license statement](https://openreview.net/forum?id=9W9z5k0b1z)
+- [Google Research MathWriting code and dataset references](https://github.com/google-research/google-research/tree/master/mathwriting)
+- [CC BY-NC-SA 4.0 terms](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+### 4.3 Sample-source decision
+
+| Source | Potential role | Current decision |
+|---|---|---|
+| Original StudyCore-authored question pages and diagrams | Primary Chinese high-school STEM benchmark | Preferred, subject to confirming authorship and contributor permission |
+| OmniDocBench | External document-parsing reference | Hold; research-only notice and conflicting dataset metadata require rights review |
+| MathWriting | Handwritten formula specialist track | Conditional; NC-SA obligations and scope separation required |
+| Publicly viewable textbook/exam pages | Coverage inspiration only | Not approved for copying; public availability is not permission |
+
+The safest first Gold Set is a small, newly authored corpus: original question text, diagrams created by the project, and independently checked answer/LaTeX annotations. Record the author, creation date, source assets, permissions and revision hash for each sample. Avoid copying textbook/exam pages merely because they are publicly accessible.
+
+## 5. M5 benchmark implications
 
 Once an original or explicitly authorized sample set exists, compare candidates on the same immutable input set and hardware/software environment. The benchmark must separately report:
 
@@ -101,7 +152,7 @@ Use a paired pipeline where appropriate:
 
 Do not compare a full-page pipeline's score with a formula-only model's score as if they performed the same task. Report end-to-end pipeline results and component-level results separately.
 
-## 5. Current status and next actions
+## 6. Current status and next actions
 
 | Item | Status |
 |---|---|
@@ -120,6 +171,6 @@ Next actions:
 4. Run the benchmark protocol in `OCR_BENCHMARK_PROTOCOL.md` only after sample rights and gold annotations are approved.
 5. Keep all machine-generated question content as an untrusted draft until a human verifies the source, wording, answer, explanation and subject classification.
 
-## 6. References and review date
+## 7. References and review date
 
-This review reflects public repository/model-card pages accessed on 2026-12-09. Model cards and repositories can change; preserve dated snapshots and immutable revisions during the actual evaluation. This document is technical provenance research, not a legal opinion or a grant of permission.
+This review reflects public repository/model-card pages accessed on 2026-12-09, with an additional dataset-rights check on 2026-12-09. Model cards and repositories can change; preserve dated snapshots and immutable revisions during the actual evaluation. This document is technical provenance research, not a legal opinion or a grant of permission.
