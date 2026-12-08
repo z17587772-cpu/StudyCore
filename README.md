@@ -40,6 +40,7 @@ StudyCore 面向高中学习，整合题库、刷题、解析、错题/难题、
 - [来源清单 JSON Schema](docs/QUESTION_SOURCE_MANIFEST.schema.json)
 - [来源清单示例](docs/QUESTION_SOURCE_MANIFEST.example.json)
 - [题目质量审核评分表](docs/QUESTION_REVIEW_SCORECARD.md)
+- [M5/Q0 验收清单](docs/M5_Q0_ACCEPTANCE_CHECKLIST.md)
 - [题库专项 Issue #23](https://github.com/z17587772-cpu/StudyCore/issues/23)
 
 ## 协作规则
