@@ -20,4 +20,17 @@ The sync queue currently has no active cloud consumer. The relationship between 
 
 ## Validation
 
-Pending GitHub Actions on the follow-up branch. Do not treat this documentation as evidence that tests have passed. Android real-device acceptance remains separate.
+Validated code head: `2bbcf6a55782c990347737b83f60207bd407a571`
+
+- Vitest: passed.
+- TypeScript / Vite production build: passed.
+- Playwright E2E: passed as part of the CI workflow.
+- CodeQL: passed.
+
+GitHub Actions:
+- CI run [48176621021](https://github.com/z17587772-cpu/StudyCore/actions/runs/48176621021)
+- CodeQL run [48176621039](https://github.com/z17587772-cpu/StudyCore/actions/runs/48176621039)
+
+The first CI attempt exposed an incorrect Dexie transaction overload (tables passed as too many positional arguments). The implementation was corrected to pass the six tables as an array, and the successful runs above validate that corrected code head.
+
+Android real-device acceptance and independent code review remain separate and are not replaced by these automated checks.
