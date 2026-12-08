@@ -33,6 +33,8 @@ StudyCore 面向高中学习，整合题库、刷题、解析、错题/难题、
 - [题库扩充与质量治理方案](docs/QUESTION_BANK_STRATEGY.md)
 - [题库扩充实施路线图](docs/QUESTION_BANK_ROADMAP.md)
 - [OCR Benchmark Protocol](docs/OCR_BENCHMARK_PROTOCOL.md)
+- [OCR 样本登记模板](docs/OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv)
+- [OCR 运行记录模板](docs/OCR_BENCHMARK_RUN_TEMPLATE.csv)
 - [QTI 3.0.1 互操作性研究](docs/QTI_INTEROPERABILITY_RESEARCH.md)
 - [题库来源权利登记规范](docs/QUESTION_SOURCE_RIGHTS_POLICY.md)
 - [来源清单 JSON Schema](docs/QUESTION_SOURCE_MANIFEST.schema.json)
