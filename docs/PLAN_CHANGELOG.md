@@ -62,3 +62,14 @@
 - 新增 Issue #23 跟踪此项规划工作。
 - 版权门禁：代码许可证不代表题目数据集内容自动开放；题目、图片、解析须分别核验来源与使用权。
 - AI/OCR 输出必须先进入待审核状态；正式题答案须核验；不允许未审核题目自动参与正式组卷。
+
+
+## 2026-12-09 — M5/Q0 治理与互操作研究扩展
+
+- 新增 [QTI 3.0.1 互操作研究](QTI_INTEROPERABILITY_RESEARCH.md)：定义 StudyCore 与 QTI 的边界、题型/评分映射、安全要求、未知语义保留策略和兼容等级。QTI 仅作为交换格式，不替代内部 schema。
+- 新增 [题库来源权利登记政策](QUESTION_SOURCE_RIGHTS_POLICY.md)、[JSON Schema](QUESTION_SOURCE_MANIFEST.schema.json) 与示例，按查看、保存、转换、衍生、私下分享、公开分发、商业用途拆分权限。
+- 新增 [题目质量审核评分表](QUESTION_REVIEW_SCORECARD.md)，并将答案正确性设为最高权重；版权、答案、题干完整性和隐私为不可被总分抵消的硬门禁。
+- 新增 OCR 样本登记和运行记录 CSV 模板；补充 PaddleOCR-VL、Pix2Text MFR/MFD、Granite Docling 的模型卡许可证与资源核验快照。模型卡许可仍不自动覆盖基座模型、训练数据、依赖和第三方资源。
+- 新增 [M5/Q0 验收清单](M5_Q0_ACCEPTANCE_CHECKLIST.md)，明确文档基线与实际 OCR benchmark 的不同验收层级。
+- 新增独立 GitHub Actions 工作流，对来源 JSON Schema 执行 Draft 2020-12 schema 检查、示例校验和六类负向用例；只有工作流成功后才把 Q0-03 标记为通过。
+- 按用户当前指示暂停 M4 服务端实施；M3 正式验收前不启动 Q1 TypeScript/Dexie schema 或 migration。以上均为 Q0 文档/验证工具，不是 M5 导入器实现。
