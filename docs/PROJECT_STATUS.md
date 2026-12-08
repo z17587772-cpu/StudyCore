@@ -19,7 +19,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
 - PR #26（MJ-2/MJ-3）基于 PR #22 的独立整改分支，页内清除确认、完整 JSON 备份门槛、事务清除、题型不支持状态、判分只执行一次和顶层 ErrorBoundary 已实现；CI/CodeQL 成功，仍待人工审查。
 - PR #27（MJ-1）基于 PR #26，修复跨科目异步读取失败时旧数据残留/错误态被加载分支遮蔽；代码 head 的 Vitest、build、Playwright 18/18、CodeQL 通过，最新文档 head CI/CodeQL 也成功；仍待 Android 真机和人工审查。
-- PR #28（MJ-5）基于 PR #17，扫描器修复货币金额误识别为公式，支持四类定界符、转义判断、空/未匹配定界符。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131`（含完整 Playwright）与 CodeQL `48112763160` 成功；最新文档 head `ef4cd2a09476c27f4a3c27efd85af6797c283f28` 的新一轮检查待确认。Android 公式体验仍需真机验收。
+- PR #28（MJ-5）基于 PR #17，扫描器修复货币金额误识别为公式，支持四类定界符、转义判断、空/未匹配定界符。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131` 与 CodeQL `48112763160` 成功；最新文档 head `ef4cd2a09476c27f4a3c27efd85af6797c283f28` 的 CI `48113392260` 与 CodeQL `48113392384` 也成功。Android 公式体验仍需真机验收。
 - PR #29 是基于 PR #27 的 M4 文档准备 Draft PR，新增 `docs/M4_SYNC_CONTRACT.md`，定义操作信封、push/pull 契约、幂等、cursor、冲突、墓碑、状态机和验收矩阵；不包含后端代码、数据库、认证或云同步，用户授权前不启用。
 - PR #24 的 Q0 研究更新已核验 PaddleOCR（Apache-2.0）、Pix2Text（MIT）、Docling（MIT）、PDF.js（Apache-2.0）的仓库级 SPDX；模型权重、依赖和题库内容仍须独立核验，并新增 OCR benchmark 指标。Q1 仍受 M3 正式验收门槛约束。
 - 尚需 GPT/Claude 交叉评审。
@@ -30,7 +30,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 
 ## 当前优先队列
 
-1. 核对 PR #28 最新文档 head 的 CI/CodeQL，并完成 M2 公式解析边界复核。
+1. PR #28 自动化验证已通过；下一步由 Claude 独立复核解析器边界，并安排 Android 公式真机验收。
 2. 对 PR #18/#20/#22/#26/#27 安排 GPT/Claude 独立交叉代码评审，重点检查依赖关系、Repository 约束、数据迁移和移动端交互。
 3. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干/公式和刷新持久化。
 4. 在代码评审和 Android 真机结果均满足后，再评估 M3-02 是否验收完成及下一阶段。
@@ -72,7 +72,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 
 - MJ-2/MJ-3：Draft PR #26，基于 PR #22，已完成清除保护、备份门槛、事务处理、未支持题型状态、判分时机和 ErrorBoundary 整改；CI/CodeQL 成功。
 - MJ-1：Draft PR #27，基于 PR #26，修复知识树跨科目读取失败时旧数据残留和错误态分支顺序；代码 head Playwright 18/18，最新文档 head CI/CodeQL 成功。
-- MJ-5：Draft PR #28，基于 PR #17。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131`、CodeQL `48112763160` 成功，包含完整 Playwright E2E；验证文档已追加，最新文档 head 的 CI/CodeQL 仍待确认。
+- MJ-5：Draft PR #28，基于 PR #17。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131`、CodeQL `48112763160` 成功；验证文档 head `ef4cd2a09476c27f4a3c27efd85af6797c283f28` 的 CI `48113392260`、CodeQL `48113392384` 也成功，均包含完整 Playwright E2E。
 - M4：Draft PR #29 新增本地优先同步契约草案。仅定义 API、幂等、冲突、墓碑、状态机、安全隐私和验收门槛；未创建云服务、未接入认证、未上传数据。M3 正式验收和用户明确授权仍是实施前置条件。
 - M5/Q0：PR #24 更新 OCR 工具仓库级许可证快照与 benchmark 设计。代码许可证不覆盖模型权重、依赖或题目数据；Q1 数据模型未启动。
 - 所有 PR 继续 Open / Draft / 未合并；Claude 独立审查与 Android 真机验收仍待完成。
