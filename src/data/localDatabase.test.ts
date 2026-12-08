@@ -6,6 +6,7 @@ import {
   StudyCoreDatabase,
   clearLearningRecords,
   getLearningSummary,
+  getLocalBackupSnapshot,
   recordAttempt,
   seedQuestions,
 } from "./localDatabase";
@@ -83,6 +84,28 @@ describe("StudyCore local database", () => {
     expect(await target.questions.count()).toBe(demoQuestions.length);
     expect(await target.studyTasks.count()).toBe(1);
     expect(await getLearningSummary(target)).toEqual({ attempts: 0, mistakes: 0, correct: 0 });
+  });
+
+  it("reads all backup tables through one readonly snapshot", async () => {
+    const target = makeDatabase();
+    await seedQuestions(target, demoQuestions);
+    await recordAttempt(target, "phy-001", ["A"], false, 100);
+    await target.studyTasks.add({ id: "task-backup", title: "备份任务", subject: "物理", completed: false, updatedAt: 100 });
+    await target.syncQueue.add({
+      entityType: "attempt", entityId: "1", operation: "upsert", createdAt: 100, idempotencyKey: "backup-op-1",
+    });
+    await target.knowledgeNodes.add({
+      id: "chapter-backup", subject: "物理", kind: "chapter", title: "备份章节", sortOrder: 0, createdAt: 100, updatedAt: 100,
+    });
+
+    const snapshot = await getLocalBackupSnapshot(target);
+
+    expect(snapshot.questions).toHaveLength(demoQuestions.length);
+    expect(snapshot.attempts).toHaveLength(1);
+    expect(snapshot.mistakes).toHaveLength(1);
+    expect(snapshot.studyTasks).toMatchObject([{ id: "task-backup" }]);
+    expect(snapshot.syncQueue).toMatchObject([{ idempotencyKey: "backup-op-1" }]);
+    expect(snapshot.knowledgeNodes).toMatchObject([{ id: "chapter-backup" }]);
   });
 
   it("upgrades a populated v1 database to v2 without losing existing records", async () => {
