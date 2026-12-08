@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | Q0-01 | 题库来源类型和权利状态 | QUESTION_BANK_STRATEGY.md | 完成 | 已定义五种 rightsStatus |
 | Q0-02 | 权利范围拆分 | QUESTION_SOURCE_RIGHTS_POLICY.md | 完成 | view/store/transform/derive/share/redistribute/commercial 分开 |
-| Q0-03 | 来源登记机器校验 | QUESTION_SOURCE_MANIFEST.schema.json + example | 设计完成 | JSON 文本已解析；尚未接入应用，也未做 JSON Schema validator CI |
+| Q0-03 | 来源登记机器校验 | QUESTION_SOURCE_MANIFEST.schema.json + example + validate_question_source_manifest.py | 完成 | Draft 2020-12 schema、示例和 6 类负向用例通过 GitHub Actions `48117089060` / `48117099963` |
 | Q0-04 | 人工质量评分 | QUESTION_REVIEW_SCORECARD.md | 完成 | 权重与硬门禁分离 |
 | Q0-05 | OCR benchmark 方法 | OCR_BENCHMARK_PROTOCOL.md | 设计完成 | 样本分层、Gold Standard、指标和复现要求已写 |
 | Q0-06 | OCR 样本登记模板 | OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv | 完成 | 空模板，不含未授权题目 |
@@ -31,7 +31,7 @@ Q0 分为两个验收层：
 ### Q0-B：实证验证准备
 必须有合法样本、人工 Gold Standard、固定工具/模型 revision、运行记录和逐页结果，才能判定 OCR 技术验证完成。
 
-**当前判断：Q0 文档基线已基本建立，但尚未完全验收；Q0-03 的 JSON Schema 自动校验尚未接入，Q0-08 的完整依赖/基座模型/数据许可核验仍待完成。Q0-B 尚未开始。** 不得将其简写成“M5 已完成”。
+**当前判断：Q0 文档基线已基本建立，但尚未完全验收；Q0-03 的 JSON Schema 自动校验已通过，Q0-08 的完整依赖/基座模型/数据许可核验仍待完成。Q0-B 尚未开始。** 不得将其简写成“M5 已完成”。
 
 ## 3. M5 工作包现状
 
