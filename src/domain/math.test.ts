@@ -21,4 +21,35 @@ describe("parseMathSegments", () => {
       { kind: "text", content: "未闭合公式 $x+1" },
     ]);
   });
+
+  it("does not parse currency amounts or escaped dollar signs as TeX", () => {
+    const currency = "It costs $5 and $10 in total.";
+    expect(parseMathSegments(currency)).toEqual([{ kind: "text", content: currency }]);
+
+    const escapedCurrency = "价格 " + String.fromCharCode(92) + "$5，另一项 " + String.fromCharCode(92) + "$10";
+    expect(parseMathSegments(escapedCurrency)).toEqual([{ kind: "text", content: escapedCurrency }]);
+  });
+
+  it("continues parsing a real formula after currency text", () => {
+    expect(parseMathSegments("It costs $5 and $10; solve $x^2$.")).toEqual([
+      { kind: "text", content: "It costs $5 and $10; solve " },
+      { kind: "math", expression: "x^2", displayMode: false },
+      { kind: "text", content: "." },
+    ]);
+  });
+
+  it("keeps empty and escaped delimiters as literal text", () => {
+    const escaped = "escaped " + String.fromCharCode(92) + "$x" + String.fromCharCode(92) + "$";
+    expect(parseMathSegments(escaped)).toEqual([{ kind: "text", content: escaped }]);
+    expect(parseMathSegments("empty $$ $$")).toEqual([{ kind: "text", content: "empty $$ $$" }]);
+    expect(parseMathSegments("$$$$")).toEqual([{ kind: "text", content: "$$$$" }]);
+  });
+
+  it("uses backslash parity when deciding whether a dollar delimiter is escaped", () => {
+    const source = String.raw`\\$x$`;
+    expect(parseMathSegments(source)).toEqual([
+      { kind: "text", content: "\\\\" },
+      { kind: "math", expression: "x", displayMode: false },
+    ]);
+  });
 });
