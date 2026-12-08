@@ -23,7 +23,7 @@ describe("parseMathSegments", () => {
   });
 
   it("does not parse currency amounts or escaped dollar signs as TeX", () => {
-    const currency = "It costs $5 and $10 in total."; 
+    const currency = "It costs $5 and $10 in total.";
     expect(parseMathSegments(currency)).toEqual([{ kind: "text", content: currency }]);
 
     const escapedCurrency = "价格 " + String.fromCharCode(92) + "$5，另一项 " + String.fromCharCode(92) + "$10";
