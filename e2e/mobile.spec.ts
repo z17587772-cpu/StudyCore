@@ -287,7 +287,7 @@ test("knowledge tree never shows the previous subject after a read failure and c
   await manager.getByRole("button", { name: /添加章节/ }).click();
   await manager.getByRole("textbox", { name: "节点名称" }).fill("数学专属章节");
   await manager.getByRole("button", { name: "保存节点" }).click();
-  await expect(manager.getByText("数学专属章节")).toBeVisible();
+  await expect(manager.getByRole("button", { name: "数学专属章节", exact: true })).toBeVisible();
 
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -316,7 +316,7 @@ test("knowledge tree never shows the previous subject after a read failure and c
 
   await manager.getByRole("button", { name: "物理", exact: true }).click();
   await expect(manager.getByRole("alert")).toContainText("知识树读取失败");
-  await expect(manager.getByText("数学专属章节")).toHaveCount(0);
+  await expect(manager.getByRole("button", { name: "数学专属章节", exact: true })).toHaveCount(0);
   await expect(manager.getByText("这个科目还没有章节")).toHaveCount(0);
   await expect(manager.getByRole("button", { name: "添加章节" })).toBeDisabled();
   await expect(manager.getByRole("button", { name: "重试读取" })).toBeVisible();
@@ -339,5 +339,5 @@ test("knowledge tree never shows the previous subject after a read failure and c
 
   await manager.getByRole("button", { name: "重试读取" }).click();
   await expect(manager.getByText("这个科目还没有章节")).toBeVisible();
-  await expect(manager.getByText("数学专属章节")).toHaveCount(0);
+  await expect(manager.getByRole("button", { name: "数学专属章节", exact: true })).toHaveCount(0);
 });
