@@ -5,7 +5,7 @@ import { ForceResultantLab } from "./components/ForceResultantLab";
 import { RedoxTransferLab } from "./components/RedoxTransferLab";
 import { KnowledgeTreeManager } from "./components/KnowledgeTreeManager";
 import { gradeQuestion, isPracticeQuestionSupported, type Question, type Subject } from "./domain/question";
-import { clearLearningRecords, database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
+import { clearLearningRecords, database, getLearningSummary, getLocalBackupSnapshot, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
 
 type Tab = "首页" | "题库" | "学习" | "我的";
 type PersistedState = { dark: boolean; done: string[] };
@@ -178,14 +178,11 @@ function App() {
 
   async function exportLocalBackup() {
     try {
-      const [questions, savedAttempts, savedMistakes, studyTasks, syncQueue, knowledgeNodes] = await Promise.all([
-        database.questions.toArray(), database.attempts.toArray(), database.mistakes.toArray(),
-        database.studyTasks.toArray(), database.syncQueue.toArray(), database.knowledgeNodes.toArray(),
-      ]);
+      const data = await getLocalBackupSnapshot(database);
       const backup = {
         format: "studycore-local-backup", version: 1, exportedAt: new Date().toISOString(),
         preferences: { dark, done },
-        data: { questions, attempts: savedAttempts, mistakes: savedMistakes, studyTasks, syncQueue, knowledgeNodes },
+        data,
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
