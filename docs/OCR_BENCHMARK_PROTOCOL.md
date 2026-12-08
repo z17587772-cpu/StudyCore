@@ -60,7 +60,7 @@
 - 图像/示意图是否完整保留，以及图中文字；
 - 人工标注者、复核者、标注版本和争议备注。
 
-Gold Standard 至少经过第二人抽检。答案正确性由学科审核独立完成，不以 OCR 输出作为答案依据。
+Gold Standard 至少经过第二人复核。答案正确性由学科审核独立完成，不以 OCR 输出作为答案依据。页面级标注结构见 [OCR Gold Annotation Schema](OCR_GOLD_ANNOTATION.schema.json) 和 [示例](OCR_GOLD_ANNOTATION.example.json)。Schema 将原始页 SHA-256、页码、标注者、独立复核状态、隐私复核、归一化边界框、阅读顺序、正文/公式/化学式/表格/图示片段、关键符号及题目-片段关联纳入统一记录。示例明确标记为 exampleOnly、pending，不是真实 benchmark 样本。
 
 ### 样本登记与运行记录模板
 
@@ -68,6 +68,15 @@ Gold Standard 至少经过第二人抽检。答案正确性由学科审核独立
 - [运行记录 CSV](OCR_BENCHMARK_RUN_TEMPLATE.csv)：一行对应一个工具对一个样本的一次运行，记录精确版本、模型 revision/许可、配置 hash、硬件、耗时、内存、识别指标和人工修订时间。
 
 CSV 模板目前只有表头，没有填入虚构样本或伪造测量值。每次实验应保留原始 CSV 副本和版本。
+
+### Gold Annotation 结构约束
+
+- `sourceFileSha256` 必须指向登记表中完全相同的原始文件版本；不可只记录文件名。
+- 边界框使用 0–1 归一化页面坐标，避免不同分辨率造成坐标歧义；超出页面范围的标注应拒绝。
+- `readingOrder` 必须唯一；题目片段引用必须能解析到本页已登记的 `segmentId`。
+- 公式同时保留可读文本与 LaTeX；化学式和离子电荷应显式标记上下标/电荷等关键 token。
+- `review.status=verified` 只能在第二人完成复核后使用；示例数据不得计入任何指标。
+- 原始页图像不嵌入 JSON，使用受控存储引用与哈希；涉及个人信息时先脱敏，再评测。
 
 ## 5. 比较对象与流水线
 
