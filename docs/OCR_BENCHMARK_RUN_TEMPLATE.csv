@@ -1,0 +1,1 @@
+runId,sampleId,toolName,toolVersion,modelId,modelRevision,modelLicense,configSha256,hardwareCpu,hardwareGpu,osRuntime,elapsedMs,peakMemoryMB,modelSizeMB,cer,wer,formulaExactMatch,criticalSymbolAccuracy,regionF1,tableAccuracy,readingOrderAccuracy,humanCorrectionSeconds,outputRef,runTimestamp,notes
