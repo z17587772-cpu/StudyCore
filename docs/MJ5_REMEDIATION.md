@@ -29,6 +29,21 @@ The parser also did not distinguish escaped dollar signs from math delimiters, a
 - Empty and escaped delimiters remain literal.
 - Existing inline/display delimiter and unmatched-delimiter tests remain in place.
 
+## Follow-up hardening
+
+A subsequent edge-case review found that an empty display delimiter sequence `$$` could be re-read with overlapping single-dollar delimiters. The scanner now consumes the empty display pair as literal text, and regression coverage also checks even backslash parity. The regular-expression boundary checks were verified in the committed source after the edit.
+
 ## Validation
 
-GitHub Actions validation is pending for the exact branch head. Results will be recorded after CI and CodeQL complete. This parser change does not replace broader KaTeX rendering, accessibility, or Android real-device acceptance.
+Validated code head: `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f`.
+
+- Vitest: passed.
+- TypeScript / Vite production build: passed.
+- Playwright E2E: passed (all workflow steps completed successfully).
+- CodeQL: passed.
+- CI run [48112763131](https://github.com/z17587772-cpu/StudyCore/actions/runs/48112763131): success.
+- CodeQL run [48112763160](https://github.com/z17587772-cpu/StudyCore/actions/runs/48112763160): success.
+
+An earlier CI attempt [48110430363](https://github.com/z17587772-cpu/StudyCore/actions/runs/48110430363) remained stuck at Playwright Chromium installation; the successful later run above validates the corrected code head and supersedes that incomplete attempt.
+
+This parser change does not replace broader KaTeX rendering, accessibility, or Android real-device acceptance. The documentation-only commit that records this result will trigger its own CI/CodeQL checks.
