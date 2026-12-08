@@ -131,6 +131,27 @@ StudyCore 将 QTI 3.0.1 作为候选交换格式，而非内部数据库 schema�
 - QTI 是题目交换标准，不是题目内容许可证；采用 QTI 格式不会自动赋予题目内容复制或再分发权。
 - GAOKAO-Bench、GAOKAO-Bench-Updates、gaokao_math_corpus 等数据集仍必须逐条核验题目文本、答案、解析、图片的内容许可；不能由仓库代码许可证推断。
 
+### OCR 模型权重许可证核验快照（2026-12-09）
+
+仓库代码许可证与具体模型仓库的许可证必须分别记录。本轮额外核验了以下公开模型卡：
+
+| 模型/资产 | 模型仓库标注许可 | 公开体量/用途线索 | 决策 |
+|---|---|---|---|
+| [PaddleOCR-VL-1.8](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) | Apache-2.0（Hugging Face 模型卡） | 模型仓库约 1.93 GB；页面解析/文字、表格、公式等；官方示例包含高端 GPU 部署路径 | Q3 大模型对照组，不作为手机端候选；实际硬件成本需测 |
+| [Pix2Text-MFR-1.5](https://huggingface.co/breezedeus/pix2text-mfr-1.5) | MIT（模型卡） | 公式图片转 LaTeX；模型卡明确其用途集中于公式识别 | Q3 公式专用对照组，不能代替中文正文 OCR |
+| [Pix2Text-MFD](https://huggingface.co/breezedeus/pix2text-mfd) | MIT（模型卡） | 数学公式区域检测 | 与 MFR 配合评估；检测和识别要分别计分 |
+| [Pix2Text Layout](https://huggingface.co/breezedeus/pix2text-layout) | Apache-2.0（模型卡） | 版面分析模型 | 需核验其上游来源、模型依赖和实际效果 |
+| [Granite Docling 258M](https://huggingface.co/ibm-granite/granite-docling-258M) | IBM 官方文档标注 Apache-2.0 | Docling 文档解析模型；模型选择器列出约 0.48 GB 权重体量 | Q3 结构化解析对照组；不能把 Docling Python 包 MIT 与模型许可混为一谈 |
+
+**重要限制：**
+- 这些是指定模型仓库/模型卡的许可快照，不自动覆盖其 tokenizer、基座模型、训练数据、依赖、推理框架、Docker 镜像和第三方资源。
+- PaddleOCR-VL-1.8 于 2026-12-03 发布，官方模型卡标注 Apache-2.0；公开页面列出约 1.93 GB 仓库内容。模型卡展示的公开 benchmark 分数不是 StudyCore 自有样本的结果，不能直接当成我们的验收成绩。
+- Pix2Text MFR 模型卡说明其目标是数学公式图片转 LaTeX，并提示不适用于任意非公式图片；因此必须将公式区域检测和公式识别拆开评估。
+- Docling 主项目的 MIT 许可与 Granite Docling 模型的 Apache-2.0 标注是两个独立对象。
+- 模型权重即使标注开放许可，也必须核对模型卡中的基座模型、数据来源、使用限制和重新分发要求。部署/打包前重新检查固定 revision 的许可文件和完整依赖清单。
+
+本快照只允许候选模型进入合法样本的离线 benchmark 评估，不代表已批准下载、部署或打包进应用。
+
 ### Q3 首轮 benchmark 设计补充
 
 详细执行协议见 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md)，包含样本分层、Gold Standard 标注、工具对照、指标、复现记录和判定规则。
