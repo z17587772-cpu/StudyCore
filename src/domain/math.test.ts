@@ -42,5 +42,14 @@ describe("parseMathSegments", () => {
     const escaped = "escaped " + String.fromCharCode(92) + "$x" + String.fromCharCode(92) + "$";
     expect(parseMathSegments(escaped)).toEqual([{ kind: "text", content: escaped }]);
     expect(parseMathSegments("empty $$ $$")).toEqual([{ kind: "text", content: "empty $$ $$" }]);
+    expect(parseMathSegments("$$$$")).toEqual([{ kind: "text", content: "$$$$" }]);
+  });
+
+  it("uses backslash parity when deciding whether a dollar delimiter is escaped", () => {
+    const source = String.raw`\\$x$`;
+    expect(parseMathSegments(source)).toEqual([
+      { kind: "text", content: "\\\\" },
+      { kind: "math", expression: "x", displayMode: false },
+    ]);
   });
 });
