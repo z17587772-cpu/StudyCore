@@ -68,12 +68,12 @@ M4 的目标是让本地优先数据在用户明确启用同步后，能够安�
 
 约束：
 
-- `operationId` 在重试时保持不变；服务端以用户范围内的 operationId 实现幂等。
+- `operationId` 在重试时保持不变；服务端以用户范围内的 operationId 实现幂等。同一用户重复提交相同 operationId 和相同规范化 payload 时返回原回执；同一 operationId 携带不同 payload 时必须拒绝并记录安全告警。
 - `userId` 必须从认证会话推导，不能信任客户端 payload 中的 userId。
 - `clientTimestamp` 仅用于审计和辅助诊断，不作为唯一的版本排序依据。
-- `baseVersion` 用于乐观并发控制；服务端维护单调递增的实体版本。
+- `baseVersion` 用于乐观并发控制；服务端维护单调递增的实体版本。新建实体使用约定的初始版本（建议 0），更新/删除必须携带客户端最后确认的 serverVersion；最终约定需写入正式 schema。
 - `clientSequence` 只在设备本地有序，不可跨设备比较。
-- `payloadHash` 用于检测同一 operationId 被错误地复用于不同内容。
+- `payloadHash` 用于检测同一 operationId 被错误地复用于不同内容；服务端必须自行规范化并计算 payload hash，不能信任客户端提供的 hash。
 - 删除操作只提交 tombstone，不执行立即物理删除。
 - 大文件/媒体采用独立受控上传流程；同步信封不直接携带任意超大二进制内容。
 
@@ -156,17 +156,26 @@ stateDiagram-v2
   [*] --> LocalOnly
   LocalOnly --> Pending: 用户启用同步
   Pending --> Uploading: 网络可用且认证有效
-  Uploading --> Synced: 服务端确认
+  Uploading --> Pulling: push 已回执
+  Pulling --> ApplyingRemote: 收到增量页
+  ApplyingRemote --> Pulling: 仍有下一页
+  ApplyingRemote --> Synced: 本页事务提交且 cursor 持久化
   Uploading --> Conflict: 版本冲突
+  Pulling --> RetryWait: 临时错误/断网
+  ApplyingRemote --> RetryWait: 本地事务失败
   Uploading --> RetryWait: 临时错误/断网
   RetryWait --> Uploading: 退避后重试
   Conflict --> Pending: 用户解决冲突
   Uploading --> AuthRequired: 会话失效
+  Pulling --> AuthRequired: 会话失效
   AuthRequired --> Pending: 重新认证
   Pending --> LocalOnly: 用户暂停同步
 ```
 
 - 断网时只写本地库，不阻塞答题或任务操作。
+- 一个完整同步轮次按“推送本地操作 → 处理逐条回执/冲突 → 拉取远端增量 → 在本地事务中应用 → 持久化 nextCursor”执行；不得先提交 cursor 再写入数据。
+- 若 push 出现冲突，先保存冲突信息并拉取该实体的服务端当前版本，再进入用户可见的解决流程；冲突未解决的操作不得无限自动重试。
+- pull 的每页应用必须具备本地事务边界；如果应用失败，cursor 不前移，重放必须幂等。
 - 重试采用指数退避并设置上限与随机抖动；重试不得生成新的 operationId。
 - 同步暂停或退出登录不能清空本地数据。
 - 冲突状态必须可见、可解释、可恢复；不得静默丢弃任一版本。
