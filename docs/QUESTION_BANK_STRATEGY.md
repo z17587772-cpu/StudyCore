@@ -199,9 +199,17 @@ AI 变式题必须重新验证数值、条件充分性、答案唯一性、学�
 
 试点通过后再推广到化学氧化还原、数学函数和英语词汇等主题。
 
-## 11. 当前约束
+## 11. Q0 配套规范
 
-- 当前先做 Q0 文档；不改变 M3→M4→M5 的原计划阶段依赖。
+- [题库来源权利登记政策](QUESTION_SOURCE_RIGHTS_POLICY.md)：区分个人使用、内部研究、衍生和公开分发权限，要求逐项证据。
+- [来源清单 JSON Schema](QUESTION_SOURCE_MANIFEST.schema.json) 与[示例](QUESTION_SOURCE_MANIFEST.example.json)：用于未来导入批次前的来源登记；示例是占位数据，不构成真实授权证明。
+- [题目质量审核评分表](QUESTION_REVIEW_SCORECARD.md)：以答案正确性为最高权重，并设置不可被总分抵消的版权、答案、完整性和隐私硬门禁。
+- [QTI 3.0.1 互操作研究](QTI_INTEROPERABILITY_RESEARCH.md)：建议外部交换适配器，不作为内部数据库 schema；首期不支持的评分/交互必须保留原始 XML 并明确标记。
+- [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md)：合法样本、Gold Standard 和逐页可复现评估。
+
+## 12. 当前约束
+
+- 当前继续 Q0 文档与研究；M4 按用户要求暂缓。M3 正式验收前不启动 Q1 schema/migration 和应用代码。
 - 不创建 Supabase 项目、不启用云同步、不发送 PostHog 事件。
 - 不导入未经授权的题库内容。
 - 不增加 OCR/AI 运行时依赖，先做独立小样本 benchmark。
