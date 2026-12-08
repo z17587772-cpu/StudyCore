@@ -17,7 +17,7 @@ V2.0 主线仍按 M0–M11 推进。题库专项主要落在 M5（题库导入�
 | Q0 规范基线 | 当前可并行文档工作 | 题源、版权、数据质量、审核政策、工具目录 | 策略文档、工具清单、Issue | 来源与版权门禁明确；GPT/Claude 可复用 |
 | Q1 数据模型 | M5 前置设计 | Question、Source、ImportBatch、Review、Lineage schema | TypeScript 类型、Dexie migration 设计 | 多知识点、来源、媒体、版本和状态可表达 |
 | Q2 导入器 | M5 | PDF/图片/CSV/JSON 导入；QTI 后续 | 导入适配器和错误报告 | 幂等、事务、失败可恢复，不覆盖正式题 |
-| Q3 OCR/公式 | M5 | PaddleOCR/Pix2Text/Docling 小样本 benchmark | OCR adapter、识别对照报告 | 中文、公式、上下标、图片区域质量达到试点门槛 |
+| Q3 OCR/公式 | M5 | 按 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md) 建立 Gold Standard，比较 PDF.js/PaddleOCR/Pix2Text/Docling/Hybrid | benchmark 报告、OCR adapter 决策 | 逐页可复现；关键符号/公式错误进入人工复核；达到试点门槛后才实现适配器 |
 | Q4 去重与谱系 | M5 | 精确、文本、语义/公式/图像候选；原题/变式关联 | DuplicateCandidate、Lineage | 不自动误删；多来源可保留 |
 | Q5 审核工作台 | M5 | 原图对照、编辑、答案核验、来源许可检查、发布 | 审核 UI、审计记录 | 未审核或许可不符题目无法进入正式库 |
 | Q6 知识点分类 | M3 + M5 | 基于章节树推荐知识点、题型和难度 | 分类建议与人工确认 UI | 多知识点关联正确，低置信度可人工处理 |
