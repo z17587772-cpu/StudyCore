@@ -4,12 +4,12 @@
 
 StudyCore 面向高中学习，整合题库、刷题、解析、错题/难题、知识树、学习计划、学习统计和 AI 学习助手。产品坚持手机优先、本地优先与核心学习功能离线可用。
 
-## 当前状态（2026-12-08）
+## 当前状态（2026-12-09）
 
 - 正式基线：`main` 仍保留早期 M0 文档快照。
 - 实际开发：M1–M3 功能已在多条 Open / Draft stacked PR 分支推进；PR #22 的知识树 UI 代码与自动化验证已完成，但仍待人工评审和 Android 真机验收。
 - 当前优先：PR #20/#22 的 Repository 父节点约束已修复并同步，最新 CI/CodeQL 均通过；等待 GPT/Claude 交叉评审与 Android 真机验收。
-- 题库专项：已建立 Q0–Q8 题库扩充设计路线，当前仅做规范和研究归档，不提前打断 M3。
+- 题库专项：Q0 已补齐 OCR benchmark、QTI 3.0.1 互操作研究、来源权利政策、机器可校验来源清单和人工审核评分表；Q1 数据模型/代码仍等待 M3 正式验收。
 - 首期科目：数学、物理、化学、英语。
 - 云端限制：不创建 Supabase、不启用云同步、不发送 PostHog 事件，除非用户另行明确批准。
 
@@ -33,6 +33,11 @@ StudyCore 面向高中学习，整合题库、刷题、解析、错题/难题、
 - [题库扩充与质量治理方案](docs/QUESTION_BANK_STRATEGY.md)
 - [题库扩充实施路线图](docs/QUESTION_BANK_ROADMAP.md)
 - [OCR Benchmark Protocol](docs/OCR_BENCHMARK_PROTOCOL.md)
+- [QTI 3.0.1 互操作性研究](docs/QTI_INTEROPERABILITY_RESEARCH.md)
+- [题库来源权利登记规范](docs/QUESTION_SOURCE_RIGHTS_POLICY.md)
+- [来源清单 JSON Schema](docs/QUESTION_SOURCE_MANIFEST.schema.json)
+- [来源清单示例](docs/QUESTION_SOURCE_MANIFEST.example.json)
+- [题目质量审核评分表](docs/QUESTION_REVIEW_SCORECARD.md)
 - [题库专项 Issue #23](https://github.com/z17587772-cpu/StudyCore/issues/23)
 
 ## 协作规则
