@@ -382,6 +382,55 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "rightsStatus": {
+            "const": "personal_only"
+          }
+        },
+        "required": [
+          "rightsStatus"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "redistributePublic": {
+                "const": "denied"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rightsStatus": {
+            "const": "restricted"
+          }
+        },
+        "required": [
+          "rightsStatus"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "view": {
+                "const": "denied"
+              },
+              "storeLocal": {
+                "const": "denied"
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
