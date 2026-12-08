@@ -1,13 +1,13 @@
 # StudyCore 项目状态
 
-> 最后更新：2026-12-09  
+> 最后更新：2026-12-09（题库 Q0 扩展）  
 > 注意：main 分支仍保留早期 M0 文档快照；以下跨分支状态以 GitHub 当前开放 PR、分支 head 和 Actions 为准。
 
 ## 当前实际开发状态（跨分支）
 
 **当前主开发位置：M3 — 知识树与本地数据层，处于整改后复核/正式验收前。**
 
-M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#27 的针对性整改自动化验证通过。但人工独立审查和 Android 真机验收仍未完成，因此不能宣告 M3 完成。M4 目前只做同步契约文档准备，M5 只继续 Q0 规范与工具研究。
+M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#27 的针对性整改自动化验证通过。但人工独立审查和 Android 真机验收仍未完成，因此不能宣告 M3 完成。M4 按用户当前要求暂缓，不开展服务端实施；M5 继续推进 Q0 规范、标准研究、来源权利治理和 benchmark 准备。
 
 - PR #5、#14、#16、#17、#18、#20、#22、#24、#26、#27、#28、#29 均保持 Open / Draft / 未合并。
 - PR #22 依赖 PR #20，PR #20 依赖 PR #18，PR #18 依赖 PR #17；PR #17 依赖 PR #14；PR #14 依赖 PR #5。
@@ -23,6 +23,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - PR #29 是基于 PR #27 的 M4 文档准备 Draft PR，新增 `docs/M4_SYNC_CONTRACT.md`，定义操作信封、push/pull 契约、幂等、cursor、冲突、墓碑、状态机和验收矩阵；不包含后端代码、数据库、认证或云同步，用户授权前不启用。
 - MJ-4 依赖治理静态核验已记录在 Issue #25 评论 `7524570910`: PR #16 未提交 lockfile，采用 `npm install --legacy-peer-deps`，audit 以 `|| true` 非阻断；M3 基线仍是 Vitest `^3.2.0`、无 lockfile、`npm install`。下一步应先审查 peer/engine 兼容，再以独立 Draft PR 引入 lockfile、`npm ci` 和明确的 audit 门禁；本轮未修改 PR #16 或 M3 上游分支。
 - PR #24 的 Q0 研究更新已核验 PaddleOCR（Apache-2.0）、Pix2Text（MIT）、Docling（MIT）、PDF.js（Apache-2.0）的仓库级 SPDX；模型权重、依赖和题库内容仍须独立核验。新增 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md)，定义约 40 页合法样本、Gold Standard、PDF.js/PaddleOCR/Pix2Text/Docling/Hybrid 对照、公式/关键符号/版面指标与复现记录；尚未收集样本或运行模型。Q1 仍受 M3 正式验收门槛约束。
+- Q0 本轮新增：`QTI_INTEROPERABILITY_RESEARCH.md`（QTI 3.0.1 映射/安全/保真策略）、`QUESTION_SOURCE_RIGHTS_POLICY.md`、`QUESTION_SOURCE_MANIFEST.schema.json` 及示例、`QUESTION_REVIEW_SCORECARD.md`。这些是文档/治理准备，不代表 Q1 schema、Q2 导入器或 OCR benchmark 已实现。
 - 尚需 GPT/Claude 交叉评审。
 - GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22。
 - PR #16 是 PR #5 基线上的独立安全维护分支（ahead 3 / behind 0），不是 M3 stacked 链中的直接下游。其 Vitest 4.1.12 升级及 CI `npm install --legacy-peer-deps` workaround 的 CI/CodeQL 均通过，npm audit artifact 声称 0 vulnerabilities；但尚无人工 review。应先审查 peer 依赖绕过的影响，再决定是否把 PR #16 合入 PR #17 上游链；不得直接把它并入 M3 分支。
@@ -37,7 +38,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 4. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干/公式和刷新持久化。
 5. 在代码评审和 Android 真机结果均满足后，再评估 M3-02 是否验收完成及下一阶段。
 6. Issue #19/#21/#4 在对应验收完成前保持 open；所有 Draft PR 保持 Draft，不擅自合并。
-7. 题库专项当前只执行 Q0 文档和工具研究，不打断 M3；M4 仅做架构契约准备，不进行服务端实施。
+7. 题库专项继续推进 Q0 文档、来源权利治理和 benchmark 样本准备；Q1 数据模型/迁移仍等待 M3 正式验收。M4 按用户当前要求暂缓，不进行服务端实施。
 
 ## 题库专项
 
