@@ -26,7 +26,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - Q0 本轮新增：`QTI_INTEROPERABILITY_RESEARCH.md`（QTI 3.0.1 映射/安全/保真策略）、`QUESTION_SOURCE_RIGHTS_POLICY.md`、`QUESTION_SOURCE_MANIFEST.schema.json` 及示例、`QUESTION_REVIEW_SCORECARD.md`。这些是文档/治理准备，不代表 Q1 schema、Q2 导入器或 OCR benchmark 已实现。
 - 新增 M5/Q0 验收清单，区分 Q0 文档准备、JSON Schema 自动校验、合法样本集与实际 OCR benchmark；Q0 文档基本建立，但 Q0-B 实证验证仍未开始。
 - OCR benchmark 现有 CSV 样本登记与运行记录模板；模型候选补充 PaddleOCR-VL-1.8、Pix2Text MFR/MFD、Granite Docling 的模型卡许可/资源快照。均未下载模型、未运行 benchmark。
-- 来源权利 JSON Schema 增加 GitHub Actions 专项验证，Draft 2020-12 schema 检查、合法示例和 6 类负向用例通过：CI [48117089060](https://github.com/z17587772-cpu/StudyCore/actions/runs/48117089060)，PR 检查 [48117099963](https://github.com/z17587772-cpu/StudyCore/actions/runs/48117099963)。此前两次失败发生在 requirements-docs.txt 尚未提交的中间提交；后续完整提交已通过。
+- 来源权利 JSON Schema 增加 GitHub Actions 专项验证，Draft 2020-12 schema 检查、合法示例和 6 类负向用例通过：CI [48117323679](https://github.com/z17587772-cpu/StudyCore/actions/runs/48117323679)，PR 检查 [48117284727](https://github.com/z17587772-cpu/StudyCore/actions/runs/48117284727)。此前两次失败发生在 requirements-docs.txt 尚未提交的中间提交；后续完整提交已通过。
 - 尚需 GPT/Claude 交叉评审。
 - GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22。
 - PR #16 是 PR #5 基线上的独立安全维护分支（ahead 3 / behind 0），不是 M3 stacked 链中的直接下游。其 Vitest 4.1.12 升级及 CI `npm install --legacy-peer-deps` workaround 的 CI/CodeQL 均通过，npm audit artifact 声称 0 vulnerabilities；但尚无人工 review。应先审查 peer 依赖绕过的影响，再决定是否把 PR #16 合入 PR #17 上游链；不得直接把它并入 M3 分支。
@@ -48,7 +48,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - [Issue #23](https://github.com/z17587772-cpu/StudyCore/issues/23)：M5/Q0 题库扩充规范、开源工具评估与实施路线图。
 - [题库扩充方案](QUESTION_BANK_STRATEGY.md)。
 - [M5/Q0 验收清单](M5_Q0_ACCEPTANCE_CHECKLIST.md)。
-- Q0 文档基线已基本建立；Q0-03 来源 JSON Schema 自动校验通过。合法样本与 OCR 实证 benchmark 仍待，Q0-B 未完成。
+- Q0 文档基线已基本建立；PR #24 最新 head `bcf28f8f4a66f47facf167620d93ea0a4485b715` 的来源 JSON Schema 自动校验通过。合法样本与 OCR 实证 benchmark 仍待，Q0-B 未完成。
 - [题库实施路线图](QUESTION_BANK_ROADMAP.md)。
 - 首轮试点建议：高一物理第三章（力的合成与分解、共点力平衡）。
 - 题源必须记录来源和权利状态；代码许可证不能代替题目数据授权。
