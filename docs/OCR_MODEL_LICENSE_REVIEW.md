@@ -1,0 +1,125 @@
+# OCR Candidate Model and License Review
+
+> Review date: 2026-12-09  
+> Scope: M5/Q0 research only. No model weights or datasets were downloaded, no OCR inference was run, and no benchmark result is claimed.
+
+## 1. Decision summary
+
+The current candidates serve different roles and must not be treated as interchangeable:
+
+| Candidate | Best-fit role to evaluate | Declared license evidence | Main limitation / gate |
+|---|---|---|---|
+| PaddleOCR-VL-1.8 | Full-page document parsing: text, layout, tables, formulas and charts | Hugging Face model card declares Apache-2.0 | Large multimodal pipeline; deployment guide's tested GPU path uses an A100 80 GB. Upstream/base-model and training-data rights still require separate review. |
+| Pix2Text-MFR-1.5 | Formula-region recognition to LaTeX | Hugging Face model card declares MIT | Formula recognition specialist, not a general page OCR/layout parser. Its inference runtime and upstream components need separate review. |
+| Docling | Document conversion/orchestration and structured extraction pipeline | Project repository states the codebase is MIT | Docling explicitly directs users to the original packages for individual model licenses. It is not a single model with one blanket license. |
+
+**Provisional evaluation order:** keep PaddleOCR-VL-1.8 as the full-document candidate, Pix2Text-MFR-1.5 as a specialized formula candidate, and Docling as a pipeline/integration candidate. This is a benchmark shortlist, not a production selection.
+
+## 2. Candidate evidence and limits
+
+### 2.1 PaddleOCR-VL-1.8
+
+Observed evidence:
+- The Hugging Face model card declares `apache-2.0`.
+- The official PaddleOCR documentation describes a document-parsing pipeline in which PP-DocLayoutV4 performs layout detection/reading-order work and a 0.9B vision-language model recognizes document regions.
+- The model card describes tasks including OCR, table, chart, formula, spotting and seal recognition.
+- The published GPU deployment examples use NVIDIA GPU containers and state that the tested setup used a single A100 80 GB GPU.
+
+Interpretation:
+- It is the broadest candidate in this shortlist for full-page Chinese STEM document parsing.
+- The published A100 setup is evidence of a substantial GPU-oriented deployment path; it is not a verified minimum hardware requirement and must not be presented as one.
+- The model-card license field is only one piece of evidence. The model card also identifies an ERNIE 4.5 base and acknowledges other projects. Their licenses, notices, usage terms and training-data provenance have not been independently audited here.
+- PaddleOCR code, each model checkpoint, Docker/container images, Python dependencies, inference servers and any upstream/base model must be tracked as separate components.
+
+Sources:
+- [PaddleOCR-VL-1.8 model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8)
+- [Official PaddleOCR-VL-1.8 introduction](https://www.paddleocr.ai/main/en/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.html)
+- [PaddleOCR repository](https://github.com/PaddlePaddle/PaddleOCR)
+
+### 2.2 Pix2Text-MFR-1.5
+
+Observed evidence:
+- The Hugging Face model card declares `mit`.
+- The model repository contains ONNX encoder/decoder artifacts and tokenizer files; the model page reports approximately 120 MB total repository size.
+- The model is explicitly presented as mathematical formula recognition (MFR), with printed and handwritten formula examples.
+
+Interpretation:
+- It is a useful specialist candidate for formula crops or regions detected by another system.
+- It should not be evaluated as a replacement for general Chinese text OCR, page segmentation, table parsing or reading-order reconstruction.
+- A production assessment must separately record the Pix2Text project code license, the exact model checkpoint revision, ONNX Runtime and other runtime dependencies, and any preprocessing/detection models used in the complete pipeline.
+- Do not infer that all Pix2Text-related model files or third-party assets inherit the same MIT license merely because this model card declares MIT.
+
+Sources:
+- [Pix2Text-MFR-1.5 model card](https://huggingface.co/breezedeus/pix2text-mfr-1.5)
+- [Pix2Text project](https://github.com/breezedeus/Pix2Text)
+
+### 2.3 Docling
+
+Observed evidence:
+- The Docling repository states that its codebase is under the MIT license.
+- The same repository explicitly says individual model usage must be checked against the licenses in the original packages.
+
+Interpretation:
+- Evaluate Docling as a document-processing pipeline and integration layer, not as a single OCR model.
+- Every model, model checkpoint, parser, runtime and optional integration selected by the pipeline must have its own provenance and license record.
+- The MIT code license does not grant rights to unrelated model weights, source documents, fonts, sample datasets or third-party services.
+
+Source:
+- [Docling repository and license statement](https://github.com/docling-project/docling)
+
+## 3. License and provenance gates
+
+A candidate cannot pass the release gate based only on a repository-level `LICENSE` file or a model-card badge. Before distribution or deployment, record and review all of the following:
+
+1. **Project code:** exact repository URL, immutable commit/tag, license identifier, license text and required notices.
+2. **Model checkpoint:** exact model repository, immutable revision/hash, declared license, model-card terms and redistribution/use restrictions.
+3. **Base and upstream models:** named base model, its checkpoint and license, plus any upstream components acknowledged by the model card.
+4. **Training/evaluation data:** available provenance and terms; do not assume a permissive code or weight license resolves dataset rights.
+5. **Runtime and packaging:** inference framework, tokenizer, ONNX/PyTorch/Paddle runtime, CUDA/cuDNN, Docker base image and all transitive dependencies.
+6. **Third-party assets:** fonts, diagrams, example images, benchmark data and copied documentation.
+7. **Intended use:** internal evaluation, local personal use, private distribution, public redistribution and commercial deployment are separate decisions; record which are permitted by each component's terms.
+8. **Notices and obligations:** preserve copyright notices, license texts, attribution and other conditions required by the exact licenses.
+
+If any critical component has an unknown, conflicting or non-reviewable license, mark the candidate **HOLD — rights review required**. A benchmark score cannot override this gate.
+
+## 4. M5 benchmark implications
+
+Once an original or explicitly authorized sample set exists, compare candidates on the same immutable input set and hardware/software environment. The benchmark must separately report:
+
+- Chinese printed prose: character error rate and word error rate.
+- Mathematics: exact symbol accuracy, operator/sign accuracy, superscript/subscript accuracy and LaTeX parse validity.
+- Physics/chemistry notation: Greek letters, units, vectors, arrows, reaction conditions, ionic charges and state symbols.
+- Layout: reading order, multi-column association, question/option association, tables and figure-caption association.
+- Completeness: omitted, duplicated or hallucinated content.
+- Human review effort: correction time and severity of errors.
+- Performance: model/runtime versions, device, memory, latency per page and failures.
+
+Use a paired pipeline where appropriate:
+- Full-page parser for page layout and text regions.
+- Formula specialist only on detected formula regions.
+- Human review for all answers, symbols, source rights and publication decisions.
+
+Do not compare a full-page pipeline's score with a formula-only model's score as if they performed the same task. Report end-to-end pipeline results and component-level results separately.
+
+## 5. Current status and next actions
+
+| Item | Status |
+|---|---|
+| Candidate shortlist and role separation | Research complete for this review |
+| Public model-card/repository license declarations | Recorded as declarations, not legal clearance |
+| Base-model, training-data and complete dependency license audit | Not complete |
+| Authorized/original benchmark samples | Not yet collected |
+| Model downloads and inference | Not started |
+| Hardware-normalized OCR benchmark | Not started |
+| Production model selection | Not approved |
+
+Next actions:
+1. Build the sample register from original or explicitly authorized documents; exclude material whose rights cannot be established.
+2. Record immutable model revisions and all model/runtime dependencies before any download.
+3. Complete the full component-level license review for the exact revisions selected.
+4. Run the benchmark protocol in `OCR_BENCHMARK_PROTOCOL.md` only after sample rights and gold annotations are approved.
+5. Keep all machine-generated question content as an untrusted draft until a human verifies the source, wording, answer, explanation and subject classification.
+
+## 6. References and review date
+
+This review reflects public repository/model-card pages accessed on 2026-12-09. Model cards and repositories can change; preserve dated snapshots and immutable revisions during the actual evaluation. This document is technical provenance research, not a legal opinion or a grant of permission.
