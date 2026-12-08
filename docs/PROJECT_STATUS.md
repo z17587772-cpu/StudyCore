@@ -1,13 +1,15 @@
 # StudyCore 项目状态
 
-> 最后更新：2026-12-08  
+> 最后更新：2026-12-09  
 > 注意：main 分支仍保留早期 M0 文档快照；以下跨分支状态以 GitHub 当前开放 PR、分支 head 和 Actions 为准。
 
 ## 当前实际开发状态（跨分支）
 
-**当前主开发位置：M3 — 知识树与本地数据层，待人工验收。**
+**当前主开发位置：M3 — 知识树与本地数据层，处于整改后复核/正式验收前。**
 
-- PR #5、#14、#16、#17、#18、#20、#22、#24 均为 Open / Draft / 未合并。
+M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#27 的针对性整改自动化验证通过。但人工独立审查和 Android 真机验收仍未完成，因此不能宣告 M3 完成。M4 目前只做同步契约文档准备，M5 只继续 Q0 规范与工具研究。
+
+- PR #5、#14、#16、#17、#18、#20、#22、#24、#26、#27、#28、#29 均保持 Open / Draft / 未合并。
 - PR #22 依赖 PR #20，PR #20 依赖 PR #18，PR #18 依赖 PR #17；PR #17 依赖 PR #14；PR #14 依赖 PR #5。
 - PR #16 是独立安全升级工作线，基于 PR #5。
 - PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务及 M3-01 父节点读写约束同步，并已同步最新 PR #20 上游。
@@ -15,6 +17,11 @@
 - PR #20 最新 head `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` 已同步 PR #18 最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c`（ahead 17 / behind 0）；新 head CI `47868370841` 与 CodeQL `47868370846` 均成功。
 - PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步最新 PR #20 head（ahead 27 / behind 0）；CI `47868793217` 与 CodeQL `47868793248` 均成功，包含 Vitest、生产构建、完整 Playwright E2E 和 CodeQL。
 - Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
+- PR #26（MJ-2/MJ-3）基于 PR #22 的独立整改分支，页内清除确认、完整 JSON 备份门槛、事务清除、题型不支持状态、判分只执行一次和顶层 ErrorBoundary 已实现；CI/CodeQL 成功，仍待人工审查。
+- PR #27（MJ-1）基于 PR #26，修复跨科目异步读取失败时旧数据残留/错误态被加载分支遮蔽；代码 head 的 Vitest、build、Playwright 18/18、CodeQL 通过，最新文档 head CI/CodeQL 也成功；仍待 Android 真机和人工审查。
+- PR #28（MJ-5）基于 PR #17，扫描器修复货币金额误识别为公式，支持四类定界符、转义判断、空/未匹配定界符。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131`（含完整 Playwright）与 CodeQL `48112763160` 成功；最新文档 head `ef4cd2a09476c27f4a3c27efd85af6797c283f28` 的新一轮检查待确认。Android 公式体验仍需真机验收。
+- PR #29 是基于 PR #27 的 M4 文档准备 Draft PR，新增 `docs/M4_SYNC_CONTRACT.md`，定义操作信封、push/pull 契约、幂等、cursor、冲突、墓碑、状态机和验收矩阵；不包含后端代码、数据库、认证或云同步，用户授权前不启用。
+- PR #24 的 Q0 研究更新已核验 PaddleOCR（Apache-2.0）、Pix2Text（MIT）、Docling（MIT）、PDF.js（Apache-2.0）的仓库级 SPDX；模型权重、依赖和题库内容仍须独立核验，并新增 OCR benchmark 指标。Q1 仍受 M3 正式验收门槛约束。
 - 尚需 GPT/Claude 交叉评审。
 - GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22。
 - PR #16 是 PR #5 基线上的独立安全维护分支（ahead 3 / behind 0），不是 M3 stacked 链中的直接下游。其 Vitest 4.1.12 升级及 CI `npm install --legacy-peer-deps` workaround 的 CI/CodeQL 均通过，npm audit artifact 声称 0 vulnerabilities；但尚无人工 review。应先审查 peer 依赖绕过的影响，再决定是否把 PR #16 合入 PR #17 上游链；不得直接把它并入 M3 分支。
@@ -23,11 +30,12 @@
 
 ## 当前优先队列
 
-1. 对 PR #18/#20/#22 安排 GPT/Claude 独立交叉代码评审，重点检查依赖关系、Repository 约束、数据迁移和移动端交互。
-2. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干和刷新持久化。
-3. 在代码评审和 Android 真机结果均满足后，再评估 M3-02 是否验收完成及下一阶段。
-4. Issue #19/#21/#4 在对应验收完成前保持 open；所有 Draft PR 保持 Draft，不擅自合并。
-5. 题库专项当前只执行 Q0 文档和工具研究，不打断 M3。
+1. 核对 PR #28 最新文档 head 的 CI/CodeQL，并完成 M2 公式解析边界复核。
+2. 对 PR #18/#20/#22/#26/#27 安排 GPT/Claude 独立交叉代码评审，重点检查依赖关系、Repository 约束、数据迁移和移动端交互。
+3. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干/公式和刷新持久化。
+4. 在代码评审和 Android 真机结果均满足后，再评估 M3-02 是否验收完成及下一阶段。
+5. Issue #19/#21/#4 在对应验收完成前保持 open；所有 Draft PR 保持 Draft，不擅自合并。
+6. 题库专项当前只执行 Q0 文档和工具研究，不打断 M3；M4 仅做架构契约准备，不进行服务端实施。
 
 ## 题库专项
 
@@ -59,6 +67,15 @@
 - 已在 Issue #25 及 PR #16/#22 评论中记录审查安排；Claude 任务限定为只读审查，不修改任何代码分支或文件，避免与 GPT 并行编辑冲突。
 - M0 原始 V1.0 PDF 二进制归档仍待 Issue #1；Android 真机验收仍待 Issue #4。两项不能由代码审查或 Playwright 代替。
 - M3 正式验收前不启动 Q1 题库模型开发；所有 Draft PR 继续保持未合并。
+
+## 2026-12-09 — M3 整改、M4 契约准备与 M5/Q0 核验
+
+- MJ-2/MJ-3：Draft PR #26，基于 PR #22，已完成清除保护、备份门槛、事务处理、未支持题型状态、判分时机和 ErrorBoundary 整改；CI/CodeQL 成功。
+- MJ-1：Draft PR #27，基于 PR #26，修复知识树跨科目读取失败时旧数据残留和错误态分支顺序；代码 head Playwright 18/18，最新文档 head CI/CodeQL 成功。
+- MJ-5：Draft PR #28，基于 PR #17。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131`、CodeQL `48112763160` 成功，包含完整 Playwright E2E；验证文档已追加，最新文档 head 的 CI/CodeQL 仍待确认。
+- M4：Draft PR #29 新增本地优先同步契约草案。仅定义 API、幂等、冲突、墓碑、状态机、安全隐私和验收门槛；未创建云服务、未接入认证、未上传数据。M3 正式验收和用户明确授权仍是实施前置条件。
+- M5/Q0：PR #24 更新 OCR 工具仓库级许可证快照与 benchmark 设计。代码许可证不覆盖模型权重、依赖或题目数据；Q1 数据模型未启动。
+- 所有 PR 继续 Open / Draft / 未合并；Claude 独立审查与 Android 真机验收仍待完成。
 
 ## 历史记录说明
 
