@@ -27,8 +27,8 @@ function findInlineDollarClose(source: string, from: number): number {
   for (let index = from; index < source.length; index += 1) {
     if (source[index] !== "$" || isEscaped(source, index)) continue;
     if (source[index - 1] === "$" || source[index + 1] === "$") return -1;
-    if (index > from && /\\s/.test(source[index - 1])) return -1;
-    if (source[index + 1] && /\\d/.test(source[index + 1])) return -1;
+    if (index > from && /\s/.test(source[index - 1])) return -1;
+    if (source[index + 1] && /\d/.test(source[index + 1])) return -1;
     return index;
   }
   return -1;
@@ -65,7 +65,7 @@ export function parseMathSegments(source: string): MathSegment[] {
       opening = "\\(";
       closing = "\\)";
       closingIndex = findUnescapedDelimiter(source, closing, index + opening.length);
-    } else if (source[index] === "$" && source[index + 1] && !/\\s/.test(source[index + 1])) {
+    } else if (source[index] === "$" && source[index + 1] && !/\s/.test(source[index + 1])) {
       opening = "$";
       closing = "$";
       closingIndex = findInlineDollarClose(source, index + opening.length);
