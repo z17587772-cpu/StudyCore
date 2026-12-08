@@ -275,3 +275,69 @@ test("unsupported question types show a safe fallback instead of crashing practi
   await expect(page.getByRole("button", { name: "暂不支持该题型" })).toBeDisabled();
   await expect(page.getByRole("heading", { name: "页面暂时无法显示" })).toHaveCount(0);
 });
+
+test("knowledge tree never shows the previous subject after a read failure and can recover", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await nav.getByRole("button", { name: "学习" }).click();
+  const manager = page.getByRole("region", { name: "知识树管理" });
+
+  await expect(manager.getByText("这个科目还没有章节")).toBeVisible();
+  await manager.getByRole("button", { name: /添加章节/ }).click();
+  await manager.getByRole("textbox", { name: "节点名称" }).fill("数学专属章节");
+  await manager.getByRole("button", { name: "保存节点" }).click();
+  await expect(manager.getByRole("button", { name: "数学专属章节", exact: true })).toBeVisible();
+
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("StudyCore", 20);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("knowledgeNodes", "readwrite");
+      tx.objectStore("knowledgeNodes").add({
+        id: "orphan-physics-node",
+        subject: "物理",
+        kind: "knowledge_point",
+        title: "损坏的物理知识点",
+        parentId: "missing-physics-parent",
+        sortOrder: 0,
+        createdAt: 1,
+        updatedAt: 1,
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+
+  await manager.getByRole("button", { name: "物理", exact: true }).click();
+  await expect(manager.getByRole("alert")).toContainText("知识树读取失败");
+  await expect(manager.getByRole("button", { name: "数学专属章节", exact: true })).toHaveCount(0);
+  await expect(manager.getByText("这个科目还没有章节")).toHaveCount(0);
+  await expect(manager.getByRole("button", { name: "添加章节" })).toBeDisabled();
+  await expect(manager.getByRole("button", { name: "重试读取" })).toBeVisible();
+
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("StudyCore", 20);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("knowledgeNodes", "readwrite");
+      tx.objectStore("knowledgeNodes").delete("orphan-physics-node");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+
+  await manager.getByRole("button", { name: "重试读取" }).click();
+  await expect(manager.getByText("这个科目还没有章节")).toBeVisible();
+  await expect(manager.getByRole("button", { name: "数学专属章节", exact: true })).toHaveCount(0);
+});
