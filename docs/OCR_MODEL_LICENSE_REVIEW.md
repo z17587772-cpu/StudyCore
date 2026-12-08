@@ -118,7 +118,7 @@ Decision:
 - Do not mix its handwriting score into the printed-formula score.
 
 Sources:
-- [MathWriting paper and license statement](https://openreview.net/forum?id=9W9z5k0b1z)
+- [MathWriting paper and license statement](https://openreview.net/pdf/739d0850a9b9b0f92b50377729e70c4ab065a2d8.pdf)
 - [Google Research MathWriting code and dataset references](https://github.com/google-research/google-research/tree/master/mathwriting)
 - [CC BY-NC-SA 4.0 terms](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
