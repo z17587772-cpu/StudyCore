@@ -30,7 +30,7 @@
 - 仅因网页可访问就复制的题目、答案、解析和图片；
 - 将软件代码的 Apache/MIT 许可证误当成模型权重或题目内容许可证。
 
-每页记录 sourceId、rightsStatus、原始文件哈希、页码、授权证据和是否允许保存测试图。许可不清的样本不进入 benchmark。
+每页记录 sourceId、sourceType、rightsStatus、各项 permissions（view/storeLocal/transform/derive/sharePrivate/redistributePublic/commercialUse）、usageScopes、licenseExpression、licenseUrl、rightsEvidenceRef、rightsReviewedAt、rightsReviewedBy、原始文件 SHA-256、来源 revision、页码、隐私复核状态、保存批准人/证据及保留期限。权限为 unknown 或缺少可复核证据的样本不进入 benchmark；CSV 模板必须与来源 manifest 的权利字段保持一致。
 
 ## 3. 样本分层
 
@@ -64,7 +64,7 @@ Gold Standard 至少经过第二人抽检。答案正确性由学科审核独立
 
 ### 样本登记与运行记录模板
 
-- [样本登记 CSV](OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv)：一行对应一个原始页样本，记录来源权利证据、文件 SHA-256、学科、版面/质量分层、人工标注与个人信息检查。
+- [样本登记 CSV](OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv)：一行对应一个原始页样本，记录七类细分使用权限、适用用途、许可证/版本、权利证据、审核人、文件 SHA-256、学科、版面/质量分层、人工标注、个人信息复核、保存批准与保留期限。CSV 表头由自动校验脚本检查；模板保持空白，不得填入未经审核的真实题目。
 - [运行记录 CSV](OCR_BENCHMARK_RUN_TEMPLATE.csv)：一行对应一个工具对一个样本的一次运行，记录精确版本、模型 revision/许可、配置 hash、硬件、耗时、内存、识别指标和人工修订时间。
 
 CSV 模板目前只有表头，没有填入虚构样本或伪造测量值。每次实验应保留原始 CSV 副本和版本。
@@ -133,7 +133,13 @@ PaddleOCR-VL-1.8 的公开模型卡展示了高性能文档解析能力，但模
 
 任何模型若需联网下载或调用远端推理服务，必须先做隐私与数据流评估；未经用户明确授权，不上传用户试卷、学校资料或个人信息。优先在本地处理合法测试样本。
 
-## 10. 当前结论与下一步
+## 10. 外部数据集的范围限制
+
+- OmniDocBench：上游 README 声明仅限研究用途、不可商业使用；另一个镜像页面显示 Apache-2.0 元数据，两者不能被简单合并为全面授权。当前仅作为任务覆盖与评测结构参考，实际下载、保存、再分发或商业使用均保持 HOLD，须先核对确切版本并澄清权利。
+- MathWriting：论文声明 CC BY-NC-SA 4.0，适合作为单独的手写数学公式识别轨道；不能代表印刷教材公式、化学式、物理图示或整页文档 OCR。使用前需确认归属、非商业和相同方式共享义务。
+- 首轮主要 Gold Set 优先采用 StudyCore 原创测试页和项目自制图示，逐页保留作者声明、文件哈希和双人校对记录。
+
+## 11. 当前结论与下一步
 
 目前已完成的是工具仓库级 SPDX、部分模型卡许可证快照、实验协议和 CSV 记录模板。尚未下载模型、收集题目、运行 OCR 或导入正式题库。
 
