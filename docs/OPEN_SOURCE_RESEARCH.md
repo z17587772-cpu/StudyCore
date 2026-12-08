@@ -101,6 +101,16 @@ npm install katex
 - KaTeX 仓库声明 MIT；使用时需 CSS 和字体。参考：https://github.com/KaTeX/KaTeX
 - ts-fsrs v6 文档要求 Node.js >=24；安装前锁定兼容版本。参考：https://github.com/open-spaced-repetition/ts-fsrs
 - Capacitor 当前文档要求 Node.js 24+；Android 需 Android Studio 与 SDK。参考：https://capacitorjs.com/docs/getting-started/environment-setup
+### QTI 标准与互操作研究
+
+StudyCore 将 QTI 3.0.1 作为候选交换格式，而非内部数据库 schema。官方资料说明 QTI 交换 assessment、section、item、usage data 和 results reporting；2024-09-01 发布的 3.0.1 信息模型与 XML binding 可作为 Q2 研究基线。1EdTech 标准可免费下载和使用，但声称符合标准/使用认证需满足其会员与认证流程。首期只规划 Level A/B 的识别、保留和受支持题型呈现；评分规则和自定义交互不支持时必须保留原始 XML 并告警。详见 [QTI 互操作研究](QTI_INTEROPERABILITY_RESEARCH.md)。
+
+官方来源：
+- https://www.1edtech.org/standards/qti/index
+- https://www.1edtech.org/specifications
+- https://www.imsglobal.org/sites/default/files/spec/qti/v3/info/imsqti_asi_v3p0p1_infomodel_v1p0.html
+- https://www.imsglobal.org/sites/default/files/spec/qti/v3/bind/imsqti_asi_v3p0p1_xsdbind_v1p0.html
+
 ### 题库工具许可证核验快照（2026-12-09）
 
 本次直接读取 GitHub 仓库 API 的 repository-level SPDX 元数据，并抽查上游 LICENSE 页面：
