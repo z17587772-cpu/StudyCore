@@ -21,6 +21,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - PR #27（MJ-1）基于 PR #26，修复跨科目异步读取失败时旧数据残留/错误态被加载分支遮蔽；代码 head 的 Vitest、build、Playwright 18/18、CodeQL 通过，最新文档 head CI/CodeQL 也成功；仍待 Android 真机和人工审查。
 - PR #28（MJ-5）基于 PR #17，扫描器修复货币金额误识别为公式，支持四类定界符、转义判断、空/未匹配定界符。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131` 与 CodeQL `48112763160` 成功；最新文档 head `ef4cd2a09476c27f4a3c27efd85af6797c283f28` 的 CI `48113392260` 与 CodeQL `48113392384` 也成功。Android 公式体验仍需真机验收。
 - PR #29 是基于 PR #27 的 M4 文档准备 Draft PR，新增 `docs/M4_SYNC_CONTRACT.md`，定义操作信封、push/pull 契约、幂等、cursor、冲突、墓碑、状态机和验收矩阵；不包含后端代码、数据库、认证或云同步，用户授权前不启用。
+- MJ-4 依赖治理静态核验已记录在 Issue #25 评论 `7524570910`: PR #16 未提交 lockfile，采用 `npm install --legacy-peer-deps`，audit 以 `|| true` 非阻断；M3 基线仍是 Vitest `^3.2.0`、无 lockfile、`npm install`。下一步应先审查 peer/engine 兼容，再以独立 Draft PR 引入 lockfile、`npm ci` 和明确的 audit 门禁；本轮未修改 PR #16 或 M3 上游分支。
 - PR #24 的 Q0 研究更新已核验 PaddleOCR（Apache-2.0）、Pix2Text（MIT）、Docling（MIT）、PDF.js（Apache-2.0）的仓库级 SPDX；模型权重、依赖和题库内容仍须独立核验，并新增 OCR benchmark 指标。Q1 仍受 M3 正式验收门槛约束。
 - 尚需 GPT/Claude 交叉评审。
 - GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22。
@@ -31,11 +32,12 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 ## 当前优先队列
 
 1. PR #28 自动化验证已通过；下一步由 Claude 独立复核解析器边界，并安排 Android 公式真机验收。
-2. 对 PR #18/#20/#22/#26/#27 安排 GPT/Claude 独立交叉代码评审，重点检查依赖关系、Repository 约束、数据迁移和移动端交互。
-3. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干/公式和刷新持久化。
-4. 在代码评审和 Android 真机结果均满足后，再评估 M3-02 是否验收完成及下一阶段。
-5. Issue #19/#21/#4 在对应验收完成前保持 open；所有 Draft PR 保持 Draft，不擅自合并。
-6. 题库专项当前只执行 Q0 文档和工具研究，不打断 M3；M4 仅做架构契约准备，不进行服务端实施。
+2. MJ-4：独立审查 PR #16 的 peer workaround，制定 lockfile / npm ci / audit 门禁方案；不得直接改 PR #16 或 M3 上游分支。
+3. 对 PR #18/#20/#22/#26/#27 安排 GPT/Claude 独立交叉代码评审，重点检查依赖关系、Repository 约束、数据迁移和移动端交互。
+4. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干/公式和刷新持久化。
+5. 在代码评审和 Android 真机结果均满足后，再评估 M3-02 是否验收完成及下一阶段。
+6. Issue #19/#21/#4 在对应验收完成前保持 open；所有 Draft PR 保持 Draft，不擅自合并。
+7. 题库专项当前只执行 Q0 文档和工具研究，不打断 M3；M4 仅做架构契约准备，不进行服务端实施。
 
 ## 题库专项
 
