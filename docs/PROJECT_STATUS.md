@@ -24,6 +24,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - MJ-4 依赖治理静态核验已记录在 Issue #25 评论 `7524570910`: PR #16 未提交 lockfile，采用 `npm install --legacy-peer-deps`，audit 以 `|| true` 非阻断；M3 基线仍是 Vitest `^3.2.0`、无 lockfile、`npm install`。下一步应先审查 peer/engine 兼容，再以独立 Draft PR 引入 lockfile、`npm ci` 和明确的 audit 门禁；本轮未修改 PR #16 或 M3 上游分支。
 - PR #24 的 Q0 研究更新已核验 PaddleOCR（Apache-2.0）、Pix2Text（MIT）、Docling（MIT）、PDF.js（Apache-2.0）的仓库级 SPDX；模型权重、依赖和题库内容仍须独立核验。新增 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md)，定义约 40 页合法样本、Gold Standard、PDF.js/PaddleOCR/Pix2Text/Docling/Hybrid 对照、公式/关键符号/版面指标与复现记录；尚未收集样本或运行模型。Q1 仍受 M3 正式验收门槛约束。
 - Q0 本轮新增：`QTI_INTEROPERABILITY_RESEARCH.md`（QTI 3.0.1 映射/安全/保真策略）、`QUESTION_SOURCE_RIGHTS_POLICY.md`、`QUESTION_SOURCE_MANIFEST.schema.json` 及示例、`QUESTION_REVIEW_SCORECARD.md`。这些是文档/治理准备，不代表 Q1 schema、Q2 导入器或 OCR benchmark 已实现。
+- 新增 M5/Q0 验收清单，区分 Q0 文档准备、JSON Schema 自动校验、合法样本集与实际 OCR benchmark；Q0 文档基本建立，但 Q0-B 实证验证仍未开始。
 - OCR benchmark 现有 CSV 样本登记与运行记录模板；模型候选补充 PaddleOCR-VL-1.8、Pix2Text MFR/MFD、Granite Docling 的模型卡许可/资源快照。均未下载模型、未运行 benchmark。
 - 尚需 GPT/Claude 交叉评审。
 - GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22。
@@ -45,6 +46,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 
 - [Issue #23](https://github.com/z17587772-cpu/StudyCore/issues/23)：M5/Q0 题库扩充规范、开源工具评估与实施路线图。
 - [题库扩充方案](QUESTION_BANK_STRATEGY.md)。
+- [M5/Q0 验收清单](M5_Q0_ACCEPTANCE_CHECKLIST.md)。
 - [题库实施路线图](QUESTION_BANK_ROADMAP.md)。
 - 首轮试点建议：高一物理第三章（力的合成与分解、共点力平衡）。
 - 题源必须记录来源和权利状态；代码许可证不能代替题目数据授权。
