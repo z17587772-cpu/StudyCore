@@ -101,6 +101,36 @@ npm install katex
 - KaTeX 仓库声明 MIT；使用时需 CSS 和字体。参考：https://github.com/KaTeX/KaTeX
 - ts-fsrs v6 文档要求 Node.js >=24；安装前锁定兼容版本。参考：https://github.com/open-spaced-repetition/ts-fsrs
 - Capacitor 当前文档要求 Node.js 24+；Android 需 Android Studio 与 SDK。参考：https://capacitorjs.com/docs/getting-started/environment-setup
-- 本轮 GitHub 元数据读取接口未返回新候选项目的 SPDX 字段，因此 PaddleOCR、Pix2Text、Docling、GAOKAO-Bench 等的许可证状态均应以其当前 LICENSE、模型许可和数据许可文件复核，不在本文件推测。
+### 题库工具许可证核验快照（2026-12-09）
+
+本次直接读取 GitHub 仓库 API 的 repository-level SPDX 元数据，并抽查上游 LICENSE 页面：
+
+| 项目 | 仓库级 SPDX | 核验依据 | 当前定位 |
+|---|---|---|---|
+| PaddleOCR | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR 与 https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE | Q3 中文 OCR/版面候选；先做小样本 benchmark |
+| Pix2Text | MIT | https://github.com/breezedeus/Pix2Text | Q3 公式/混排识别候选；重点评估上下标、化学式和数学符号 |
+| Docling | MIT | https://github.com/docling-project/docling | PDF/Office 结构化解析对照组；先评估资源开销与中文效果 |
+| PDF.js | Apache-2.0 | https://github.com/mozilla/pdf.js | 浏览器端原卷预览和页码/区域定位，不承担语义 OCR |
+
+**重要边界：** 上表只记录 GitHub 仓库级代码许可证元数据，不代表其所有依赖、预训练模型权重、模型下载文件、示例数据或第三方语料自动采用同一许可证。正式使用前必须逐项检查具体模型卡、下载页、依赖树和数据集授权；许可证文件存在也不等于模型或题目内容可自由再分发。
+
+- PaddleOCR 仓库页面明确声明 Apache 2.0；实际使用的模型权重仍需按对应模型卡/发布资产单独核验。
+- Pix2Text 仓库级 SPDX 为 MIT；其模型、权重和外部依赖仍需单独核验。
+- Docling 仓库页面声明 MIT；其依赖与模型组件需分别核验。
+- PDF.js 仓库级 SPDX 为 Apache-2.0；它只负责 PDF 显示/解析，不等于 OCR 或题库版权授权。
+- QTI 是题目交换标准，不是题目内容许可证；采用 QTI 格式不会自动赋予题目内容复制或再分发权。
+- GAOKAO-Bench、GAOKAO-Bench-Updates、gaokao_math_corpus 等数据集仍必须逐条核验题目文本、答案、解析、图片的内容许可；不能由仓库代码许可证推断。
+
+### Q3 首轮 benchmark 设计补充
+
+先建立人工标注的小型验证集，不先安装运行时依赖。建议至少覆盖：
+- 中文正文、数字/单位、表格和多栏排版；
+- 分式、根式、上下标、向量符号、化学离子电荷与反应条件；
+- 受力图、几何图、实验装置图和图文混排；
+- 低分辨率照片、倾斜/阴影、扫描 PDF 与可复制文本 PDF。
+
+每个样本保留原始页图、人工标准文本/LaTeX、题目区域坐标和工具版本。分别记录正文字符错误、公式结构正确率、关键符号错误、题目区域切分完整率、人工修订时间、处理耗时、峰值内存和模型体积。答案与解析不由 OCR 结果推断。
+
+**当前结论：** PaddleOCR、Pix2Text、Docling 和 PDF.js 可进入 Q3/Q2 对照验证名单；尚未完成性能 benchmark，也未批准任何题目数据集进入正式题库。
 
 > 版本与环境要求会随主版本变化；此节为核验快照，不替代依赖锁文件、许可证文件和 CI 检查。
