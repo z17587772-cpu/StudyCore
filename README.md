@@ -32,6 +32,7 @@ StudyCore 面向高中学习，整合题库、刷题、解析、错题/难题、
 ### 题库专项
 - [题库扩充与质量治理方案](docs/QUESTION_BANK_STRATEGY.md)
 - [题库扩充实施路线图](docs/QUESTION_BANK_ROADMAP.md)
+- [OCR Benchmark Protocol](docs/OCR_BENCHMARK_PROTOCOL.md)
 - [题库专项 Issue #23](https://github.com/z17587772-cpu/StudyCore/issues/23)
 
 ## 协作规则
