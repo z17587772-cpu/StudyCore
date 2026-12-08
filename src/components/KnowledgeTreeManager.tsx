@@ -274,7 +274,7 @@ export function KnowledgeTreeManager() {
       ) : null}
 
       {loading || loadedSubject !== subject ? <div className="empty-state" role="status">正在读取本机知识树…</div> : error ? (
-        <div className="knowledge-empty" role="alert">
+        <div className="knowledge-empty" aria-live="polite">
           <strong>暂时无法显示这个科目的知识树</strong>
           <p>读取失败时不会显示其他科目的旧数据。请修复本机存储问题后重试。</p>
           <button className="secondary-button" onClick={() => void reload()}>重试读取</button>
