@@ -154,7 +154,7 @@ StudyCore 将 QTI 3.0.1 作为候选交换格式，而非内部数据库 schema�
 
 ### Q3 首轮 benchmark 设计补充
 
-详细执行协议见 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md)，包含样本分层、Gold Standard 标注、工具对照、指标、复现记录和判定规则。
+详细执行协议见 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md)，包含样本分层、Gold Standard 标注、工具对照、指标、复现记录和判定规则；CSV 记录模板见 [样本登记](OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv) 与 [运行记录](OCR_BENCHMARK_RUN_TEMPLATE.csv)。
 
 先建立人工标注的小型验证集，不先安装运行时依赖。建议至少覆盖：
 - 中文正文、数字/单位、表格和多栏排版；
