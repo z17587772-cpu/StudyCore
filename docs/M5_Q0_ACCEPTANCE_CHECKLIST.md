@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | Q0-01 | 题库来源类型和权利状态 | QUESTION_BANK_STRATEGY.md | 完成 | 已定义五种 rightsStatus |
 | Q0-02 | 权利范围拆分 | QUESTION_SOURCE_RIGHTS_POLICY.md | 完成 | view/store/transform/derive/share/redistribute/commercial 分开 |
-| Q0-03 | 来源登记机器校验 | QUESTION_SOURCE_MANIFEST.schema.json + example + validate_question_source_manifest.py | 完成 | Draft 2020-12 schema、示例和 6 类负向用例通过 GitHub Actions `48117089060` / `48117099963` |
+| Q0-03 | 来源登记机器校验 | QUESTION_SOURCE_MANIFEST.schema.json + example + validate_question_source_manifest.py | 完成 | Draft 2020-12 schema、示例和 6 类负向用例通过 GitHub Actions `48117323679` / `48117284727` |
 | Q0-04 | 人工质量评分 | QUESTION_REVIEW_SCORECARD.md | 完成 | 权重与硬门禁分离 |
 | Q0-05 | OCR benchmark 方法 | OCR_BENCHMARK_PROTOCOL.md | 设计完成 | 样本分层、Gold Standard、指标和复现要求已写 |
 | Q0-06 | OCR 样本登记模板 | OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv | 完成 | 空模板，不含未授权题目 |
