@@ -107,6 +107,13 @@ def expect_invalid_gold(label: str, mutate) -> None:
         raise SystemExit(f"Expected invalid Gold annotation but validator accepted: {label}")
     print(f"PASS rejected invalid Gold annotation: {label}")
 
+def expect_invalid_gold_integrity(label: str, mutate) -> None:
+    candidate = copy.deepcopy(gold_example)
+    mutate(candidate)
+    if not validate_gold_integrity(candidate):
+        raise SystemExit(f"Expected invalid Gold annotation integrity but validator accepted: {label}")
+    print(f"PASS rejected invalid Gold annotation integrity: {label}")
+
 def validate_gold_integrity(candidate: dict) -> list[str]:
     issues: list[str] = []
     segments = candidate.get("segments", [])
@@ -145,11 +152,11 @@ expect_invalid_gold(
 if validate_gold_integrity(gold_example):
     raise SystemExit(f"Invalid Gold annotation example integrity: {validate_gold_integrity(gold_example)}")
 
-expect_invalid_gold(
+expect_invalid_gold_integrity(
     "bounding box extends beyond page edge even though x and width are individually valid",
     lambda x: x["segments"][0]["bbox"].update(x=0.9, width=0.2),
 )
-expect_invalid_gold(
+expect_invalid_gold_integrity(
     "question references an unknown segment",
     lambda x: x["questions"][0].update(segmentIds=["missing-segment"]),
 )
