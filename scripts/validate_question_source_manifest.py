@@ -107,6 +107,28 @@ def expect_invalid_gold(label: str, mutate) -> None:
         raise SystemExit(f"Expected invalid Gold annotation but validator accepted: {label}")
     print(f"PASS rejected invalid Gold annotation: {label}")
 
+def validate_gold_integrity(candidate: dict) -> list[str]:
+    issues: list[str] = []
+    segments = candidate.get("segments", [])
+    ids = [segment.get("segmentId") for segment in segments]
+    orders = [segment.get("readingOrder") for segment in segments]
+    if len(ids) != len(set(ids)):
+        issues.append("duplicate segmentId values")
+    if len(orders) != len(set(orders)):
+        issues.append("duplicate readingOrder values")
+    known_ids = set(ids)
+    for segment in segments:
+        bbox = segment.get("bbox", {})
+        if bbox.get("x", 0) + bbox.get("width", 0) > 1:
+            issues.append(f"segment {segment.get('segmentId')} bbox exceeds page width")
+        if bbox.get("y", 0) + bbox.get("height", 0) > 1:
+            issues.append(f"segment {segment.get('segmentId')} bbox exceeds page height")
+    for question in candidate.get("questions", []):
+        unknown = set(question.get("segmentIds", [])) - known_ids
+        if unknown:
+            issues.append(f"question {question.get('questionId')} references unknown segments: {sorted(unknown)}")
+    return issues
+
 expect_invalid_gold(
     "normalized bounding box outside page bounds",
     lambda x: x["segments"][0]["bbox"].update(x=1.2),
@@ -120,17 +142,22 @@ expect_invalid_gold(
     lambda x: x.pop("sourceFileSha256"),
 )
 
-segment_ids = [segment["segmentId"] for segment in gold_example["segments"]]
-if len(segment_ids) != len(set(segment_ids)):
-    raise SystemExit("Gold annotation contains duplicate segmentId values")
-if len([segment["readingOrder"] for segment in gold_example["segments"]]) != len(set(segment["readingOrder"] for segment in gold_example["segments"])):
-    raise SystemExit("Gold annotation contains duplicate readingOrder values")
-known_segment_ids = set(segment_ids)
-for question in gold_example["questions"]:
-    unknown = set(question["segmentIds"]) - known_segment_ids
-    if unknown:
-        raise SystemExit(f"Gold annotation question references unknown segments: {sorted(unknown)}")
+if validate_gold_integrity(gold_example):
+    raise SystemExit(f"Invalid Gold annotation example integrity: {validate_gold_integrity(gold_example)}")
+
+expect_invalid_gold(
+    "bounding box extends beyond page edge even though x and width are individually valid",
+    lambda x: x["segments"][0]["bbox"].update(x=0.9, width=0.2),
+)
+expect_invalid_gold(
+    "question references an unknown segment",
+    lambda x: x["questions"][0].update(segmentIds=["missing-segment"]),
+)
+candidate_duplicate = copy.deepcopy(gold_example)
+candidate_duplicate["segments"][1]["readingOrder"] = candidate_duplicate["segments"][0]["readingOrder"]
+if not validate_gold_integrity(candidate_duplicate):
+    raise SystemExit("Expected duplicate readingOrder to fail integrity validation")
 if gold_example["exampleOnly"] is not True or gold_example["review"]["status"] != "pending":
     raise SystemExit("Gold annotation example must be explicitly marked exampleOnly and pending")
-print("PASS Gold annotation example, 3 negative schema cases and referential-integrity checks")
+print("PASS Gold annotation example, 5 negative cases and referential-integrity checks")
 print("PASS source manifest JSON Schema Draft 2020-12 and 6 negative cases")
