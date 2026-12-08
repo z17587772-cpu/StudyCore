@@ -10,6 +10,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "docs" / "QUESTION_SOURCE_MANIFEST.schema.json"
 EXAMPLE_PATH = ROOT / "docs" / "QUESTION_SOURCE_MANIFEST.example.json"
+GOLD_SCHEMA_PATH = ROOT / "docs" / "OCR_GOLD_ANNOTATION.schema.json"
+GOLD_EXAMPLE_PATH = ROOT / "docs" / "OCR_GOLD_ANNOTATION.example.json"
 
 SAMPLE_REGISTER_PATH = ROOT / "docs" / "OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
 EXPECTED_SAMPLE_REGISTER_COLUMNS = [
@@ -86,4 +88,49 @@ if sample_rows:
     raise SystemExit("OCR sample register template must remain empty; do not add unreviewed sample records")
 
 print("PASS OCR sample register rights/provenance header and empty-template check")
-print("PASS JSON Schema Draft 2020-12 validation and 6 negative cases")
+
+gold_schema = json.loads(GOLD_SCHEMA_PATH.read_text(encoding="utf-8"))
+gold_example = json.loads(GOLD_EXAMPLE_PATH.read_text(encoding="utf-8"))
+Draft202012Validator.check_schema(gold_schema)
+gold_validator = Draft202012Validator(gold_schema, format_checker=FormatChecker())
+
+gold_errors = sorted(gold_validator.iter_errors(gold_example), key=lambda e: list(e.path))
+if gold_errors:
+    for error in gold_errors:
+        print(f"INVALID Gold annotation example at {list(error.path)}: {error.message}")
+    raise SystemExit(1)
+
+def expect_invalid_gold(label: str, mutate) -> None:
+    candidate = copy.deepcopy(gold_example)
+    mutate(candidate)
+    if gold_validator.is_valid(candidate):
+        raise SystemExit(f"Expected invalid Gold annotation but validator accepted: {label}")
+    print(f"PASS rejected invalid Gold annotation: {label}")
+
+expect_invalid_gold(
+    "normalized bounding box outside page bounds",
+    lambda x: x["segments"][0]["bbox"].update(x=1.2),
+)
+expect_invalid_gold(
+    "missing independent reviewer identity",
+    lambda x: x["review"].pop("reviewer"),
+)
+expect_invalid_gold(
+    "missing original page SHA-256",
+    lambda x: x.pop("sourceFileSha256"),
+)
+
+segment_ids = [segment["segmentId"] for segment in gold_example["segments"]]
+if len(segment_ids) != len(set(segment_ids)):
+    raise SystemExit("Gold annotation contains duplicate segmentId values")
+if len([segment["readingOrder"] for segment in gold_example["segments"]]) != len(set(segment["readingOrder"] for segment in gold_example["segments"])):
+    raise SystemExit("Gold annotation contains duplicate readingOrder values")
+known_segment_ids = set(segment_ids)
+for question in gold_example["questions"]:
+    unknown = set(question["segmentIds"]) - known_segment_ids
+    if unknown:
+        raise SystemExit(f"Gold annotation question references unknown segments: {sorted(unknown)}")
+if gold_example["exampleOnly"] is not True or gold_example["review"]["status"] != "pending":
+    raise SystemExit("Gold annotation example must be explicitly marked exampleOnly and pending")
+print("PASS Gold annotation example, 3 negative schema cases and referential-integrity checks")
+print("PASS source manifest JSON Schema Draft 2020-12 and 6 negative cases")
