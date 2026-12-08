@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import csv
 import json
 from pathlib import Path
 
@@ -9,6 +10,20 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "docs" / "QUESTION_SOURCE_MANIFEST.schema.json"
 EXAMPLE_PATH = ROOT / "docs" / "QUESTION_SOURCE_MANIFEST.example.json"
+
+SAMPLE_REGISTER_PATH = ROOT / "docs" / "OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
+EXPECTED_SAMPLE_REGISTER_COLUMNS = [
+    "sampleId", "sourceId", "sourceType", "rightsStatus",
+    "permissionView", "permissionStoreLocal", "permissionTransform",
+    "permissionDerive", "permissionSharePrivate", "permissionRedistributePublic",
+    "permissionCommercialUse", "usageScopes", "licenseExpression", "licenseUrl",
+    "rightsEvidenceRef", "rightsReviewedAt", "rightsReviewedBy", "sourceRevision",
+    "sourceFileSha256", "pageNumber", "subject", "documentKind", "layoutProfile",
+    "qualityProfile", "hasTextLayer", "containsMath", "containsChemistry",
+    "containsPhysicsDiagram", "containsTable", "groundTruthRef", "annotatorId",
+    "reviewerId", "personalDataReview", "allowStoreSample", "storeApprovalRef",
+    "retentionUntil", "notes",
+]
 
 schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 example = json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
@@ -60,4 +75,15 @@ expect_invalid(
 )
 
 print("PASS valid source manifest example")
+with SAMPLE_REGISTER_PATH.open(newline="", encoding="utf-8") as sample_file:
+    sample_reader = csv.reader(sample_file)
+    sample_columns = next(sample_reader, [])
+    sample_rows = list(sample_reader)
+
+if sample_columns != EXPECTED_SAMPLE_REGISTER_COLUMNS:
+    raise SystemExit("OCR sample register header does not match the required rights/provenance fields")
+if sample_rows:
+    raise SystemExit("OCR sample register template must remain empty; do not add unreviewed sample records")
+
+print("PASS OCR sample register rights/provenance header and empty-template check")
 print("PASS JSON Schema Draft 2020-12 validation and 6 negative cases")
