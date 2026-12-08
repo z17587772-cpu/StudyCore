@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "StudyCore Question Source Rights Manifest",
-  "description": "Source-level provenance and rights record. A valid manifest is not itself a legal determination; evidence must be reviewed.",
+  "description": "Source-level provenance and rights record. A valid manifest is not itself a legal determination; evidence must be reviewed. Validation: scripts/validate_question_source_manifest.py.",
   "type": "object",
   "additionalProperties": false,
   "required": [
