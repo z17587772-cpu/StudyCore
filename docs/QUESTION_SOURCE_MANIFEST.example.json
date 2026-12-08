@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 1,
+  "sourceId": "studycore-original-physics-vector-001",
+  "sourceType": "user_created",
+  "title": "原创物理矢量基础测试页",
+  "publisher": "StudyCore project test fixture",
+  "author": "StudyCore author",
+  "publishedAt": null,
+  "retrievedAt": "2026-12-09T00:00:00Z",
+  "canonicalUrl": null,
+  "originalFile": {
+    "fileName": "physics-vector-original.pdf",
+    "mimeType": "application/pdf",
+    "sizeBytes": 0,
+    "sha256": null,
+    "noFileReason": "示例记录仅展示元数据结构，不附原始文件"
+  },
+  "rightsStatus": "personal_only",
+  "permissions": {
+    "view": "allowed",
+    "storeLocal": "allowed",
+    "transform": "allowed",
+    "derive": "allowed",
+    "sharePrivate": "denied",
+    "redistributePublic": "denied",
+    "commercialUse": "denied"
+  },
+  "evidence": [
+    {
+      "evidenceType": "user_declaration",
+      "description": "示例：原创内容由作者声明创作；实际项目使用时需由真实权利人确认。",
+      "fileRef": "project-records/originality-declaration",
+      "checkedAt": "2026-12-09T00:00:00Z",
+      "checkedBy": "reviewer-placeholder"
+    }
+  ],
+  "usageScopes": [
+    "local_personal"
+  ],
+  "restrictions": [
+    "示例数据，不代表真实授权证明。"
+  ],
+  "personalDataReview": "not_present",
+  "notes": "仅供 schema 示例；不得作为真实题源的权利证明。"
+}
