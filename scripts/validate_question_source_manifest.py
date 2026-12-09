@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import copy
 import csv
+import hashlib
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -12,6 +14,7 @@ SCHEMA_PATH = ROOT / "docs" / "QUESTION_SOURCE_MANIFEST.schema.json"
 EXAMPLE_PATH = ROOT / "docs" / "QUESTION_SOURCE_MANIFEST.example.json"
 GOLD_SCHEMA_PATH = ROOT / "docs" / "OCR_GOLD_ANNOTATION.schema.json"
 GOLD_EXAMPLE_PATH = ROOT / "docs" / "OCR_GOLD_ANNOTATION.example.json"
+PILOT_FIXTURE_MANIFEST_PATH = ROOT / "docs" / "ocr-pilot-fixtures" / "manifest.json"
 
 SAMPLE_REGISTER_PATH = ROOT / "docs" / "OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
 EXPECTED_SAMPLE_REGISTER_COLUMNS = [
@@ -168,3 +171,56 @@ if gold_example["exampleOnly"] is not True or gold_example["review"]["status"] !
     raise SystemExit("Gold annotation example must be explicitly marked exampleOnly and pending")
 print("PASS Gold annotation example, 5 negative cases and referential-integrity checks")
 print("PASS source manifest JSON Schema Draft 2020-12 and 6 negative cases")
+
+# Validate original OCR pilot fixtures separately from the empty production sample-register template.
+fixture_manifest = json.loads(PILOT_FIXTURE_MANIFEST_PATH.read_text(encoding="utf-8"))
+if fixture_manifest.get("status") != "development_fixture_only":
+    raise SystemExit("OCR pilot fixtures must remain explicitly marked development_fixture_only")
+if fixture_manifest.get("eligibility") != "NOT_GOLD_NOT_FOR_METRICS":
+    raise SystemExit("OCR pilot fixtures must never be treated as approved Gold or benchmark samples")
+
+pilot_samples = fixture_manifest.get("samples", [])
+if len(pilot_samples) != 8:
+    raise SystemExit(f"Expected exactly 8 original pilot fixtures, found {len(pilot_samples)}")
+sample_ids = [sample.get("sampleId") for sample in pilot_samples]
+if len(sample_ids) != len(set(sample_ids)):
+    raise SystemExit("Duplicate sampleId in OCR pilot fixture manifest")
+subject_counts: dict[str, int] = {}
+for sample in pilot_samples:
+    subject = sample.get("subject")
+    subject_counts[subject] = subject_counts.get(subject, 0) + 1
+if subject_counts != {"数学": 2, "物理": 2, "化学": 2, "英语": 2}:
+    raise SystemExit(f"Unexpected pilot subject distribution: {subject_counts}")
+
+for sample in pilot_samples:
+    page_path = (ROOT / sample["pagePath"]).resolve()
+    annotation_path = (ROOT / sample["annotationPath"]).resolve()
+    if not page_path.is_relative_to(ROOT.resolve()) or not annotation_path.is_relative_to(ROOT.resolve()):
+        raise SystemExit(f"Pilot fixture path escapes repository root: {sample['sampleId']}")
+    if not page_path.is_file() or not annotation_path.is_file():
+        raise SystemExit(f"Missing pilot page or annotation: {sample['sampleId']}")
+    actual_hash = hashlib.sha256(page_path.read_bytes()).hexdigest()
+    if actual_hash != sample.get("sourceFileSha256"):
+        raise SystemExit(f"Source SHA-256 mismatch: {sample['sampleId']}")
+    annotation = json.loads(annotation_path.read_text(encoding="utf-8"))
+    errors = sorted(gold_validator.iter_errors(annotation), key=lambda e: list(e.path))
+    if errors:
+        details = "; ".join(f"{list(error.path)}: {error.message}" for error in errors)
+        raise SystemExit(f"Invalid pilot annotation {sample['sampleId']}: {details}")
+    if annotation.get("sampleId") != sample["sampleId"] or annotation.get("sourceFileSha256") != actual_hash:
+        raise SystemExit(f"Pilot annotation identity/hash mismatch: {sample['sampleId']}")
+    if annotation.get("exampleOnly") is not True or annotation.get("review", {}).get("status") != "pending":
+        raise SystemExit(f"Pilot annotation must remain exampleOnly and pending: {sample['sampleId']}")
+    if annotation.get("privacyReview") == "pending":
+        raise SystemExit(f"Pilot fixture privacy state must be explicitly resolved: {sample['sampleId']}")
+    integrity_issues = validate_gold_integrity(annotation)
+    if integrity_issues:
+        raise SystemExit(f"Pilot annotation integrity failure {sample['sampleId']}: {integrity_issues}")
+    svg_root = ET.parse(page_path).getroot()
+    visible_text = {node.text or "" for node in svg_root.iter("{http://www.w3.org/2000/svg}text")}
+    for segment in annotation.get("segments", []):
+        if segment.get("text") and segment["text"] not in visible_text:
+            raise SystemExit(f"Annotation text not present in source SVG: {sample['sampleId']} / {segment['segmentId']}")
+
+print("PASS 8 original OCR pilot fixtures: subject balance, source hashes, annotation schema, pending status and visible-text alignment")
+
