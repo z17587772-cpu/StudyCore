@@ -453,3 +453,95 @@ test("multiple-choice practice collects several options and grades the exact set
   await expect(page.getByText("回答正确")).toBeVisible();
   await expect(page.getByText(/正确答案：A、C/)).toBeVisible();
 });
+
+
+test("true-false practice maps explicit option meanings to stable boolean tokens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 20));
+  await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("questions", "readwrite");
+      tx.objectStore("questions").put({
+        id: "e2e-tf-001", subject: "物理", chapter: "M6 判断题",
+        title: "判断题适配回归", stem: "物体所受合力为零时，加速度一定为零。",
+        type: "true_false",
+        options: [
+          { id: "T", label: "A", content: "正确" },
+          { id: "F", label: "B", content: "错误" },
+        ],
+        answer: ["T"], explanation: "由牛顿第二定律，合力为零时加速度为零。",
+        difficulty: "基础", source: { kind: "user", label: "Playwright 原创回归样本" },
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+  await page.reload();
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /判断题适配回归/ }).click();
+  await page.getByRole("button", { name: /A.*正确/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByText("回答正确")).toBeVisible();
+});
+
+test("ambiguous true-false options fail closed and are not persisted", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 20));
+  await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("questions", "readwrite");
+      tx.objectStore("questions").put({
+        id: "e2e-tf-ambiguous", subject: "物理", chapter: "M6 判断题",
+        title: "含糊判断题回归", stem: "判断题选项没有明确语义。",
+        type: "true_false",
+        options: [
+          { id: "A", label: "A", content: "选项一" },
+          { id: "B", label: "B", content: "选项二" },
+        ],
+        answer: ["A"], explanation: "此题配置不明确。",
+        difficulty: "基础", source: { kind: "user", label: "Playwright 原创回归样本" },
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+  await page.reload();
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /含糊判断题回归/ }).click();
+  await page.getByRole("button", { name: /A.*选项一/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByRole("alert")).toContainText("判断题选项配置不明确");
+  await expect(page.getByText("回答正确")).toHaveCount(0);
+  const attempts = await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const count = await new Promise<number>((resolve, reject) => {
+      const tx = db.transaction("attempts", "readonly");
+      const countRequest = tx.objectStore("attempts").count();
+      countRequest.onsuccess = () => resolve(countRequest.result);
+      countRequest.onerror = () => reject(countRequest.error);
+    });
+    db.close();
+    return count;
+  });
+  expect(attempts).toBe(0);
+});

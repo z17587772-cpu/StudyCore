@@ -146,3 +146,62 @@ export function gradeObjectiveQuestion(
     gradingRuleVersion: OBJECTIVE_GRADING_RULE_VERSION,
   };
 }
+
+
+type TrueFalseOptionQuestion = Pick<Question, "type" | "answer" | "options">;
+
+function normalizeTrueFalseToken(value: string): "true" | "false" | null {
+  const normalized = value.trim().toLocaleLowerCase();
+  if (["true", "正确", "对", "是"].includes(normalized)) return "true";
+  if (["false", "错误", "错", "否"].includes(normalized)) return "false";
+  return null;
+}
+
+/**
+ * Adapts the existing option-ID question format to the stable true/false
+ * tokens used by the objective grading core. Ambiguous labels/content fail
+ * closed rather than guessing from option order or A/B labels.
+ */
+export function gradeTrueFalseOptionQuestion(
+  question: TrueFalseOptionQuestion,
+  response: readonly string[],
+): ObjectiveGradeResult {
+  if (question.type !== "true_false") {
+    return { status: "unsupported", feedbackCode: "unsupported_question_type" };
+  }
+  if (!Array.isArray(question.options) || question.options.length !== 2) {
+    return { status: "invalid_question", feedbackCode: "missing_options" };
+  }
+  if (question.options.some(option => !option || typeof option.id !== "string" || option.id.trim().length === 0)) {
+    return { status: "invalid_question", feedbackCode: "invalid_option_id" };
+  }
+  const ids = question.options.map(option => option.id);
+  if (hasDuplicates(ids)) {
+    return { status: "invalid_question", feedbackCode: "duplicate_option_id" };
+  }
+  if (question.options.some(option => typeof option.content !== "string")) {
+    return { status: "invalid_question", feedbackCode: "invalid_true_false_answer" };
+  }
+  const mapped = question.options.map(option => normalizeTrueFalseToken(option.content));
+  if (mapped.some(token => token === null) || new Set(mapped).size !== 2) {
+    return { status: "invalid_question", feedbackCode: "invalid_true_false_answer" };
+  }
+  if (!Array.isArray(question.answer) || question.answer.length !== 1 || !ids.includes(question.answer[0])) {
+    return { status: "invalid_question", feedbackCode: "invalid_true_false_answer" };
+  }
+  if (!Array.isArray(response)) {
+    return { status: "invalid_response", feedbackCode: "invalid_true_false_response" };
+  }
+  if (response.length === 0) {
+    return { status: "invalid_response", feedbackCode: "empty_response" };
+  }
+  if (response.length !== 1 || !ids.includes(response[0])) {
+    return { status: "invalid_response", feedbackCode: "invalid_true_false_response" };
+  }
+
+  const tokenById = new Map(ids.map((id, index) => [id, mapped[index] as "true" | "false"]));
+  return gradeObjectiveQuestion(
+    { type: "true_false", answer: [tokenById.get(question.answer[0])!] },
+    [tokenById.get(response[0])!],
+  );
+}

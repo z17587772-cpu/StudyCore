@@ -4,8 +4,8 @@ import { MathText } from "./components/MathText";
 import { ForceResultantLab } from "./components/ForceResultantLab";
 import { RedoxTransferLab } from "./components/RedoxTransferLab";
 import { KnowledgeTreeManager } from "./components/KnowledgeTreeManager";
-import { gradeQuestion, isPracticeQuestionSupported, type Question, type Subject } from "./domain/question";
-import { gradeObjectiveQuestion } from "./domain/grading";
+import { isPracticeQuestionSupported, type Question, type Subject } from "./domain/question";
+import { gradeObjectiveQuestion, gradeTrueFalseOptionQuestion } from "./domain/grading";
 import { clearLearningRecords, database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
 
 type Tab = "首页" | "题库" | "学习" | "我的";
@@ -119,10 +119,18 @@ function App() {
         return;
       }
       isCorrect = result.isCorrect;
+    } else if (question.type === "true_false") {
+      const result = gradeTrueFalseOptionQuestion(question, selected);
+      if (result.status !== "graded") {
+        setGradingNotice(result.status === "invalid_question"
+          ? "判断题选项配置不明确，暂不判分，也不会记录本次作答。"
+          : "提交内容无效，请重新选择答案。");
+        return;
+      }
+      isCorrect = result.isCorrect;
     } else {
-      // Preserve the existing true/false option-ID semantics until a dedicated
-      // UI adapter maps those IDs to the stable true/false domain tokens.
-      isCorrect = gradeQuestion(question, selected);
+      setGradingNotice("当前题型暂不支持自动判分。");
+      return;
     }
     setGradingNotice("");
     setGradedCorrect(isCorrect);
