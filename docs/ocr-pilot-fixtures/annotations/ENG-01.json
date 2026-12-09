@@ -2,7 +2,7 @@
   "annotationVersion": "1.0",
   "exampleOnly": true,
   "sampleId": "ENG-01",
-  "sourceFileSha256": "db93e615d9bbd6d1e1c2f359c605bbf2e15d28a892631dcefa4a61798fcf87ae",
+  "sourceFileSha256": "3ee673c98d6a3c3bfc59138291f2838dc9e1227222308bac04cfcc217af27c14",
   "pageNumber": 1,
   "language": [
     "en"
@@ -29,7 +29,7 @@
       "readingOrder": 0,
       "bbox": {
         "x": 0.09,
-        "y": 0.08,
+        "y": 0.1,
         "width": 0.82,
         "height": 0.05
       },
