@@ -13,10 +13,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Generate reproducible lockfile candidate
+        run: |
+          node --version
+          npm --version
+          npm install --package-lock-only --ignore-scripts --legacy-peer-deps
+      - name: Upload generated lockfile candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-lockfile-candidate
+          path: package-lock.json
+          if-no-files-found: error
       - name: Install dependencies
         run: |
-          # Vitest 4 declares optional browser/coverage peer adapters that this project does not use.
-          # Skip peer auto-installation; required direct dependencies (including Vite) remain explicitly installed.
+          # Use the same peer-resolution policy used to generate the lockfile.
+          # Vitest 4 optional browser/coverage peer adapters are not used by this project.
           npm install --legacy-peer-deps || {
             log_file="$(ls -t ~/.npm/_logs/*-debug-0.log 2>/dev/null | head -n 1)"
             if [ -n "$log_file" ]; then tail -n 120 "$log_file"; fi
