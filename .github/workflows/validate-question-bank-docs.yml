@@ -19,6 +19,7 @@ on:
       - "docs/OCR_BENCHMARK_PROTOCOL.md"
       - "docs/OCR_MODEL_LICENSE_REVIEW.md"
       - "docs/PP_OCRV6_MODEL_PINNING_MANIFEST.json"
+      - "docs/PP_OCRV6_ANDROID_DEPENDENCY_LICENSE_INVENTORY.md"
       - "docs/PP_OCRV6_MODEL_PINNING_MANIFEST.json"
       - "docs/M5_Q0_ACCEPTANCE_CHECKLIST.md"
       - "scripts/validate_question_source_manifest.py"
