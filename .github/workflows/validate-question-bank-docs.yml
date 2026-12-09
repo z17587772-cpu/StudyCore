@@ -8,6 +8,8 @@ on:
       - "docs/OCR_GOLD_ANNOTATION*.json"
       - "docs/OCR_GOLD_SET_AUTHORING_KIT.md"
       - "docs/OCR_ANDROID_ON_DEVICE_SPIKE.md"
+      - "docs/ocr-pilot-fixtures/**"
+      - "docs/OCR_PILOT_FIXTURE_PACK.md"
       - "docs/OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
       - "docs/OCR_BENCHMARK_PROTOCOL.md"
       - "docs/OCR_MODEL_LICENSE_REVIEW.md"
