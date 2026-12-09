@@ -30,6 +30,7 @@
 | Q0-20 | OCR 引擎烟雾测试 | OCR_PILOT_TESSERACT_SMOKE.md + OCR_PILOT_TESSERACT_FINDINGS.md + scripts/run_tesseract_pilot_smoke.py | 首轮探索性烟雾测试完成 | CI #122 / 48324609723：8 页均产生非空文本，记录 engine/package/traineddata 哈希；公式、上下标、离子电荷、箭头、单位和表格存在明显识别错误；未计算准确率 |
 | Q0-21 | STEM 关键符号保真诊断 | OCR_PILOT_CRITICAL_TOKEN_DIAGNOSTICS.md + critical-token-expectations.json + analyze_tesseract_critical_tokens.py | 首轮诊断完成 | CI #136/#137：记录 26 个未原样保留 token；数学、物理、化学符号均有明显缺失，英语所选 token 在本轮均保留；仅为作者定义的调试诊断，不是准确率或 Gold 评测 |
 | Q0-22 | PP-OCRv6 tiny/small 模型 revision pin | PP_OCRV6_MODEL_PINNING_MANIFEST.json | 四个 immutable revisions 已固定，权重未下载 | 检测/识别各 tiny/small 共 4 个完整 commit SHA；模型卡声明 Apache-2.0；ONNX/config 文件 SHA、完整 SBOM、实际推理和 Android 验证待办 |
+| Q0-23 | PP-OCRv6 revision 清单校验 | scripts/validate_ppocrv6_model_pin_manifest.py | 已接入 CI，等待最终运行 | 检查 4 个 repo、40 位 commit SHA、模型卡许可声明及未下载状态，防止把候选误标成已集成 |
 | Q0-18 | SVG 到 PNG 的可复现渲染规范 | OCR_PILOT_RENDERING_PROTOCOL.md + scripts/render_ocr_pilot_fixtures.py | CI 与视觉抽检通过 | librsvg 2.58.0 + Noto Sans/CJK；8 页重复渲染逐字节一致，尺寸/背景/字体通过；修复标题与副标题重叠，更新全部源哈希和标注哈希 |
 
 
