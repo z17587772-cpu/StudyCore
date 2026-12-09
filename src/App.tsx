@@ -108,7 +108,7 @@ function App() {
   async function submitAnswer() {
     if (!practiceSupported || !selected.length || graded) return;
     let isCorrect: boolean;
-    if (question.type === "single_choice") {
+    if (question.type === "single_choice" || question.type === "multiple_choice") {
       const result = gradeObjectiveQuestion(question, selected);
       if (result.status !== "graded") {
         setGradingNotice(result.status === "invalid_question"
