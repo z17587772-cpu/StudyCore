@@ -1,8 +1,8 @@
 # OCR Pilot SVG-to-Raster Rendering Protocol
 
-> Draft 0.2 · 2026-12-09  
+> Draft 0.3 · 2026-12-09  
 > Scope: deterministic input preparation for the eight original SVG development fixtures.  
-> Status: CairoSVG rendering is now implemented in CI; the first successful run is required before treating PNG derivatives as available.
+> Status: librsvg rendering is implemented in CI; glyph coverage must pass visual QA before PNG derivatives are approved as OCR inputs.
 
 ## 1. Why this protocol exists
 
@@ -32,9 +32,11 @@ The 1200 × 1600 output is a controlled synthetic-fixture profile, not a claim a
 
 ## 3. Renderer implementation and environment
 
-The repository now contains `scripts/render_ocr_pilot_fixtures.py` and pins `cairosvg==2.7.1` and `Pillow==10.4.0` in `requirements-docs.txt`. The GitHub Actions job uses `ubuntu-24.04`, installs `fontconfig` and `fonts-noto-cjk`, records CairoSVG/Cairo/Python versions and resolved font files, and renders each page twice in separate temporary directories. The script requires byte-identical repeated output, validates dimensions/color mode/opaque white background/nonblank content, and emits a derived SHA-256 manifest. PNGs and manifest are uploaded as a 14-day CI artifact; they are not committed as Gold data.
+The first CairoSVG artifact passed byte-level checks but a manual contact-sheet inspection revealed missing-glyph boxes for several subscript/superscript symbols. This is a rendering defect, so that artifact is superseded and must not be used as OCR input.
 
-The OS font package is installed from the Ubuntu 24.04 repository rather than pinned to an immutable package version. The derived manifest records the resolved font file path, but a future fully hermetic benchmark should pin the font package/container digest too.
+The repository now uses `scripts/render_ocr_pilot_fixtures.py` with `rsvg-convert` from librsvg, plus `Pillow==10.4.0`. The GitHub Actions job uses `ubuntu-24.04`, installs `librsvg2-bin`, `fontconfig`, `fonts-noto-cjk` and `fonts-noto-core`, records the exact `rsvg-convert` version and resolved font files, and renders each page twice in separate temporary directories. The script requires byte-identical repeated output, validates dimensions/color mode/opaque white background/nonblank content, and emits a derived SHA-256 manifest. PNGs and manifest are uploaded as a 14-day CI artifact; they are not committed as Gold data.
+
+The Ubuntu package versions are not yet pinned to immutable package hashes. The derived manifest records renderer version and resolved font file paths; a future fully hermetic benchmark should pin the container image digest and package versions too.
 
 ## 4. Renderer selection gate
 
