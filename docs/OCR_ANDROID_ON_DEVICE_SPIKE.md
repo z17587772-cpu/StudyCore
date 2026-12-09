@@ -108,3 +108,13 @@ PP-OCRv6 ONNX (Android SDK)
 4. 报告真实设备结果，再决定是否值得设计 React Native/Capacitor bridge 或继续独立工具路线。
 
 **本文件不代表 Android OCR 已实现、模型已下载、应用已集成或真机测试已通过。**
+
+
+## 8. Web/PWA 路径的单独门禁
+
+Android SDK/AAR 方案只覆盖原生 Android。若 StudyCore 继续以 React/Vite/PWA 为主入口，必须单独评估浏览器端的 ONNX Runtime Web：
+- WebAssembly 与 WebGPU 分别记录兼容性、线程/SharedArrayBuffer 要求、内存峰值和模型加载时间。
+- 以 Android Chrome 实际版本和目标设备 GPU/CPU 为准，不用桌面 Chrome 数据代替。
+- Service Worker 缓存模型文件前，先评估存储配额、版本更新、缓存失效和用户清理行为。
+- 浏览器 OCR 与原生 Android SDK 的结果必须在同一 Gold 集上分别测量；不可混为同一运行环境。
+- 在独立 spike 通过前，不增加 onnxruntime-web、模型文件或 WASM 资产到正式应用。
