@@ -145,9 +145,9 @@ M6-A 不受以下事项阻塞；M6-B 以后需要明确：
 | M6-A4 | [#36](https://github.com/z17587772-cpu/StudyCore/pull/36) | Draft，CI/CodeQL push checks 通过 | 判断题旧 option-ID 安全映射到 true/false；歧义 fail closed |
 
 边界说明：
-- PR #34 的判断题暂时仍沿用原有 option-ID 判分；需要单独的数据映射审查后再切换到稳定 `true` / `false` token。
+- PR #34 单独看仍沿用旧判断题 option-ID 语义；PR #36 已在其上新增显式语义映射到稳定 `true` / `false` token。含糊内容 fail closed，不按 A/B 或顺序猜测。
 - PR #35 将多选提交路由到 M6-A1 纯函数评分器，按正确选项集合精确匹配，不提供部分分。
-- A1/A2/A3 都没有修改 Dexie schema、migration 或 Attempt 持久化结构。
+- A1/A2/A3/A4 都没有修改 Dexie schema、migration 或 Attempt 持久化结构。
 - CI 成功只说明自动化检查通过，不替代独立代码审查与 Android 真机验收。
 
 ### M6-A3 验证补记
@@ -164,3 +164,14 @@ M6-A 不受以下事项阻塞；M6-B 以后需要明确：
 - CodeQL [48278548706](https://github.com/z17587772-cpu/StudyCore/actions/runs/48278548706)：success。
 - 判断题映射只接受明确语义内容，不按选项位置猜测；无效配置不记录 Attempt。
 - 仍未修改 Dexie schema、migration 或 Attempt 持久化结构；PR #36 保持 Draft。
+
+## 11. M6-B 前置静态审查
+
+新增 [M6-B Attempt 持久化缺口审查](./M6B_ATTEMPT_PERSISTENCE_GAP_AUDIT.md)。审查当前 M3 基线发现：
+
+- 现有 `recordAttempt` 在同一事务中新增 Attempt 并更新 Mistake，具备单次调用原子性；但没有 attemptId，因此重复调用不幂等。
+- Attempt 只保存 questionId、option ID、正误和时间，缺少题目 revision、评分规则版本与文本原始作答。
+- UI 在数据库保存前已切换为 graded；保存失败没有同一逻辑 Attempt 的重试状态。
+- 当前数据层直接使用 Dexie 表/函数，M6-B 需要先设计应用层命令边界。
+
+这是一份静态代码审查，不是 M3 正式验收；未修改代码、数据库或 migration。M6-B 进入实现前仍需 M3 独立 review 与事务方案确认。
