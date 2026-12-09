@@ -174,3 +174,29 @@ Next actions:
 ## 7. References and review date
 
 This review reflects public repository/model-card pages accessed on 2026-12-09, with an additional dataset-rights check on 2026-12-09. Model cards and repositories can change; preserve dated snapshots and immutable revisions during the actual evaluation. This document is technical provenance research, not a legal opinion or a grant of permission.
+
+
+## 6. PP-OCRv6 tiny/small — Android 端侧文字 OCR 候选（2026-12-09）
+
+新增证据与评估方向：
+- 官方 PaddleOCR Android 部署文档提供 PP-OCRv6 Android Demo，采用 ONNX Runtime，包含独立 Android SDK、Jetpack Compose Demo 与 AAR 集成路径。
+- 官方 Android 文档列出 PP-OCRv6 small/tiny 检测与识别模型。
+- 官方 PP-OCRv6 系列按 tiny/small/medium 分档，适合将 tiny/small 纳入低资源端侧对照；不能据此推断任何具体 StudyCore 手机达到目标性能。
+- Hugging Face 上的官方 PP-OCRv6 tiny detector 与 recognizer 模型卡声明 Apache-2.0。采用时仍要固定每个实际 checkpoint 的 immutable revision、hash、配置和 notices，并核验 OpenCV、ONNX Runtime、Android SDK 及构建依赖。
+- Android 原生 SDK/AAR 与 React/Vite/PWA 运行时不同，不能直接接入现有 Web 应用。WebAssembly/ONNX Runtime Web 是另一条独立验证路径。
+
+候选角色：
+- PP-OCRv6 tiny/small：Android 端侧印刷文字检测/识别候选。
+- PP-OCRv6 medium：仅作可选资源/质量对照。
+- PaddleOCR-VL-1.8：桌面/服务器整页解析候选。
+- Pix2Text-MFR：公式区域识别候选。
+- Docling：文档转换与编排候选。
+- PDF.js：原生文本 PDF 基线。
+
+官方来源：
+- [PaddleOCR Android deployment](https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/cross_platform/android_deployment.html)
+- [PP-OCRv6 technical documentation](https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md)
+- [PP-OCRv6 tiny detector model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det)
+- [PP-OCRv6 tiny recognizer model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec)
+
+Decision: add to benchmark shortlist only. No model download, app integration, or Android performance claim has been made.
