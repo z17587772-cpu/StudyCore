@@ -127,9 +127,9 @@ M6-A 不受以下事项阻塞；M6-B 以后需要明确：
 - [x] 拆分 M6-A 至 M6-E
 - [x] 明确 M6-A 可先行且不依赖 Q1 migration
 - [x] 定义代码 PR 基线和验收条件
-- [ ] 创建独立 M6-A1 代码分支与 Draft PR
-- [ ] 实现评分 API 和单元测试
-- [ ] 独立 review 与 CI/CodeQL
+- [x] 创建独立 M6-A1 代码分支与 Draft PR（PR #33）
+- [x] 实现评分 API 和单元测试（M6-A1，后续 A2/A3/A4 分片接入）
+- [ ] 独立 review 与 CI/CodeQL（自动化已通过，人工独立 review 仍待完成）
 - [ ] 完成 M6-B 依赖评审后再实现 Attempt 持久化
 
 **当前完成的是实施拆解，不是答题引擎实现。**
