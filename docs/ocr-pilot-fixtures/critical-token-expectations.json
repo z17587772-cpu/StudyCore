@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0",
+  "datasetId": "studycore-ocr-pilot-fixtures-2026-12",
+  "status": "synthetic_fixture_diagnostic_only",
+  "note": "Expected strings are copied from the original authored SVG fixtures for debugging only. This is not independently reviewed Gold truth and must not be used to claim OCR accuracy.",
+  "samples": [
+    {
+      "sampleId": "MATH-01",
+      "expectedTokens": [
+        "≥",
+        "≤",
+        "-2x + 5 ≥ 1",
+        "x ≤ 2"
+      ]
+    },
+    {
+      "sampleId": "MATH-02",
+      "expectedTokens": [
+        "a₁",
+        "aₙ₊₁",
+        "aₙ = 2n - 1",
+        "a₅"
+      ]
+    },
+    {
+      "sampleId": "PHY-01",
+      "expectedTokens": [
+        "F₁",
+        "F₂",
+        "√",
+        "²",
+        "θ",
+        "4/3"
+      ]
+    },
+    {
+      "sampleId": "PHY-02",
+      "expectedTokens": [
+        "m/s²",
+        "m·s⁻¹",
+        "v = at",
+        "s = ½at²"
+      ]
+    },
+    {
+      "sampleId": "CHEM-01",
+      "expectedTokens": [
+        "MnO₄⁻",
+        "Fe²⁺",
+        "Fe³⁺",
+        "H⁺",
+        "→"
+      ]
+    },
+    {
+      "sampleId": "CHEM-02",
+      "expectedTokens": [
+        "H₂O₂",
+        "MnO₂",
+        "Δ",
+        "→",
+        "(aq)",
+        "(l)",
+        "(g)"
+      ]
+    },
+    {
+      "sampleId": "ENG-01",
+      "expectedTokens": [
+        "doesn't",
+        "“What evidence supports this idea?”",
+        ";",
+        "12",
+        "3"
+      ]
+    },
+    {
+      "sampleId": "ENG-02",
+      "expectedTokens": [
+        "A. because",
+        "B. but",
+        "C. unless",
+        "D. although",
+        "18.5",
+        "19.0",
+        "19.5"
+      ]
+    }
+  ]
+}
