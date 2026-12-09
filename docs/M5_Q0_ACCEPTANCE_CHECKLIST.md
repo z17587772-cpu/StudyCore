@@ -23,6 +23,9 @@
 | Q0-13 | 外部 OCR 数据集权利边界 | OCR_MODEL_LICENSE_REVIEW.md + OCR_BENCHMARK_PROTOCOL.md | 部分完成 | OmniDocBench 标记 HOLD；MathWriting 仅条件性用于独立手写公式轨道；均未下载或导入 |
 | Q0-14 | Gold Standard 标注结构 | OCR_GOLD_ANNOTATION.schema.json + example + validator | 设计与机器校验完成 | 校验页哈希、人工复核、隐私状态、边界框、阅读顺序、题目片段引用；示例仅作结构演示，不是真实样本 |
 
+| Q0-15 | Android 端侧 OCR 候选与验证路径 | OCR_ANDROID_ON_DEVICE_SPIKE.md + 官方 PP-OCRv6 Android 文档 | 研究设计完成 | 已找到官方 ONNX Runtime Android 示例与 tiny/small 模型路径；未下载、未构建、未在真机运行，不代表集成可行性已验证 |
+
+
 ## 2. Q0 完成定义
 
 Q0 分为两个验收层：
