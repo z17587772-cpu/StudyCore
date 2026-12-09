@@ -24,6 +24,7 @@
 | Q0-14 | Gold Standard 标注结构 | OCR_GOLD_ANNOTATION.schema.json + example + validator | 设计与机器校验完成 | 校验页哈希、人工复核、隐私状态、边界框、阅读顺序、题目片段引用；示例仅作结构演示，不是真实样本 |
 
 | Q0-15 | Android 端侧 OCR 候选与验证路径 | OCR_ANDROID_ON_DEVICE_SPIKE.md + 官方 PP-OCRv6 Android 文档 | 研究设计完成 | 已找到官方 ONNX Runtime Android 示例与 tiny/small 模型路径；未下载、未构建、未在真机运行，不代表集成可行性已验证 |
+| Q0-16 | 原创 OCR 试点输入夹具 | OCR_PILOT_FIXTURE_PACK.md + docs/ocr-pilot-fixtures/ | 开发夹具已创建，非 Gold | 已创建四科各 2 页 SVG、SHA-256 清单和标注草稿；独立复核、双人盲标、仲裁、权限确认和真实 OCR 运行均未完成 |
 
 
 ## 2. Q0 完成定义
@@ -36,7 +37,7 @@ Q0 分为两个验收层：
 ### Q0-B：实证验证准备
 必须有合法样本、人工 Gold Standard、固定工具/模型 revision、运行记录和逐页结果，才能判定 OCR 技术验证完成。
 
-**当前判断：Q0 文档基线已基本建立，但尚未完全验收；Q0-03 的 JSON Schema 自动校验已通过，Q0-08 的完整依赖/基座模型/数据许可核验仍待完成；Q0-13 已完成外部数据集的初步权利分级，但没有任何外部数据集获准下载/保存/再分发；Q0-14 已建立 Gold Annotation 结构并准备自动校验，但仍没有真实 Gold 样本。Q0-B 尚未开始。** 不得将其简写成“M5 已完成”。
+**当前判断：Q0 文档基线已基本建立，但尚未完全验收；新增 8 页原创 SVG 仅为开发夹具，不能计入 Gold 页数或 OCR 指标；Q0-03 的 JSON Schema 自动校验已通过，Q0-08 的完整依赖/基座模型/数据许可核验仍待完成；Q0-13 已完成外部数据集的初步权利分级，但没有任何外部数据集获准下载/保存/再分发；Q0-14 已建立 Gold Annotation 结构并准备自动校验，但仍没有真实 Gold 样本。Q0-B 尚未开始。** 不得将其简写成“M5 已完成”。
 
 ## 3. M5 工作包现状
 
