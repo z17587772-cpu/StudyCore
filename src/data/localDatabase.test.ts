@@ -140,6 +140,93 @@ describe("StudyCore local database", () => {
     expect(snapshot.knowledgeNodes).toHaveLength(1);
   });
 
+  it("keeps a backup snapshot consistent while a concurrent write waits", async () => {
+    const target = makeDatabase();
+    await seedQuestions(target, demoQuestions);
+    await recordAttempt(target, "phy-001", ["A"], false, 100);
+    await target.studyTasks.add({
+      id: "snapshot-race-task",
+      title: "快照并发任务",
+      subject: "物理",
+      completed: false,
+      updatedAt: 100,
+    });
+    await target.syncQueue.add({
+      entityType: "attempt",
+      entityId: "phy-001",
+      operation: "upsert",
+      createdAt: 100,
+      idempotencyKey: "snapshot-race-before",
+    });
+    await target.knowledgeNodes.add({
+      id: "snapshot-race-node",
+      subject: "物理",
+      kind: "chapter",
+      title: "快照并发章节",
+      sortOrder: 0,
+      createdAt: 100,
+      updatedAt: 100,
+    });
+
+    const originalTitle = (await target.questions.get("phy-001"))?.title;
+    const snapshotPromise = readLocalBackupSnapshot(target);
+    const writePromise = target.transaction(
+      "rw",
+      [
+        target.questions,
+        target.attempts,
+        target.mistakes,
+        target.studyTasks,
+        target.syncQueue,
+        target.knowledgeNodes,
+      ],
+      async () => {
+        await target.questions.update("phy-001", { title: "并发写入后的标题" });
+        await target.attempts.add({
+          questionId: "phy-001",
+          selectedAnswer: ["B"],
+          isCorrect: 1,
+          answeredAt: 200,
+        });
+        await target.mistakes.update("phy-001", { wrongCount: 2, lastWrongAt: 200 });
+        await target.studyTasks.update("snapshot-race-task", { completed: true, updatedAt: 200 });
+        await target.syncQueue.add({
+          entityType: "attempt",
+          entityId: "phy-001",
+          operation: "upsert",
+          createdAt: 200,
+          idempotencyKey: "snapshot-race-after",
+        });
+        await target.knowledgeNodes.add({
+          id: "snapshot-race-node-after",
+          subject: "物理",
+          kind: "chapter",
+          title: "并发写入后的章节",
+          sortOrder: 1,
+          createdAt: 200,
+          updatedAt: 200,
+        });
+      },
+    );
+
+    const snapshot = await snapshotPromise;
+    await writePromise;
+
+    expect(snapshot.questions.find(question => question.id === "phy-001")?.title).toBe(originalTitle);
+    expect(snapshot.attempts).toHaveLength(1);
+    expect(snapshot.mistakes[0]?.wrongCount).toBe(1);
+    expect(snapshot.studyTasks[0]?.completed).toBe(false);
+    expect(snapshot.syncQueue).toHaveLength(1);
+    expect(snapshot.knowledgeNodes).toHaveLength(1);
+
+    expect((await target.questions.get("phy-001"))?.title).toBe("并发写入后的标题");
+    expect(await target.attempts.count()).toBe(2);
+    expect((await target.mistakes.get("phy-001"))?.wrongCount).toBe(2);
+    expect((await target.studyTasks.get("snapshot-race-task"))?.completed).toBe(true);
+    expect(await target.syncQueue.count()).toBe(2);
+    expect(await target.knowledgeNodes.count()).toBe(2);
+  });
+
   it("upgrades a populated v1 database to v2 without losing existing records", async () => {
     const name = `StudyCore-v1-migration-${crypto.randomUUID()}`;
     const legacy = new Dexie(name);
