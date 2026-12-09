@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { demoQuestions } from "./data/demoQuestions";
 import { MathText } from "./components/MathText";
 import { ForceResultantLab } from "./components/ForceResultantLab";
@@ -44,6 +44,8 @@ function App() {
   const [selected, setSelected] = useState<string[]>([]);
   const [graded, setGraded] = useState(false);
   const [gradedCorrect, setGradedCorrect] = useState<boolean | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const submitLock = useRef(false);
   const [gradingNotice, setGradingNotice] = useState("");
   const [dark, setDark] = useState(initial.dark);
   const [done, setDone] = useState(initial.done);
@@ -106,44 +108,59 @@ function App() {
     setQuestionIndex(index); setSelected([]); setGraded(false); setGradedCorrect(null); setGradingNotice(""); setShowExplanation(false); setPractice(true);
   }
   async function submitAnswer() {
-    if (!practiceSupported || !selected.length || graded) return;
-    let isCorrect: boolean;
-    if (question.type === "single_choice" || question.type === "multiple_choice") {
-      const result = gradeObjectiveQuestion(question, selected);
-      if (result.status !== "graded") {
-        setGradingNotice(result.status === "invalid_question"
-          ? "题目配置有误，暂不判分，也不会记录本次作答。"
-          : result.status === "invalid_response"
-            ? "提交内容无效，请重新选择答案。"
-            : "当前题型暂不支持自动判分。");
-        return;
-      }
-      isCorrect = result.isCorrect;
-    } else if (question.type === "true_false") {
-      const result = gradeTrueFalseOptionQuestion(question, selected);
-      if (result.status !== "graded") {
-        setGradingNotice(result.status === "invalid_question"
-          ? "判断题选项配置不明确，暂不判分，也不会记录本次作答。"
-          : "提交内容无效，请重新选择答案。");
-        return;
-      }
-      isCorrect = result.isCorrect;
-    } else {
-      setGradingNotice("当前题型暂不支持自动判分。");
-      return;
-    }
-    setGradingNotice("");
-    setGradedCorrect(isCorrect);
-    setGraded(true);
+    if (!practiceSupported || !selected.length || graded || submitLock.current) return;
+    submitLock.current = true;
+    setSubmitting(true);
     try {
-      await recordAttempt(database, question.id, selected, isCorrect);
-      const summary = await getLearningSummary(database);
-      setAttempts(summary.attempts);
-      setCorrect(summary.correct);
-      setMistakes(summary.mistakes);
-      setStorageError("");
-    } catch {
-      setStorageError("答案已判定，但本次记录未能保存到本机数据库。请检查浏览器存储权限。");
+      let isCorrect: boolean;
+      if (question.type === "single_choice" || question.type === "multiple_choice") {
+        const result = gradeObjectiveQuestion(question, selected);
+        if (result.status !== "graded") {
+          setGradingNotice(result.status === "invalid_question"
+            ? "题目配置有误，暂不判分，也不会记录本次作答。"
+            : result.status === "invalid_response"
+              ? "提交内容无效，请重新选择答案。"
+              : "当前题型暂不支持自动判分。");
+          return;
+        }
+        isCorrect = result.isCorrect;
+      } else if (question.type === "true_false") {
+        const result = gradeTrueFalseOptionQuestion(question, selected);
+        if (result.status !== "graded") {
+          setGradingNotice(result.status === "invalid_question"
+            ? "判断题选项配置不明确，暂不判分，也不会记录本次作答。"
+            : "提交内容无效，请重新选择答案。");
+          return;
+        }
+        isCorrect = result.isCorrect;
+      } else {
+        setGradingNotice("当前题型暂不支持自动判分。");
+        return;
+      }
+
+      setGradingNotice("");
+      try {
+        await recordAttempt(database, question.id, selected, isCorrect);
+      } catch {
+        setStorageError("本次作答尚未保存，请检查本机存储权限后重新提交。");
+        return;
+      }
+
+      // Only expose the graded state after the attempt transaction commits.
+      setGradedCorrect(isCorrect);
+      setGraded(true);
+      try {
+        const summary = await getLearningSummary(database);
+        setAttempts(summary.attempts);
+        setCorrect(summary.correct);
+        setMistakes(summary.mistakes);
+        setStorageError("");
+      } catch {
+        setStorageError("作答已保存，但学习统计刷新失败；重新进入页面后会重新读取记录。");
+      }
+    } finally {
+      submitLock.current = false;
+      setSubmitting(false);
     }
   }
   function nextQuestion() {
@@ -266,7 +283,7 @@ function App() {
     </aside>
     <main className="main-area">
       <header className="topbar">
-        {practice ? <button className="icon-button" aria-label="返回" onClick={leavePractice}>‹</button> : <div className="mobile-brand"><span className="brand-mark mini">S</span><strong>StudyCore</strong></div>}
+        {practice ? <button className="icon-button" aria-label="返回" disabled={submitting} onClick={leavePractice}>‹</button> : <div className="mobile-brand"><span className="brand-mark mini">S</span><strong>StudyCore</strong></div>}
         <strong className="topbar-title">{practice ? "专项练习" : tab === "首页" ? "学习总览" : tab}</strong>
         <button className="icon-button" aria-label="切换主题" onClick={() => setDark(value => !value)}>☼</button>
       </header>
@@ -279,10 +296,10 @@ function App() {
         <p className="question-count">题目 {questionIndex + 1} / {questionBank.length}</p>
         <article className="question-card">
           <span className="eyebrow">{question.title}</span><h1><MathText text={question.stem} /></h1>
-          {practiceSupported ? <><p className="hint">{question.type === "true_false" ? "请选择正确判断" : question.type === "multiple_choice" ? "可多选，请选出所有符合题意的选项" : "请选择一个最合适的答案"}</p><div className="options">{question.options?.map(option => <button key={option.id} disabled={graded} className={`option ${selected.includes(option.id) ? "selected" : ""} ${graded && question.answer.includes(option.id) ? "correct" : ""} ${graded && selected.includes(option.id) && !question.answer.includes(option.id) ? "wrong" : ""}`} onClick={() => { setSelected(current => question.type === "multiple_choice" ? (current.includes(option.id) ? current.filter(id => id !== option.id) : [...current, option.id]) : [option.id]); setGradingNotice(""); }}><span className="option-letter">{option.label}</span><span>{option.content}</span>{graded && question.answer.includes(option.id) ? <b>✓</b> : null}</button>)}</div></> : <div className="unsupported-question" role="status"><strong>该题型暂不支持</strong><p>当前练习界面尚未支持{questionTypeLabels[question.type]}。题目内容已保留，你可以退出练习；不会尝试判分，也不会写入错误的作答记录。</p></div>}
+          {practiceSupported ? <><p className="hint">{question.type === "true_false" ? "请选择正确判断" : question.type === "multiple_choice" ? "可多选，请选出所有符合题意的选项" : "请选择一个最合适的答案"}</p><div className="options">{question.options?.map(option => <button key={option.id} disabled={graded || submitting} className={`option ${selected.includes(option.id) ? "selected" : ""} ${graded && question.answer.includes(option.id) ? "correct" : ""} ${graded && selected.includes(option.id) && !question.answer.includes(option.id) ? "wrong" : ""}`} onClick={() => { setSelected(current => question.type === "multiple_choice" ? (current.includes(option.id) ? current.filter(id => id !== option.id) : [...current, option.id]) : [option.id]); setGradingNotice(""); }}><span className="option-letter">{option.label}</span><span>{option.content}</span>{graded && question.answer.includes(option.id) ? <b>✓</b> : null}</button>)}</div></> : <div className="unsupported-question" role="status"><strong>该题型暂不支持</strong><p>当前练习界面尚未支持{questionTypeLabels[question.type]}。题目内容已保留，你可以退出练习；不会尝试判分，也不会写入错误的作答记录。</p></div>}
           {graded ? <div className={`feedback ${gradedCorrect ? "is-correct" : "is-wrong"}`}><strong>{gradedCorrect ? "回答正确" : "再理解一下"}</strong><span>正确答案：{question.answer.join("、")}</span><p><MathText text={question.explanation} /></p><button className="text-button" onClick={() => setShowExplanation(value => !value)}>{showExplanation ? "收起完整解析" : "查看完整解析"}</button>{showExplanation ? <div className="explanation-extra">核心方法：先识别题目考查的条件，再将条件转化为对应的物理或化学关系，最后检查结论是否符合题意。</div> : null}</div> : null}
         </article>
-        <div className="practice-actions">{graded ? <button className="primary-button" onClick={nextQuestion}>下一题　→</button> : <button className="primary-button" disabled={!practiceSupported || !selected.length} onClick={submitAnswer}>{practiceSupported ? "提交答案" : "暂不支持该题型"}</button>}<button className="secondary-button" onClick={leavePractice}>退出练习</button></div>
+        <div className="practice-actions">{graded ? <button className="primary-button" onClick={nextQuestion}>下一题　→</button> : <button className="primary-button" disabled={!practiceSupported || !selected.length || submitting} onClick={submitAnswer}>{submitting ? "正在保存…" : practiceSupported ? "提交答案" : "暂不支持该题型"}</button>}<button className="secondary-button" disabled={submitting} onClick={leavePractice}>退出练习</button></div>
         <p className="demo-note">当前为演示题；作答与错题记录已保存到本机，正式题库与云同步仍在建设。</p>
       </section> : <div className="page-content">
         {tab === "首页" ? <>
