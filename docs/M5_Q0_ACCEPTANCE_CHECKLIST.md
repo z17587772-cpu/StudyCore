@@ -28,7 +28,7 @@
 | Q0-17 | 原创样本内容自检 | OCR_PILOT_CONTENT_QA.md | 作者自检完成，独立复核待办 | 已核对数学不等式、物理公式/数据、化学方程式配平与英语语义；不能替代第二审查者和 Gold 仲裁 |
 | Q0-19 | PP-OCRv6 Android 源码与模型许可复核 | OCR_ANDROID_ON_DEVICE_SPIKE.md + OCR_MODEL_LICENSE_REVIEW.md | 初步核验完成，完整 SBOM 待办 | 已核对官方 SDK 结构、minSdk 26、ONNX Runtime 1.21.1、tiny/small 四个模型卡 Apache-2.0；OpenCV Maven artifact、模型 revision/hash、完整 NOTICE 仍待核验 |
 | Q0-20 | OCR 引擎烟雾测试 | OCR_PILOT_TESSERACT_SMOKE.md + OCR_PILOT_TESSERACT_FINDINGS.md + scripts/run_tesseract_pilot_smoke.py | 首轮探索性烟雾测试完成 | CI #122 / 48324609723：8 页均产生非空文本，记录 engine/package/traineddata 哈希；公式、上下标、离子电荷、箭头、单位和表格存在明显识别错误；未计算准确率 |
-| Q0-21 | STEM 关键符号保真诊断 | OCR_PILOT_CRITICAL_TOKEN_DIAGNOSTICS.md + critical-token-expectations.json + analyze_tesseract_critical_tokens.py | 已接入 CI，等待首轮结果 | 逐页检查作者定义的关键 token 是否被原样保留；仅诊断，不计算准确率，不视为 Gold 评测 |
+| Q0-21 | STEM 关键符号保真诊断 | OCR_PILOT_CRITICAL_TOKEN_DIAGNOSTICS.md + critical-token-expectations.json + analyze_tesseract_critical_tokens.py | 首轮诊断完成 | CI #136/#137：记录 26 个未原样保留 token；数学、物理、化学符号均有明显缺失，英语所选 token 在本轮均保留；仅为作者定义的调试诊断，不是准确率或 Gold 评测 |
 | Q0-18 | SVG 到 PNG 的可复现渲染规范 | OCR_PILOT_RENDERING_PROTOCOL.md + scripts/render_ocr_pilot_fixtures.py | CI 与视觉抽检通过 | librsvg 2.58.0 + Noto Sans/CJK；8 页重复渲染逐字节一致，尺寸/背景/字体通过；修复标题与副标题重叠，更新全部源哈希和标注哈希 |
 
 
