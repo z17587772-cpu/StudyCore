@@ -5,6 +5,7 @@ import { ForceResultantLab } from "./components/ForceResultantLab";
 import { RedoxTransferLab } from "./components/RedoxTransferLab";
 import { KnowledgeTreeManager } from "./components/KnowledgeTreeManager";
 import { gradeQuestion, isPracticeQuestionSupported, type Question, type Subject } from "./domain/question";
+import { gradeObjectiveQuestion } from "./domain/grading";
 import { clearLearningRecords, database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved, setMistakeReflection } from "./data/localDatabase";
 
 type Tab = "首页" | "题库" | "学习" | "我的";
@@ -43,6 +44,7 @@ function App() {
   const [selected, setSelected] = useState<string[]>([]);
   const [graded, setGraded] = useState(false);
   const [gradedCorrect, setGradedCorrect] = useState<boolean | null>(null);
+  const [gradingNotice, setGradingNotice] = useState("");
   const [dark, setDark] = useState(initial.dark);
   const [done, setDone] = useState(initial.done);
   const [questionBank, setQuestionBank] = useState<Question[]>(demoQuestions);
@@ -98,14 +100,31 @@ function App() {
   );
 
   function leavePractice() {
-    setPractice(false); setSelected([]); setGraded(false); setGradedCorrect(null); setShowExplanation(false);
+    setPractice(false); setSelected([]); setGraded(false); setGradedCorrect(null); setGradingNotice(""); setShowExplanation(false);
   }
   function startPractice(index = 0) {
-    setQuestionIndex(index); setSelected([]); setGraded(false); setGradedCorrect(null); setShowExplanation(false); setPractice(true);
+    setQuestionIndex(index); setSelected([]); setGraded(false); setGradedCorrect(null); setGradingNotice(""); setShowExplanation(false); setPractice(true);
   }
   async function submitAnswer() {
     if (!practiceSupported || !selected.length || graded) return;
-    const isCorrect = gradeQuestion(question, selected);
+    let isCorrect: boolean;
+    if (question.type === "single_choice") {
+      const result = gradeObjectiveQuestion(question, selected);
+      if (result.status !== "graded") {
+        setGradingNotice(result.status === "invalid_question"
+          ? "题目配置有误，暂不判分，也不会记录本次作答。"
+          : result.status === "invalid_response"
+            ? "提交内容无效，请重新选择答案。"
+            : "当前题型暂不支持自动判分。");
+        return;
+      }
+      isCorrect = result.isCorrect;
+    } else {
+      // Preserve the existing true/false option-ID semantics until a dedicated
+      // UI adapter maps those IDs to the stable true/false domain tokens.
+      isCorrect = gradeQuestion(question, selected);
+    }
+    setGradingNotice("");
     setGradedCorrect(isCorrect);
     setGraded(true);
     try {
@@ -121,7 +140,7 @@ function App() {
   }
   function nextQuestion() {
     setQuestionIndex(value => (value + 1) % questionBank.length);
-    setSelected([]); setGraded(false); setGradedCorrect(null); setShowExplanation(false);
+    setSelected([]); setGraded(false); setGradedCorrect(null); setGradingNotice(""); setShowExplanation(false);
   }
   async function openMistakeBook() {
     setMistakeBookOpen(true);
@@ -246,12 +265,13 @@ function App() {
 
       {practice ? <section className="practice-view">
         {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}
+        {gradingNotice ? <div className="storage-warning" role="alert">{gradingNotice}</div> : null}
         <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty} · {questionTypeLabels[question.type]}</span></div>
         <div className="progress-track"><span style={{ width: `${(questionIndex + 1) / questionBank.length * 100}%` }} /></div>
         <p className="question-count">题目 {questionIndex + 1} / {questionBank.length}</p>
         <article className="question-card">
           <span className="eyebrow">{question.title}</span><h1><MathText text={question.stem} /></h1>
-          {practiceSupported ? <><p className="hint">{question.type === "true_false" ? "请选择正确判断" : "请选择一个最合适的答案"}</p><div className="options">{question.options?.map(option => <button key={option.id} disabled={graded} className={`option ${selected.includes(option.id) ? "selected" : ""} ${graded && question.answer.includes(option.id) ? "correct" : ""} ${graded && selected.includes(option.id) && !question.answer.includes(option.id) ? "wrong" : ""}`} onClick={() => setSelected([option.id])}><span className="option-letter">{option.label}</span><span>{option.content}</span>{graded && question.answer.includes(option.id) ? <b>✓</b> : null}</button>)}</div></> : <div className="unsupported-question" role="status"><strong>该题型暂不支持</strong><p>当前练习界面尚未支持{questionTypeLabels[question.type]}。题目内容已保留，你可以退出练习；不会尝试判分，也不会写入错误的作答记录。</p></div>}
+          {practiceSupported ? <><p className="hint">{question.type === "true_false" ? "请选择正确判断" : "请选择一个最合适的答案"}</p><div className="options">{question.options?.map(option => <button key={option.id} disabled={graded} className={`option ${selected.includes(option.id) ? "selected" : ""} ${graded && question.answer.includes(option.id) ? "correct" : ""} ${graded && selected.includes(option.id) && !question.answer.includes(option.id) ? "wrong" : ""}`} onClick={() => { setSelected([option.id]); setGradingNotice(""); }}><span className="option-letter">{option.label}</span><span>{option.content}</span>{graded && question.answer.includes(option.id) ? <b>✓</b> : null}</button>)}</div></> : <div className="unsupported-question" role="status"><strong>该题型暂不支持</strong><p>当前练习界面尚未支持{questionTypeLabels[question.type]}。题目内容已保留，你可以退出练习；不会尝试判分，也不会写入错误的作答记录。</p></div>}
           {graded ? <div className={`feedback ${gradedCorrect ? "is-correct" : "is-wrong"}`}><strong>{gradedCorrect ? "回答正确" : "再理解一下"}</strong><span>正确答案：{question.answer.join("、")}</span><p><MathText text={question.explanation} /></p><button className="text-button" onClick={() => setShowExplanation(value => !value)}>{showExplanation ? "收起完整解析" : "查看完整解析"}</button>{showExplanation ? <div className="explanation-extra">核心方法：先识别题目考查的条件，再将条件转化为对应的物理或化学关系，最后检查结论是否符合题意。</div> : null}</div> : null}
         </article>
         <div className="practice-actions">{graded ? <button className="primary-button" onClick={nextQuestion}>下一题　→</button> : <button className="primary-button" disabled={!practiceSupported || !selected.length} onClick={submitAnswer}>{practiceSupported ? "提交答案" : "暂不支持该题型"}</button>}<button className="secondary-button" onClick={leavePractice}>退出练习</button></div>
