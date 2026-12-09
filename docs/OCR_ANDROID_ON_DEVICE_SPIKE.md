@@ -171,3 +171,8 @@ Four model repositories now have full immutable revisions recorded in `docs/PP_O
 - small recognition: `b8f84f0b80c529de40b4fbb3544b84fa7233a513`
 
 Each model card declares Apache-2.0. Detection and recognition are separate artifacts. The revision pins are immutable, but binary/config downloads, file SHA-256, runtime execution and complete dependency SBOM are still outstanding. Do not treat the revision manifest as product approval.
+
+
+## 11. Android dependency license inventory
+
+The official SDK's direct runtime dependencies and the demo-only dependencies now have a preliminary license inventory in `docs/PP_OCRV6_ANDROID_DEPENDENCY_LICENSE_INVENTORY.md`. Direct metadata indicates ONNX Runtime Android 1.21.1 MIT; OpenCV 4.5.3, Coroutines 1.9.0, AndroidX Core KTX 1.15.0 and Coil Compose 2.7.0 Apache-2.0. This does not yet cover every transitive dependency or packaged native binary. A resolved SBOM and NOTICE bundle remain mandatory before integration/distribution.
