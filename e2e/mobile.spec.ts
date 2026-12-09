@@ -401,3 +401,55 @@ test("invalid single-choice question configuration is not graded or persisted", 
   });
   expect(attemptCount).toBe(0);
 });
+
+
+test("multiple-choice practice collects several options and grades the exact set", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 20));
+  await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction("questions", "readwrite");
+      transaction.objectStore("questions").put({
+        id: "e2e-multi-001",
+        subject: "物理",
+        chapter: "M6 多选题",
+        title: "多选交互回归",
+        stem: "下列哪些量是矢量？",
+        type: "multiple_choice",
+        options: [
+          { id: "A", label: "A", content: "速度" },
+          { id: "B", label: "B", content: "路程" },
+          { id: "C", label: "C", content: "力" },
+          { id: "D", label: "D", content: "时间" },
+        ],
+        answer: ["A", "C"],
+        explanation: "速度和力既有大小又有方向。",
+        difficulty: "中档",
+        source: { kind: "user", label: "Playwright 原创回归样本" },
+      });
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    db.close();
+  });
+
+  await page.reload();
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /多选交互回归/ }).click();
+  await expect(page.getByText("可多选，请选出所有符合题意的选项")).toBeVisible();
+  const options = page.locator(".option");
+  await options.nth(0).click();
+  await options.nth(2).click();
+  await expect(options.nth(0)).toHaveClass(/selected/);
+  await expect(options.nth(2)).toHaveClass(/selected/);
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByText("回答正确")).toBeVisible();
+  await expect(page.getByText(/正确答案：A、C/)).toBeVisible();
+});
