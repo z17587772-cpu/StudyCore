@@ -26,6 +26,7 @@ on:
       - "docs/ocr-pilot-fixtures/**"
       - "docs/OCR_PILOT_FIXTURE_PACK.md"
       - "docs/OCR_PILOT_CONTENT_QA.md"
+      - "docs/OCR_PILOT_RENDERING_PROTOCOL.md"
       - "docs/QUESTION_SOURCE_MANIFEST*.json"
       - "docs/OCR_GOLD_ANNOTATION*.json"
       - "docs/OCR_GOLD_SET_AUTHORING_KIT.md"
