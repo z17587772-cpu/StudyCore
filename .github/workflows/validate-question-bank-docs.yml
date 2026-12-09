@@ -21,6 +21,7 @@ on:
       - "scripts/validate_question_source_manifest.py"
       - "scripts/render_ocr_pilot_fixtures.py"
       - "scripts/run_tesseract_pilot_smoke.py"
+      - "scripts/analyze_tesseract_critical_tokens.py"
       - "requirements-docs.txt"
       - ".github/workflows/validate-question-bank-docs.yml"
   pull_request:
@@ -70,6 +71,8 @@ jobs:
         run: python scripts/render_ocr_pilot_fixtures.py
       - name: Run exploratory Tesseract OCR smoke baseline
         run: python scripts/run_tesseract_pilot_smoke.py
+      - name: Analyze synthetic critical-token preservation
+        run: python scripts/analyze_tesseract_critical_tokens.py
       - name: Upload exploratory Tesseract outputs and provenance
         uses: actions/upload-artifact@v4
         with:
