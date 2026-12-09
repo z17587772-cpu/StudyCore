@@ -160,3 +160,16 @@ PaddleOCR-VL-1.8 的公开模型卡展示了高性能文档解析能力，但模
 5. 再决定 Q3 适配器与运行位置。
 
 Q1 数据模型和正式导入器仍等待 M3 正式验收。
+
+
+## 12. Android 端侧轻量 OCR 对照轨道（2026-12-09 补充）
+
+新增 PP-OCRv6 tiny/small 作为端侧文字识别候选，见 [Android 端侧 OCR Spike](OCR_ANDROID_ON_DEVICE_SPIKE.md)。
+
+- PP-OCRv6 tiny/small 的官方 Android 示例使用 ONNX Runtime；官方文档展示 SDK/AAR 集成方式，并列出 Android 示例环境。
+- 该候选只补充文字检测/识别轨道，不替代整页结构解析、公式识别或表格语义恢复。
+- 与桌面/服务器候选分轨报告：PP-OCRv6 tiny/small（Android）、PaddleOCR-VL-1.8（整页解析）、Pix2Text-MFR（公式区域）、Docling（文档流水线）、PDF.js（原生 PDF 文本层）。
+- Android 轨道必须记录真实设备型号、SoC、RAM、Android 版本、模型 hash、冷启动、模型加载、P50/P95、峰值内存、温升、耗电和离线网络验证。
+- 上游 Apple M4/Intel/NVIDIA 数据只能作为参考，不是 Android 性能证据。
+- Android 原生 AAR 不能直接当作 React/Vite/PWA 插件；在没有独立桥接 spike 前，不新增主应用运行时依赖。
+
