@@ -68,7 +68,8 @@ describe("StudyCore local database", () => {
       correct: 1,
     });
   });
-  it("upgrades a populated v1 database to v2 without losing existing records", async () => {
+
+  it("preserves every populated v1 record and keeps generated keys and the new multi-entry index after v2 upgrade", async () => {
     const name = `StudyCore-v1-migration-${crypto.randomUUID()}`;
     const legacy = new Dexie(name);
     legacy.version(1).stores({
@@ -79,24 +80,90 @@ describe("StudyCore local database", () => {
       syncQueue: "++id, entityType, entityId, createdAt, &idempotencyKey",
     });
     await legacy.open();
-    await legacy.table("questions").add(demoQuestions[0]);
-    await legacy.table("attempts").add({ questionId: "phy-001", selectedAnswer: ["A"], isCorrect: 0, answeredAt: 123 });
-    await legacy.table("mistakes").add({ questionId: "phy-001", wrongCount: 1, lastWrongAt: 123, resolved: 0 });
-    await legacy.table("studyTasks").add({ id: "task-1", title: "复习力学", subject: "物理", completed: false, updatedAt: 123 });
-    await legacy.table("syncQueue").add({ entityType: "attempt", entityId: "phy-001", operation: "upsert", createdAt: 123, idempotencyKey: "legacy-op-1" });
+
+    const legacyQuestion = structuredClone(demoQuestions[0]);
+    const legacyAttempt = {
+      questionId: "phy-001",
+      selectedAnswer: ["A"],
+      isCorrect: 0,
+      answeredAt: 123,
+    };
+    const legacyMistake = {
+      questionId: "phy-001",
+      wrongCount: 2,
+      lastWrongAt: 123,
+      lastCorrectAt: 100,
+      resolved: 0,
+      reflection: "保留原有复盘",
+    };
+    const legacyTask = {
+      id: "task-1",
+      title: "复习力学",
+      subject: "物理",
+      completed: false,
+      updatedAt: 123,
+    };
+    const legacyQueueItem = {
+      entityType: "attempt" as const,
+      entityId: "phy-001",
+      operation: "upsert" as const,
+      createdAt: 123,
+      idempotencyKey: "legacy-op-1",
+    };
+
+    await legacy.table("questions").add(legacyQuestion);
+    const legacyAttemptKey = await legacy.table("attempts").add(legacyAttempt);
+    expect(typeof legacyAttemptKey).toBe("number");
+    const legacyAttemptId = legacyAttemptKey as number;
+    await legacy.table("mistakes").add(legacyMistake);
+    await legacy.table("studyTasks").add(legacyTask);
+    const legacyQueueKey = await legacy.table("syncQueue").add(legacyQueueItem);
+    expect(typeof legacyQueueKey).toBe("number");
+    const legacyQueueId = legacyQueueKey as number;
     legacy.close();
 
     const upgraded = new StudyCoreDatabase(name);
     databases.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(2);
-    expect(await upgraded.questions.get("phy-001")).toMatchObject({ title: demoQuestions[0].title });
-    expect((await upgraded.questions.get("phy-001"))?.knowledgePointIds).toBeUndefined();
-    expect(await upgraded.attempts.count()).toBe(1);
-    expect(await upgraded.mistakes.count()).toBe(1);
-    expect(await upgraded.studyTasks.count()).toBe(1);
-    expect(await upgraded.syncQueue.count()).toBe(1);
-    expect(await upgraded.knowledgeNodes.count()).toBe(0);
-  });
 
+    expect(upgraded.verno).toBe(2);
+    expect(await upgraded.questions.get(legacyQuestion.id)).toEqual(legacyQuestion);
+    expect((await upgraded.questions.get(legacyQuestion.id))?.knowledgePointIds).toBeUndefined();
+    expect(await upgraded.attempts.get(legacyAttemptId)).toEqual({
+      ...legacyAttempt,
+      id: legacyAttemptId,
+    });
+    expect(await upgraded.mistakes.get("phy-001")).toEqual(legacyMistake);
+    expect(await upgraded.studyTasks.get("task-1")).toEqual(legacyTask);
+    expect(await upgraded.syncQueue.get(legacyQueueId)).toEqual({
+      ...legacyQueueItem,
+      id: legacyQueueId,
+    });
+    expect(await upgraded.knowledgeNodes.count()).toBe(0);
+
+    const nextAttemptId = await upgraded.attempts.add({
+      questionId: "phy-001",
+      selectedAnswer: ["B"],
+      isCorrect: 1,
+      answeredAt: 456,
+    });
+    const nextQueueId = await upgraded.syncQueue.add({
+      entityType: "attempt",
+      entityId: "phy-001",
+      operation: "upsert",
+      createdAt: 456,
+      idempotencyKey: "post-upgrade-op-2",
+    });
+    expect(nextAttemptId).toBe(legacyAttemptId + 1);
+    expect(nextQueueId).toBe(legacyQueueId + 1);
+
+    const indexedQuestion = {
+      ...demoQuestions[0],
+      id: "phy-post-migration-index",
+      knowledgePointIds: ["kp-after-upgrade"],
+    };
+    await upgraded.questions.add(indexedQuestion);
+    expect(await upgraded.questions.where("knowledgePointIds").equals("kp-after-upgrade").count()).toBe(1);
+    expect(await upgraded.questions.where("knowledgePointIds").equals("kp-not-linked").count()).toBe(0);
+  });
 });
