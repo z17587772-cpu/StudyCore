@@ -160,3 +160,14 @@ Android SDK/AAR 方案只覆盖原生 Android。若 StudyCore 继续以 React/Vi
 - [ONNX Runtime license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE)
 
 本轮不宣称 Android APK 已构建、模型已下载、真机推理已完成或性能达标。
+
+
+## 10. Immutable PP-OCRv6 model revision manifest
+
+Four model repositories now have full immutable revisions recorded in `docs/PP_OCRV6_MODEL_PINNING_MANIFEST.json`:
+- tiny detection: `2ba1506c0380b8f0b03dd142459aac66d4421f6c`
+- tiny recognition: `2612ab37152ae0a677521bae4e1e3d4fb4cf7c30`
+- small detection: `28fe5895c24fd108c19eb3e8479f4ab385fbfc62`
+- small recognition: `b8f84f0b80c529de40b4fbb3544b84fa7233a513`
+
+Each model card declares Apache-2.0. Detection and recognition are separate artifacts. The revision pins are immutable, but binary/config downloads, file SHA-256, runtime execution and complete dependency SBOM are still outstanding. Do not treat the revision manifest as product approval.
