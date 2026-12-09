@@ -1,6 +1,6 @@
 # M5 Android 端侧 OCR 可行性 Spike
 
-> Draft 0.1｜2026-12-09  
+> Draft 0.2｜2026-12-09  
 > 关联：PR #30、Issue #23、OCR Benchmark Protocol。  
 > 状态：官方资料调研与验证计划；没有下载模型、构建 APK、运行推理或完成 Android 真机测试。
 
@@ -118,3 +118,45 @@ Android SDK/AAR 方案只覆盖原生 Android。若 StudyCore 继续以 React/Vi
 - Service Worker 缓存模型文件前，先评估存储配额、版本更新、缓存失效和用户清理行为。
 - 浏览器 OCR 与原生 Android SDK 的结果必须在同一 Gold 集上分别测量；不可混为同一运行环境。
 - 在独立 spike 通过前，不增加 onnxruntime-web、模型文件或 WASM 资产到正式应用。
+
+
+## 9. 2026-12-09 官方 PP-OCRv6 Android 路线复核
+
+本轮直接核对了 PaddleOCR 官方仓库中的文件，而不只依赖搜索摘要：
+
+- Android 部署文档：`docs/version3.x/inference_deployment/cross_platform/android_deployment.md`，Git blob `69008d3b33db5239fcba180e3b2bd8fd2b924768`。
+- Android SDK 构建配置：`deploy/ppocr-android/ppocr-sdk/build.gradle.kts`，Git blob `1a220e392e168efb2b32377855934908b1411692`。
+- 版本目录：`deploy/ppocr-android/gradle/libs.versions.toml`，Git blob `b13db7c021f46ac1589f81d1910db6f8d7d867a0`。
+- SDK 公开入口：`PaddleOCR.kt`，Git blob `6d934906241f8bc3713ea40b8d9e3720cf4c285e`。
+
+已确认官方 Android SDK/Demo 的关键集成信息：
+- 项目位置为 `deploy/ppocr-android/`，SDK 与 Demo 分离，支持源码依赖和 AAR。
+- `minSdk=26`；Java/Kotlin JVM target 17。
+- Kotlin 2.1.0、AGP 8.7.3、ONNX Runtime Android 1.21.1、OpenCV 4.5.3、Coroutines 1.9.0。
+- 模型由检测与识别两部分组成；识别侧还需要 `inference.yml`。
+- SDK 接口接受 Bitmap 或 ByteArray，结果含文本、置信度、区域坐标和分阶段耗时，并提供 release 生命周期接口。
+
+这比“有一个 Android Demo”更具体，但仍然只是上游源码结构与配置核对，不是 StudyCore 已经集成或构建通过。
+
+### 9.1 需要修正的旧路径
+
+此前草稿曾引用 `deploy/android_demo`。当前官方文档和仓库 README 指向 `deploy/ppocr-android`，本文件已更正。后续 spike 必须以实际固定的上游 commit 为准。
+
+### 9.2 模型和依赖许可证边界
+
+- PaddleOCR 项目根目录 LICENSE 声明 Apache-2.0。
+- PP-OCRv6 tiny/small 的 ONNX 检测与识别 Hugging Face 模型卡均标注 Apache-2.0（检索日期 2026-12-09）。
+- ONNX Runtime 仓库 LICENSE 声明 MIT。
+- 以上不等于所有二进制、第三方依赖、训练数据和模型派生物都自动获得相同许可。OpenCV Android Maven artifact、具体模型 revision、模型配置/字典、字体和 transitive dependencies 仍需逐项登记。
+- 当前没有下载模型，也没有固定 Hugging Face revision 或模型 SHA-256。
+
+官方入口：
+- [PP-OCRv6 Android deployment](https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/cross_platform/android_deployment.html)
+- [PaddleOCR Android SDK source](https://github.com/PaddlePaddle/PaddleOCR/tree/main/deploy/ppocr-android)
+- [PP-OCRv6 tiny detection ONNX](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx)
+- [PP-OCRv6 tiny recognition ONNX](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx)
+- [PP-OCRv6 small detection ONNX](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx)
+- [PP-OCRv6 small recognition ONNX](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx)
+- [ONNX Runtime license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE)
+
+本轮不宣称 Android APK 已构建、模型已下载、真机推理已完成或性能达标。
