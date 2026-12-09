@@ -18,6 +18,7 @@ on:
   pull_request:
     branches: [main, docs/question-bank-research-roadmap]
     paths:
+      - "docs/OCR_ANDROID_ON_DEVICE_SPIKE.md"
       - "docs/QUESTION_SOURCE_MANIFEST*.json"
       - "docs/OCR_GOLD_ANNOTATION*.json"
       - "docs/OCR_GOLD_SET_AUTHORING_KIT.md"
