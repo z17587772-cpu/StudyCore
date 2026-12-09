@@ -90,12 +90,14 @@ export async function readLocalBackupSnapshot(
 ): Promise<LocalBackupSnapshot> {
   return target.transaction(
     "r",
-    target.questions,
-    target.attempts,
-    target.mistakes,
-    target.studyTasks,
-    target.syncQueue,
-    target.knowledgeNodes,
+    [
+      target.questions,
+      target.attempts,
+      target.mistakes,
+      target.studyTasks,
+      target.syncQueue,
+      target.knowledgeNodes,
+    ],
     async () => {
       const [questions, attempts, mistakes, studyTasks, syncQueue, knowledgeNodes] = await Promise.all([
         target.questions.toArray(),
