@@ -2,7 +2,7 @@
 
 > Draft 0.4｜2026-12-09  
 > 类型：设计与静态代码核对；不修改应用代码、Dexie schema 或 migration。  
-> 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成基线 `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；M6-A4 持久化补丁 PR #38 head `9acbb171af28375ce6cfd2ab2a9a4fbb810c3270`；M3 备份快照补丁 PR #37 head `a90678a7debf2807cc0dff4cf0a02a3f9cc43c67`；本文档 PR #32 前一 head `888ac8c7d2ca67c1a24a3c11b44deeaf72ac7e94`。
+> 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成基线 `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；M6-A4 持久化补丁 PR #38 head `45355ccb83ab4502a2c332b7ce741e4beb862724`；M3 备份快照补丁 PR #37 head `a90678a7debf2807cc0dff4cf0a02a3f9cc43c67`；本文档 PR #32 前一 head `888ac8c7d2ca67c1a24a3c11b44deeaf72ac7e94`。
 
 ## 1. 本轮核对结论
 
@@ -234,15 +234,16 @@ DeepSeek 提出的“两个选项映射到相同 token”和“响应含两个 I
 ### 11.2 M6-A 提交生命周期补丁 PR #38
 
 - 分支：`fix/m6-submit-persistence-guard`
-- head：`9acbb171af28375ce6cfd2ab2a9a4fbb810c3270`
+- head：`45355ccb83ab4502a2c332b7ce741e4beb862724`
 - base：PR #36 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`
 - 使用 `useRef` 同步锁阻止同一页面实例的重复提交事件；提交期间禁用选项、提交按钮、底部退出按钮和顶部返回按钮。
 - 只有 `recordAttempt()` 成功返回后才显示已判分；若保存 promise 报错，保持当前题目和选项，允许用户在同一页面重试。
 - 增加 Playwright 测试，连续派发两次提交事件并检查该题只出现一条 Attempt。
-- CI #212：Vitest、TypeScript/Vite Build、Playwright E2E 全部通过；CodeQL #194 通过。
+- 新增数据层事务回滚测试：Mistake 写入失败时，已尝试写入的 Attempt 回滚，原 Mistake 状态保持不变。
+- CI #216：8 files / 63 tests、TypeScript/Vite Build、Playwright 23 tests 全部通过；CodeQL #198 通过。
 
 **必须明确的限制：**
-- PR #38 没有创建稳定 `attemptId`，重试时仍会再次调用现有 `recordAttempt()`。
+- PR #38 没有创建稳定 `attemptId`，重试时仍会再次调用现有 `recordAttempt()`。新增的事务回滚测试验证单次 recordAttempt 的 Attempt/Mistake 原子性，但不证明重复命令幂等。
 - 没有持久化 pending command、唯一约束或跨标签页互斥。
 - 页面刷新/关闭后没有待提交 payload 的恢复能力。
 - 若发生“数据库已提交但调用方未能确认成功”这类结果不确定情况，内存锁不能证明重试不会重复写入。
