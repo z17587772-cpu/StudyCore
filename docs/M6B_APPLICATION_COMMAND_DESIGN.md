@@ -265,3 +265,71 @@ PR #38 解决了“UI 在保存成功前显示已判分”以及同页面快速�
 ### PR #37 的测试边界补充
 
 PR #37 的测试现在断言 helper 只调用一次 Dexie readonly transaction，并把六张表作为数组传入；CI #214 的 40 项测试、Build、Playwright E2E 和 CodeQL #196 均通过。但该测试锁定的是事务调用形状，尚未通过并发写入或受控快照差异测试直接证明跨表一致性。后续 M3 验收应补行为级快照测试。
+
+## 12. B1 Repository / Command Repository 实施契约草案（Draft 0.4）
+
+本节将 B0 抽象职责细化为可评审的数据层契约；仍不修改应用代码、Dexie schema 或 migration。
+
+### 12.1 数据层边界
+
+UI 只调用 SubmissionCommandService，不直接访问 Dexie 表。服务提供三个入口：
+- prepare(payload, attemptId)：保存不可变提交意图；返回 created、existing_same_payload 或 payload_conflict。
+- commit(attemptId)：原子完成 Attempt、Mistake 与命令状态；返回 committed、duplicate、not_found 或 payload_conflict。
+- recoverPending()：列出仍为 pending 的命令，供启动恢复和用户重试共用。
+
+SubmissionPayload 至少包含 questionId、questionRevision、response 快照、gradingRuleVersion、gradingResult、submittedAt。SubmissionCommand 额外包含 attemptId、payloadVersion 和 state（pending/committed）。这些是设计类型，不是当前已存在的 API。
+
+### 12.2 候选表与索引
+
+- submissionCommands：以 attemptId 为主键，保存不可变 payload、payloadVersion、状态与时间信息。
+- attempts：保留现有自增主键；新增可选 attemptId，并建立唯一索引 &attemptId；历史记录不伪造 ID。
+- Attempt 同时保存 questionRevision、gradingRuleVersion 和必要的响应/评分快照。
+
+当前题目模型尚无稳定 revision 字段，B2 必须决定显式 revision 或不可变题目快照摘要。旧 Attempt 缺失的新字段保持缺失，不得静默重判或伪造历史值。Dexie 对缺失索引键的处理必须用真实旧数据夹具验证。
+
+### 12.3 两阶段事务协议
+
+阶段 A：持久化意图
+1. 评分核心只运行一次，生成不可变 SubmissionPayload。
+2. Command Repository 对 submissionCommands 执行 add，state=pending。
+3. 若 attemptId 主键冲突，读取已有命令并比较完整不可变 payload；相同则复用，不同则 conflict。
+4. 只有阶段 A 成功后，才能承诺刷新后可恢复该 pending command。
+
+阶段 B：原子最终提交
+在一个 Dexie rw transaction 中同时包含 submissionCommands、attempts、mistakes：
+1. 重新读取 command；不存在则 not_found，payload 不匹配则 conflict。
+2. 若已 committed，直接返回 duplicate，不再写 Attempt/Mistake。
+3. 使用命令中固定的 payload 写入 Attempt（attemptId 唯一）。
+4. 按现有规则更新或创建 Mistake。
+5. 将 command.state 更新为 committed。
+6. 任一步骤失败，阶段 B 整体回滚；阶段 A 的 pending command 保留。
+
+同一 attemptId 的并发 commit 必须由 IndexedDB 对重叠 object stores 的 read-write transaction 串行化，并由 Attempt 唯一索引做第二层防御。必须用真实 Dexie/fake-indexeddb 测试验证，不能依赖内存 mutex。
+
+### 12.4 故障恢复语义
+
+- 阶段 A 失败：没有 durable pending 记录，UI 必须说明本次提交尚未进入可恢复队列。
+- 阶段 A 成功、阶段 B 失败：保留 pending，重试只执行 commit，不重新评分。
+- 阶段 B 已提交但调用方未收到结果：重试读取 committed 并返回 duplicate，不重复累计。
+- 应用启动扫描 pending；自动恢复和用户主动重试调用同一个 commit 入口。
+- 未知 payloadVersion 或 gradingRuleVersion 的命令必须保留并提示处理，不得丢弃或按当前规则重判。
+- 用户清除站点数据、设备存储损坏不属于应用可保证恢复范围，不能承诺绝对不丢失。
+
+### 12.5 B2 验收测试
+
+1. 同 ID、同 payload 重复 prepare：复用命令。
+2. 同 ID、不同 payload：conflict，原记录不变。
+3. 两个并发 commit：恰好一条 Attempt，Mistake 只更新一次。
+4. Attempt 写入后、Mistake 更新前注入失败：三表回滚，command 仍 pending。
+5. Mistake 更新后、command committed 更新前注入失败：三表回滚，command 仍 pending。
+6. commit 成功但模拟调用方丢失响应：再次 commit 返回 duplicate。
+7. 重建 service 后扫描 pending 并恢复，不重新评分。
+8. 历史 Attempt 无 attemptId：迁移后仍可读取、编辑和导出。
+9. 未知 payloadVersion/gradingRuleVersion：保留并阻止自动重判。
+10. 同题不同 attemptId 连续答错：按真实独立作答次数更新统计。
+11. Dexie schema upgrade 在完整历史 v2 fixture 上执行，验证旧表、索引、备份与恢复。
+12. schema upgrade 中断/失败：验证 versionchange 原子性与应用启动后的恢复行为。
+
+### 12.6 本节状态
+
+这是 B1 设计契约草案，不是实现承诺。PR #32 不更改 schema、migration 或 App 代码。B2 前仍须完成 M3 Repository 只读审查、DeepSeek 独立审查和用户授权。PR #37 的快照事务测试仍需行为级补强；PR #38 的 L1 页面内保护不替代本节持久化协议。
