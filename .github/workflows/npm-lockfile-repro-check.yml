@@ -1,0 +1,36 @@
+name: npm lockfile reproducibility check
+on:
+  push:
+    branches: ["build/npm-lockfile-repro-check"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lockfile-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate lockfile with the current peer-resolution policy
+        run: npm install --package-lock-only --legacy-peer-deps
+      - name: Verify clean install from generated lockfile
+        run: npm ci --legacy-peer-deps
+      - name: Verify dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Run unit tests
+        run: npm test
+      - name: Build production bundle
+        run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+      - name: Upload generated lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-package-lock
+          path: package-lock.json
+          if-no-files-found: error
