@@ -112,10 +112,14 @@ describe("StudyCore local database", () => {
     };
 
     await legacy.table("questions").add(legacyQuestion);
-    const legacyAttemptId = Number(await legacy.table("attempts").add(legacyAttempt));
+    const legacyAttemptKey = await legacy.table("attempts").add(legacyAttempt);
+    expect(typeof legacyAttemptKey).toBe("number");
+    const legacyAttemptId = legacyAttemptKey as number;
     await legacy.table("mistakes").add(legacyMistake);
     await legacy.table("studyTasks").add(legacyTask);
-    const legacyQueueId = Number(await legacy.table("syncQueue").add(legacyQueueItem));
+    const legacyQueueKey = await legacy.table("syncQueue").add(legacyQueueItem);
+    expect(typeof legacyQueueKey).toBe("number");
+    const legacyQueueId = legacyQueueKey as number;
     legacy.close();
 
     const upgraded = new StudyCoreDatabase(name);
