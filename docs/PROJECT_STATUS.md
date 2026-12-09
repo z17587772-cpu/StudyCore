@@ -132,6 +132,7 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 | #26 | `987dea2f805f0064fa75bb50117a1d2fb1d5a524` | #22 |
 | #27 | `9a1a37f3c0cbccb8351ad977cf8be58443114774` | #26 |
 | #28 | `ef4cd2a09476c27f4a3c27efd85af6797c283f28` | #17 |
+| #29 | `b0a5cbeb7ce38d80186da33aa5f0dfc71743e517` | #27 |
 | #31 | `52593b289fb6d23714b3280f493e471fba0c508f` | #27 |
 | #24 | `50c536f6cceff929df0b639b914af01f9c193672` | `main` |
 | #30 | `60e8dd4e58b2b540e897fa13a6dc4e3b16487631` | #24 |
@@ -165,6 +166,8 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - M6-B 关键缺口仍存在：`App.submitAnswer` 在 `recordAttempt` 完成前就设置 graded；保存失败只有提示，没有同一逻辑 Attempt 的持久化重试状态。需要稳定 attemptId、幂等写入、并发防重、事务失败恢复和刷新恢复测试。
 - M6-B 先完成应用层命令契约及 M3 Repository 边界审查；在独立 migration 评审前不修改 Dexie schema。M6-C 填空评分暂不越过 M6-B 门禁。
 - A1–A4 仍需 Claude 独立代码审查；自动化通过不等于人工审查通过。
+
+- PR #29（M4 同步契约准备）当前 head `b0a5cbeb7ce38d80186da33aa5f0dfc71743e517`，Open / Draft / unmerged，基于 PR #27；仅为本地优先同步契约文档，不包含后端代码、数据库、认证或云同步。当前 head 未检索到 push workflow。M4 仍按用户要求暂停。
 
 ### 当前验收限制
 
