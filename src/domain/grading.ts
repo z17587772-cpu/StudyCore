@@ -18,6 +18,7 @@ type InvalidQuestionResult = {
     | "missing_options"
     | "duplicate_option_id"
     | "invalid_option_id"
+    | "invalid_answer_id"
     | "answer_option_not_found"
     | "single_choice_answer_count";
 };
@@ -74,8 +75,8 @@ export function gradeObjectiveQuestion(
   if (!Array.isArray(question.answer) || question.answer.length === 0) {
     return { status: "invalid_question", feedbackCode: "missing_answer" };
   }
-  if (question.answer.some((value) => typeof value !== "string" || value.length === 0)) {
-    return { status: "invalid_question", feedbackCode: "invalid_option_id" };
+  if (question.answer.some((value) => typeof value !== "string" || value.trim().length === 0)) {
+    return { status: "invalid_question", feedbackCode: "invalid_answer_id" };
   }
   if (hasDuplicates(question.answer)) {
     return { status: "invalid_question", feedbackCode: "duplicate_answer_id" };
@@ -101,7 +102,7 @@ export function gradeObjectiveQuestion(
     return { status: "invalid_question", feedbackCode: "missing_options" };
   }
 
-  if (options.some((option) => !option || typeof option.id !== "string" || option.id.length === 0)) {
+  if (options.some((option) => !option || typeof option.id !== "string" || option.id.trim().length === 0)) {
     return { status: "invalid_question", feedbackCode: "invalid_option_id" };
   }
   const optionIds = options.map((option) => option.id);
@@ -120,7 +121,7 @@ export function gradeObjectiveQuestion(
   if (!Array.isArray(response) || response.length === 0) {
     return { status: "invalid_response", feedbackCode: "empty_response" };
   }
-  if (response.some((id) => typeof id !== "string" || id.length === 0)) {
+  if (response.some((id) => typeof id !== "string" || id.trim().length === 0)) {
     return { status: "invalid_response", feedbackCode: "unknown_response_id" };
   }
   if (hasDuplicates(response)) {
