@@ -221,15 +221,17 @@ DeepSeek 提出的“两个选项映射到相同 token”和“响应含两个 I
 
 在 Draft 0.2 之后，已建立两个独立整改 PR。它们改善了局部问题，但不能替代 B2 的持久化命令账本和 schema migration。
 
-### 11.1 M3 备份快照补丁 PR #37
+### 11.1 M3 备份快照补丁 PR #37（2026-12-09 更新）
 
 - 分支：`fix/m3-consistent-backup-snapshot`
-- head：`a90678a7debf2807cc0dff4cf0a02a3f9cc43c67`
+- 最新 head：`b7511c626e355b11e301294db95bc5b005535a86`
 - base：PR #26 head `987dea2f805f0064fa75bb50117a1d2fb1d5a524`
-- `readLocalBackupSnapshot()` 将六张本地表放入同一个 Dexie readonly transaction。
-- 测试不仅验证六张表数据，还断言 helper 只调用一次 `transaction("r", ...六张表...)`。
+- `readLocalBackupSnapshot()` 将 questions、attempts、mistakes、studyTasks、syncQueue、knowledgeNodes 六张本地表放入同一个 Dexie readonly transaction。
+- 测试既验证六张表同一事务读取，也加入行为级并发回归：快照开始后排队执行覆盖六张表的写事务，断言快照看到完整的写入前状态，数据库最终看到完整的写入后状态，不出现混合版本。
+- CI run #215（`48305283047`）：Vitest 7 files / 41 tests、TypeScript/Vite Build、Playwright 17 tests 通过。
+- CodeQL run #197（`48305283067`）通过。
 
-该补丁是 M3 数据一致性整改，不代表整个 M3 已通过验收，也不自动满足 M6-B 的 Repository/migration 门禁。PR #37 仍为 Open/Draft。
+该补丁是 M3 数据一致性整改，增强了快照行为证据，但不代表整个 M3 已通过验收，也不自动满足 M6-B 的 Repository/migration 门禁。PR #37 仍为 Open/Draft/unmerged。
 
 ### 11.2 M6-A 提交生命周期补丁 PR #38
 
@@ -263,9 +265,9 @@ PR #38 解决了“UI 在保存成功前显示已判分”以及同页面快速�
 当前 PR #37/#38 均为 Open/Draft/unmerged。最新对应 head 的 GitHub Actions CI 与 CodeQL 均通过；这不等于 Android 真机验收，也不等于 M3/M6 全部验收通过。
 
 
-### PR #37 的测试边界补充
+### PR #37 的测试边界补充（已由行为级测试加强）
 
-PR #37 的测试现在断言 helper 只调用一次 Dexie readonly transaction，并把六张表作为数组传入；CI #214 的 40 项测试、Build、Playwright E2E 和 CodeQL #196 均通过。但该测试锁定的是事务调用形状，尚未通过并发写入或受控快照差异测试直接证明跨表一致性。后续 M3 验收应补行为级快照测试。
+最新 head `b7511c626e355b11e301294db95bc5b005535a86` 已加入受控并发写入回归，不再只是验证事务调用形状。测试验证单个只读快照返回完整的写入前六表状态，写事务完成后数据库呈现完整写入后状态。CI #215 / CodeQL #197 通过。该测试增强了本地快照一致性证据，但不替代跨浏览器/Android 真机存储行为验收，也不证明所有导出、恢复路径均无竞态。
 
 ## 12. B1 Repository / Command Repository 实施契约草案（Draft 0.4）
 
