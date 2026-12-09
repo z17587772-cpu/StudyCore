@@ -10,13 +10,14 @@ const single: Question = {
 };
 
 describe("practice question support", () => {
-  it("supports single-choice and true-false interactions", () => {
+  it("supports single-choice, multiple-choice and true-false interactions", () => {
     expect(isPracticeQuestionSupported(single)).toBe(true);
+    expect(isPracticeQuestionSupported({ type: "multiple_choice" })).toBe(true);
     expect(isPracticeQuestionSupported({ type: "true_false" })).toBe(true);
   });
 
   it("keeps question types without a matching UI out of the practice flow", () => {
-    for (const type of ["multiple_choice", "fill_blank", "question_group"] as const) {
+    for (const type of ["fill_blank", "question_group"] as const) {
       expect(isPracticeQuestionSupported({ type })).toBe(false);
     }
   });
