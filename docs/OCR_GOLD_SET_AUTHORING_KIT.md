@@ -163,3 +163,8 @@ This is a **development fixture pack, not a Gold Set**:
 The GitHub Actions validator now verifies the eight source SHA-256 values, 2-per-subject balance, annotation JSON Schema, cross-field integrity, pending/example-only guard and exact visible-text alignment against the SVG assets. These checks validate fixture integrity only; they do not approve Gold status or source rights.
 
 Next: independent human content review, second blind annotation, adjudication, and a documented internal-use/retention decision before promotion to any Gold Set.
+
+
+## 11. Author-side fixture content QA
+
+`docs/OCR_PILOT_CONTENT_QA.md` records arithmetic, physics, chemical equation balance, intended answers and OCR risk-token coverage for all eight synthetic pages. This is an author-side consistency check only. Independent subject-matter review, second blind annotation, adjudication and precise bbox review remain open.
