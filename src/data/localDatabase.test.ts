@@ -120,12 +120,14 @@ describe("StudyCore local database", () => {
     expect(transactionSpy).toHaveBeenCalledTimes(1);
     expect(transactionSpy).toHaveBeenCalledWith(
       "r",
-      target.questions,
-      target.attempts,
-      target.mistakes,
-      target.studyTasks,
-      target.syncQueue,
-      target.knowledgeNodes,
+      [
+        target.questions,
+        target.attempts,
+        target.mistakes,
+        target.studyTasks,
+        target.syncQueue,
+        target.knowledgeNodes,
+      ],
       expect.any(Function),
     );
     transactionSpy.mockRestore();
