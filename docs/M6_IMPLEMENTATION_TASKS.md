@@ -142,6 +142,7 @@ M6-A 不受以下事项阻塞；M6-B 以后需要明确：
 | M6-A1 | [#33](https://github.com/z17587772-cpu/StudyCore/pull/33) | Draft，CI/CodeQL push checks 通过 | 单选/多选/判断纯函数评分；无部分分；无 DB 改动 |
 | M6-A2 | [#34](https://github.com/z17587772-cpu/StudyCore/pull/34) | Draft，CI/CodeQL push checks 通过 | 单选接入练习 UI；无效题目不写入 Attempt |
 | M6-A3 | [#35](https://github.com/z17587772-cpu/StudyCore/pull/35) | Draft，CI/CodeQL push checks 通过 | 多选交互与端到端回归通过；无 DB 改动 |
+| M6-A4 | [#36](https://github.com/z17587772-cpu/StudyCore/pull/36) | Draft，CI/CodeQL push checks 通过 | 判断题旧 option-ID 安全映射到 true/false；歧义 fail closed |
 
 边界说明：
 - PR #34 的判断题暂时仍沿用原有 option-ID 判分；需要单独的数据映射审查后再切换到稳定 `true` / `false` token。
@@ -155,3 +156,11 @@ M6-A 不受以下事项阻塞；M6-B 以后需要明确：
 - CI [48277122355](https://github.com/z17587772-cpu/StudyCore/actions/runs/48277122355)：success。
 - CodeQL [48277122410](https://github.com/z17587772-cpu/StudyCore/actions/runs/48277122410)：success。
 - Playwright 覆盖多选 UI 多项选择、提交与正确反馈；纯函数测试覆盖顺序无关和漏选不部分给分。
+
+### M6-A4 验证补记
+
+- 最新 head：`13c2dedbf1aedbddc097516c5e4d2bbe58cb9ea3`
+- CI [48278548626](https://github.com/z17587772-cpu/StudyCore/actions/runs/48278548626)：success（Vitest、build、Playwright E2E）。
+- CodeQL [48278548706](https://github.com/z17587772-cpu/StudyCore/actions/runs/48278548706)：success。
+- 判断题映射只接受明确语义内容，不按选项位置猜测；无效配置不记录 Attempt。
+- 仍未修改 Dexie schema、migration 或 Attempt 持久化结构；PR #36 保持 Draft。
