@@ -1,36 +1,45 @@
 # StudyCore
 
-> 个人高考智能学习系统｜项目文档与开发协作仓库
-
-StudyCore 面向个人高考备考，目标是把刷题、错题复习、学习计划、学习统计和 AI 学习助手整合为一个本地优先、支持离线的学习系统。
+**手机优先的个人高考学习系统**。手机是第一使用场景，桌面端是响应式增强体验。
 
 ## 当前状态
 
-- 项目阶段：M0 — 项目治理与文档基线
-- 当前执行计划：V2.0（见 `docs/plans/02-studycore-plan-v2.0.md`）
-- 历史基线：原始 7 页 V1.0 计划；不覆盖、不重编号
-- 首期科目：数学、物理、化学、英语
-- 首发平台：手机网页 + 电脑网页；Android 后续封装
-- 核心原则：本地优先、离线刷题、云端同步、AI 联网
+当前分支 `feature/mobile-first-app-foundation` 建立了 React + TypeScript + Vite 应用骨架，并将已审查原型的核心页面与演示答题流程迁入 GitHub。该分支尚待 CI 与 PR 审查，不代表已发布。
 
-## 文档导航
+### 已有
+- 手机优先首页、题库、学习中心、个人设置四个入口
+- 独立答题页、单选演示题、提交与解析
+- 本机主题/偏好保存（localStorage）；作答与错题保存（Dexie/IndexedDB）
+- 题目领域类型与评分函数初版
+- Vitest 单元测试初版
+- GitHub Actions 构建、Vitest 与 Playwright 手机端 E2E 工作流
+- CodeQL 静态分析与 Dependabot 周期依赖更新
 
-- [产品需求 PRD](docs/PRD.md)
-- [技术架构](docs/ARCHITECTURE.md)
-- [V0.1 原型审查](docs/PROTOTYPE_AUDIT.md)
-- [手机优先设计规范](docs/MOBILE_UX_GUIDELINES.md)
-- [V2.0 项目计划](docs/plans/02-studycore-plan-v2.0.md)
-- [V1.0 原计划与 V2.0 变更说明](docs/PLAN_CHANGELOG.md)
-- [开源项目研究与集成指南](docs/OPEN_SOURCE_RESEARCH.md)
-- [GPT / Claude 协作规范](docs/AI_COLLABORATION.md)
-- [项目状态与工作日志](docs/PROJECT_STATUS.md)
+### 尚未接入
+正式题库、错题复习算法、真实统计、云同步、用户认证、AI 服务、KaTeX、动画实验、错误监控和 Android 原生封装。演示题与本机演示统计不能当作正式数据。
 
-## 协作规则
+## 本地开发
 
-所有可持续项目决策以本仓库为准。每项开发任务先创建 Issue，使用独立分支与 PR；任务完成后记录改动、测试证据、遗留问题和下一步。GPT 与 Claude 不应同时修改同一文件或分支。
+要求 Node.js >= 20.19。
 
-## 版本规则
+```bash
+npm install
+npm run dev
+npm test
+npm run build
+npm run test:e2e
+```
 
-- V1.0：原始 7 页计划，历史资料，只读归档。
-- V2.0：结合问卷与现有 React 原型的当前执行计划。
-- 所有范围或技术变化必须写入 `docs/PLAN_CHANGELOG.md`。
+## 目录
+- `src/domain`：题目类型、校验和评分逻辑
+- `src/data`：当前演示题
+- `src/App.tsx`：交互原型
+- `src/styles.css`：手机优先响应式样式
+- `docs`：产品、架构、计划、研究与验收规范
+
+## 工程原则
+1. 手机优先：先验收 360–430 CSS px。
+2. 本地优先：先实现可靠的本地数据库，再做云同步。
+3. 领域逻辑与界面分离，判题规则必须有自动化测试。
+4. 数据来源、授权和 AI 生成标记必须可追溯。
+5. 每个里程碑在 GitHub Issue/PR 中记录实现范围、测试结果和已知限制。

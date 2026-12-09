@@ -1,0 +1,195 @@
+import { useEffect, useMemo, useState } from "react";
+import { demoQuestions } from "./data/demoQuestions";
+import { gradeQuestion, type Question, type Subject } from "./domain/question";
+import { database, getLearningSummary, getUnresolvedMistakes, recordAttempt, seedQuestions, setMistakeResolved } from "./data/localDatabase";
+
+type Tab = "首页" | "题库" | "学习" | "我的";
+type PersistedState = { dark: boolean; done: string[] };
+const STORAGE_KEY = "studycore-ui-v1";
+const subjects: Subject[] = ["数学", "物理", "化学", "英语"];
+const nav: { label: Tab; icon: string }[] = [
+  { label: "首页", icon: "⌂" }, { label: "题库", icon: "▤" },
+  { label: "学习", icon: "◉" }, { label: "我的", icon: "◎" },
+];
+
+function loadState(): PersistedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { dark: false, done: [] };
+    const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    return {
+      dark: Boolean(parsed.dark),
+      done: Array.isArray(parsed.done) ? parsed.done.filter((x): x is string => typeof x === "string") : [],
+
+    };
+  } catch {
+    return { dark: false, done: [] };
+  }
+}
+
+function App() {
+  const initial = useMemo(loadState, []);
+  const [tab, setTab] = useState<Tab>("首页");
+  const [practice, setPractice] = useState(false);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [graded, setGraded] = useState(false);
+  const [dark, setDark] = useState(initial.dark);
+  const [done, setDone] = useState(initial.done);
+  const [questionBank, setQuestionBank] = useState<Question[]>(demoQuestions);
+  const [attempts, setAttempts] = useState(0);
+  const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [storageError, setStorageError] = useState("");
+  const [filter, setFilter] = useState<"全部" | Subject>("全部");
+  const [query, setQuery] = useState("");
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [mistakeBookOpen, setMistakeBookOpen] = useState(false);
+  const [mistakeItems, setMistakeItems] = useState<Awaited<ReturnType<typeof getUnresolvedMistakes>>>([]);
+  const [mistakeLoading, setMistakeLoading] = useState(false);
+  const question: Question = questionBank[questionIndex % questionBank.length] ?? demoQuestions[0];
+
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ dark, done })); } catch { /* Preferences are optional. */ }
+  }, [dark, done]);
+
+  useEffect(() => {
+    let active = true;
+    async function hydrateLocalData() {
+      try {
+        await seedQuestions(database, demoQuestions);
+        const savedQuestions = await database.questions.toArray();
+        const summary = await getLearningSummary(database);
+        if (active) {
+          setQuestionBank(savedQuestions.length ? savedQuestions : demoQuestions);
+          setAttempts(summary.attempts);
+          setCorrect(summary.correct);
+          setMistakes(summary.mistakes);
+          setStorageError("");
+        }
+      } catch {
+        if (active) setStorageError("本机数据库暂不可用，当前作答可能无法保存。请检查浏览器存储权限。");
+      }
+    }
+    void hydrateLocalData();
+    return () => { active = false; };
+  }, []);
+
+  const filtered = questionBank.filter(item =>
+    (filter === "全部" || item.subject === filter) &&
+    `${item.subject} ${item.chapter} ${item.title} ${item.stem}`.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  function leavePractice() {
+    setPractice(false); setSelected([]); setGraded(false); setShowExplanation(false);
+  }
+  function startPractice(index = 0) {
+    setQuestionIndex(index); setSelected([]); setGraded(false); setShowExplanation(false); setPractice(true);
+  }
+  async function submitAnswer() {
+    if (!selected.length || graded) return;
+    setGraded(true);
+    const isCorrect = gradeQuestion(question, selected);
+    try {
+      await recordAttempt(database, question.id, selected, isCorrect);
+      const summary = await getLearningSummary(database);
+      setAttempts(summary.attempts);
+      setCorrect(summary.correct);
+      setMistakes(summary.mistakes);
+      setStorageError("");
+    } catch {
+      setStorageError("答案已判定，但本次记录未能保存到本机数据库。请检查浏览器存储权限。");
+    }
+  }
+  function nextQuestion() {
+    setQuestionIndex(value => (value + 1) % questionBank.length);
+    setSelected([]); setGraded(false); setShowExplanation(false);
+  }
+  async function openMistakeBook() {
+    setMistakeBookOpen(true);
+    setMistakeLoading(true);
+    try {
+      setMistakeItems(await getUnresolvedMistakes(database));
+      setStorageError("");
+    } catch {
+      setStorageError("读取本机错题失败，请检查浏览器存储权限。");
+    } finally {
+      setMistakeLoading(false);
+    }
+  }
+  async function markMistakeMastered(questionId: string) {
+    try {
+      await setMistakeResolved(database, questionId, true);
+      const [items, summary] = await Promise.all([
+        getUnresolvedMistakes(database),
+        getLearningSummary(database),
+      ]);
+      setMistakeItems(items);
+      setMistakes(summary.mistakes);
+      setStorageError("");
+    } catch {
+      setStorageError("更新错题掌握状态失败，请稍后重试。");
+    }
+  }
+
+  return <div className={`app-shell ${dark ? "theme-dark" : ""}`}>
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-mark">S</div><div><strong>StudyCore</strong><span>智能学习系统</span></div></div>
+      <div className="side-label">学习空间</div>
+      {nav.map(item => <button key={item.label} className={`side-link ${tab === item.label && !practice ? "active" : ""}`} onClick={() => { setTab(item.label); leavePractice(); }}><span>{item.icon}</span>{item.label}</button>)}
+      <div className="side-spacer" /><div className="side-promo"><small>STUDY SMARTER</small><strong>每天进步一点</strong><span>让每次练习都有价值</span></div>
+      <button className="theme-button" onClick={() => setDark(value => !value)}>☼　切换外观</button>
+    </aside>
+    <main className="main-area">
+      <header className="topbar">
+        {practice ? <button className="icon-button" aria-label="返回" onClick={leavePractice}>‹</button> : <div className="mobile-brand"><span className="brand-mark mini">S</span><strong>StudyCore</strong></div>}
+        <strong className="topbar-title">{practice ? "专项练习" : tab === "首页" ? "学习总览" : tab}</strong>
+        <button className="icon-button" aria-label="切换主题" onClick={() => setDark(value => !value)}>☼</button>
+      </header>
+
+      {practice ? <section className="practice-view">
+        {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}
+        <div className="practice-meta"><span>{question.subject} · {question.chapter}</span><span className="difficulty">{question.difficulty}</span></div>
+        <div className="progress-track"><span style={{ width: `${(questionIndex + 1) / questionBank.length * 100}%` }} /></div>
+        <p className="question-count">题目 {questionIndex + 1} / {questionBank.length}</p>
+        <article className="question-card">
+          <span className="eyebrow">{question.title}</span><h1>{question.stem}</h1>
+          <p className="hint">请选择一个最合适的答案</p>
+          <div className="options">{question.options?.map(option => <button key={option.id} disabled={graded} className={`option ${selected.includes(option.id) ? "selected" : ""} ${graded && question.answer.includes(option.id) ? "correct" : ""} ${graded && selected.includes(option.id) && !question.answer.includes(option.id) ? "wrong" : ""}`} onClick={() => setSelected([option.id])}><span className="option-letter">{option.label}</span><span>{option.content}</span>{graded && question.answer.includes(option.id) ? <b>✓</b> : null}</button>)}</div>
+          {graded ? <div className={`feedback ${gradeQuestion(question, selected) ? "is-correct" : "is-wrong"}`}><strong>{gradeQuestion(question, selected) ? "回答正确" : "再理解一下"}</strong><span>正确答案：{question.answer.join("、")}</span><p>{question.explanation}</p><button className="text-button" onClick={() => setShowExplanation(value => !value)}>{showExplanation ? "收起完整解析" : "查看完整解析"}</button>{showExplanation ? <div className="explanation-extra">核心方法：先识别题目考查的条件，再将条件转化为对应的物理或化学关系，最后检查结论是否符合题意。</div> : null}</div> : null}
+        </article>
+        <div className="practice-actions">{graded ? <button className="primary-button" onClick={nextQuestion}>下一题　→</button> : <button className="primary-button" disabled={!selected.length} onClick={submitAnswer}>提交答案</button>}<button className="secondary-button" onClick={leavePractice}>退出练习</button></div>
+        <p className="demo-note">当前为演示题；作答与错题记录已保存到本机，正式题库与云同步仍在建设。</p>
+      </section> : <div className="page-content">
+        {tab === "首页" ? <>
+          {storageError ? <div className="storage-warning" role="status">{storageError}</div> : null}
+          <section className="welcome"><div className="welcome-kicker"><i />今日学习空间</div><h1>把今天，变成<br />向前的一天。</h1><p>从一个小目标开始，让每一道题都成为进步的依据。</p><button className="welcome-button" onClick={() => startPractice()}>开始今日练习　→</button><div className="welcome-orb" /></section>
+          <section className="stat-grid"><div className="stat-card"><span>累计作答</span><strong>{attempts}<small>道</small></strong><em>本机 IndexedDB 记录</em></div><div className="stat-card"><span>累计正确率</span><strong>{attempts ? Math.round(correct / attempts * 100) : "—"}<small>%</small></strong><em>本机已记录作答的正确率</em></div><div className="stat-card"><span>待复习错题</span><strong>{mistakes}<small>道</small></strong><em>本机未解决错题记录</em></div><div className="stat-card"><span>连续学习</span><strong>—<small>天</small></strong><em>真实记录待接入</em></div></section>
+          <section className="section"><div className="section-heading"><div><h2>今日学习计划</h2><p>按计划推进，不必一次完成所有内容</p></div><button className="link-button" onClick={() => setTab("学习")}>全部　›</button></div><div className="task-list">{[{ s: "物理", t: "力的分解与共点力平衡", d: "专题训练 · 中档/拔高" }, { s: "化学", t: "氧化还原反应", d: "薄弱知识点巩固" }, { s: "数学", t: "函数与导数", d: "错题复习 · 变式训练" }].map(item => <div className="task-row" key={item.t}><span className="subject-icon">{item.s[0]}</span><div className="task-copy"><strong>{item.t}</strong><small>{item.s} · {item.d}</small></div><button className={`task-check ${done.includes(item.t) ? "checked" : ""}`} onClick={() => setDone(list => list.includes(item.t) ? list.filter(x => x !== item.t) : [...list, item.t])}>{done.includes(item.t) ? "✓" : "完成"}</button></div>)}</div></section>
+          <section className="section"><div className="section-heading"><div><h2>快速进入题库</h2><p>选择科目，开始针对性训练</p></div><button className="link-button" onClick={() => setTab("题库")}>题库　›</button></div><div className="subject-grid">{subjects.map(subject => <button className="subject-card" key={subject} onClick={() => { setTab("题库"); setFilter(subject); }}><span>{subject[0]}</span><strong>{subject}</strong><b>›</b></button>)}</div></section>
+        </> : null}
+        {tab === "题库" ? <>
+          <section className="page-intro"><span className="eyebrow">QUESTION BANK</span><h1>智能题库</h1><p>按科目和训练目标，找到下一道值得做的题。</p></section>
+          <label className="search-box">⌕<input value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索题目、章节或知识点" /></label>
+          <div className="filter-row">{(["全部", ...subjects] as const).map(subject => <button key={subject} className={filter === subject ? "active" : ""} onClick={() => setFilter(subject)}>{subject}</button>)}</div>
+          <div className="bank-grid">{[{ title: "真题训练", desc: "高考与地区真题", icon: "真" }, { title: "专题训练", desc: "按知识点集中突破", icon: "专" }, { title: "错题重练", desc: "回顾容易出错的题", icon: "错" }, { title: "难题训练", desc: "中档与拔高训练", icon: "难" }, { title: "实验专项", desc: "实验设计与分析", icon: "实" }, { title: "自定义题库", desc: "按自己的目标组题", icon: "自" }].map(item => <button className="bank-card" key={item.title} onClick={() => startPractice()}><span>{item.icon}</span><div><strong>{item.title}</strong><small>{item.desc}</small></div><b>›</b></button>)}</div>
+          <section className="section"><div className="section-heading"><div><h2>可体验的示例题</h2><p>当前原型内置题目</p></div></div><div className="question-list">{filtered.length ? filtered.map(item => <button className="question-row" key={item.id} onClick={() => startPractice(questionBank.findIndex(questionItem => questionItem.id === item.id))}><div><small>{item.subject} · {item.chapter}</small><strong>{item.title}</strong><small>{item.difficulty} · 单选题</small></div><b>›</b></button>) : <div className="empty-state">没有找到匹配题目，试试其他关键词或科目。</div>}</div></section>
+        </> : null}
+        {tab === "学习" ? <>
+          <section className="page-intro"><span className="eyebrow">LEARNING SPACE</span><h1>学习中心</h1><p>复习、规划和分析，让训练形成闭环。</p></section>
+          {mistakeBookOpen ? <section className="section mistake-book" aria-label="错题本"><div className="section-heading"><div><h2>待复习错题</h2><p>答对一次不会自动移出；由你确认是否真正掌握</p></div><button className="link-button" onClick={() => setMistakeBookOpen(false)}>收起　⌃</button></div>{mistakeLoading ? <div className="empty-state">正在读取本机错题…</div> : mistakeItems.length ? <div className="mistake-review-list">{mistakeItems.map(({ mistake, question: savedQuestion }) => <article className="mistake-review-card" key={mistake.questionId}><div className="mistake-review-meta"><span>{savedQuestion ? `${savedQuestion.subject} · ${savedQuestion.chapter}` : "题目内容暂不可用"}</span><span>错过 {mistake.wrongCount} 次</span></div><strong>{savedQuestion?.title ?? mistake.questionId}</strong><p>{savedQuestion?.stem ?? "原题可能已被移除。"}</p><small>最近错误：{new Date(mistake.lastWrongAt).toLocaleString()}</small><button className="task-check" onClick={() => void markMistakeMastered(mistake.questionId)}>已掌握</button></article>)}</div> : <div className="empty-state">目前没有待复习错题。完成练习后，答错的题目会自动出现在这里。</div>}</section> : null}
+          <div className="learning-grid">{[{ title: "错题与难题", desc: "集中管理错题，记录错误原因", icon: "错" }, { title: "学习计划", desc: "安排每日任务，跟踪完成进度", icon: "计" }, { title: "学习统计", desc: "观察训练表现与知识点变化", icon: "统" }, { title: "AI 学习助手", desc: "答疑、分析与生成针对性训练", icon: "AI" }].map(item => <button className="learning-card" key={item.title} onClick={item.title === "错题与难题" ? () => void openMistakeBook() : undefined}><span>{item.icon}</span><strong>{item.title}</strong><small>{item.desc}</small><em>{item.title === "错题与难题" ? "打开错题本" : "规划中"}</em></button>)}</div>
+          <div className="info-panel"><strong>学习闭环正在搭建</strong><p>先完成真实答题记录与本地保存，再逐步接入错题复习、学习计划和智能分析。这里不会用模拟数据冒充真实学习成果。</p></div>
+        </> : null}
+        {tab === "我的" ? <>
+          <section className="page-intro"><span className="eyebrow">PERSONAL SPACE</span><h1>我的</h1><p>管理你的学习偏好与设备设置。</p></section>
+          <div className="profile-card"><div className="profile-avatar">S</div><div><strong>我的学习空间</strong><small>个人高考备考工作台</small></div></div>
+          <div className="settings-list"><button onClick={() => setDark(value => !value)}><span><strong>外观模式</strong><small>{dark ? "深色模式" : "浅色模式"}</small></span><b>›</b></button><button onClick={() => { setDone([]); void database.transaction("rw", database.attempts, database.mistakes, async () => { await database.attempts.clear(); await database.mistakes.clear(); }).then(() => { setAttempts(0); setMistakes(0); setStorageError(""); }).catch(() => setStorageError("清除本机学习记录失败，请检查浏览器存储权限。")); }}><span><strong>本机演示数据</strong><small>清除本机作答与错题记录</small></span><b>›</b></button><button><span><strong>数据与隐私</strong><small>本机 IndexedDB；云同步尚未连接</small></span><b>›</b></button><button><span><strong>关于 StudyCore</strong><small>手机优先的个人学习系统</small></span><b>›</b></button></div>
+        </> : null}
+      </div>}
+    </main>
+    {!practice ? <nav className="bottom-nav" aria-label="主导航">{nav.map(item => <button key={item.label} className={tab === item.label ? "active" : ""} onClick={() => setTab(item.label)}><span>{item.icon}</span>{item.label}</button>)}</nav> : null}
+  </div>;
+}
+
+export default App;

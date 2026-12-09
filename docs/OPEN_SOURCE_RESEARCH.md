@@ -133,3 +133,41 @@ M2：KaTeX → M3：Dexie → M7：ts-fsrs → M10：Capacitor。MathLive 由实
 - Capacitor 可加入现有 Web 项目，但要求 package.json、独立 web assets 目录及含 head 的 index.html；基本流程是安装 core/cli、npx cap init、安装 @capacitor/android、npx cap add android、npx cap sync。参考：https://capacitorjs.com/docs/getting-started
 
 > 版本与环境要求会随主版本变化；本节是核验日期的快照，不替代依赖锁文件和 CI 环境检查。
+
+
+## 2026-12-07 补充：自动化验收、UI 动效与云端排障
+
+### Playwright — 手机浏览器自动化测试
+- 仓库：https://github.com/microsoft/playwright
+- 官方设备模拟文档：https://playwright.dev/docs/emulation
+- 适用：模拟手机 viewport、userAgent、touch 能力，自动检查 320/360/390/430px 布局、导航、答题提交流程和横向溢出。
+- 决策：作为下一阶段 E2E 测试候选；先让基础 CI 稳定，再增加 Playwright，避免首个工程 PR 同时引入太多依赖。
+
+### Motion for React — UI 与 SVG 动画
+- 仓库：https://github.com/motiondivision/motion
+- 官方文档：https://motion.dev/docs/react
+- SVG 动画：https://motion.dev/docs/react-svg-animation
+- 当前官方文档展示 React/SVG 动画、手势、布局过渡和可控时间线；项目 README 标注 MIT。
+- 决策：用于页面过渡、拖拽/点按反馈和 SVG 受力图动画；简单状态变化仍优先 CSS，复杂物理实验可用 SVG/Canvas 自定义渲染。需尊重 prefers-reduced-motion，限制同时运行的动画数量，低端手机避免重型 WebGL。
+- 版本在实施时重新核验，不在本轮未经测试地加入依赖。
+
+### Sentry JavaScript SDK — 错误追踪候选
+- 仓库：https://github.com/getsentry/sentry-javascript
+- Supabase 集成说明：https://supabase.com/docs/guides/observability/sentry-monitoring
+- 适用：捕获前端异常、React 渲染错误与性能问题；与 Supabase 的客户端调用可关联追踪。
+- 决策：与 PostHog 功能有部分重叠。首期优先选择一种错误监控主方案，避免双重采集和重复成本；PostHog 目前作为候选分析/错误平台，Sentry 作为专门错误监控备选。
+
+### Supabase JS — 云端数据访问
+- 仓库：https://github.com/supabase/supabase-js
+- 官方 JS 参考：https://supabase.com/docs/reference/javascript/introduction
+- 官方仓库说明其 JS SDK 覆盖数据库、Auth、Realtime、Storage、Edge Functions。
+- 决策：适合作为云端账号、备份、同步与文件服务候选；必须配合 Row Level Security，禁止把 service-role 密钥放到前端。离线主流程仍由本地 Dexie 数据层承担。
+
+### 选型结论
+- 本地数据库：Dexie（优先）
+- 云端：Supabase（候选，等待用户连接账号/项目）
+- 单元测试：Vitest（已加入初始工程）
+- 手机 E2E：Playwright（下一步）
+- 动效：CSS + Motion for React + SVG/Canvas（按场景选择）
+- 错误监控：PostHog 或 Sentry（二选一后再接入）
+- 设计协作：现阶段继续 MagicPath；Figma 作为可选协作工具，不建立平行设计事实来源

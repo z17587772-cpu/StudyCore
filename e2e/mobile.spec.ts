@@ -1,0 +1,74 @@
+import { expect, test } from "@playwright/test";
+
+test("mobile navigation and demo answering flow work", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await expect(nav).toBeVisible();
+  await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+
+  await nav.getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await expect(nav).toHaveCount(0);
+  await page.getByRole("button", { name: /B.*10 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByText("回答正确")).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});
+
+for (const width of [320, 360, 390, 430]) {
+  test(`no horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const widthCheck = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    expect(widthCheck.document).toBeLessThanOrEqual(widthCheck.viewport);
+    expect(widthCheck.body).toBeLessThanOrEqual(widthCheck.viewport);
+    await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "题库" }).click();
+    const bankWidths = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+    }));
+    expect(bankWidths.document).toBeLessThanOrEqual(bankWidths.viewport);
+  });
+}
+
+test("the app shell remains available after the first visit when offline", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(async () => {
+    if (!("serviceWorker" in navigator)) throw new Error("Service workers are unavailable");
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /把今天/ })).toBeVisible();
+  await context.setOffline(false);
+});
+
+
+test("local mistake book lists a wrong answer and lets the learner confirm mastery", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await nav.getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await page.getByRole("button", { name: /A.*5 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await expect(page.getByText("再理解一下")).toBeVisible();
+
+  await page.getByRole("button", { name: /退出练习/ }).click();
+  await nav.getByRole("button", { name: /学习/ }).click();
+  await page.getByRole("button", { name: /错题与难题/ }).click();
+  await expect(page.getByRole("heading", { name: "待复习错题" })).toBeVisible();
+  await expect(page.getByText(/物体在三个共点力作用下/)).toBeVisible();
+  await page.getByRole("button", { name: "已掌握" }).click();
+  await expect(page.getByText(/目前没有待复习错题/)).toBeVisible();
+});
