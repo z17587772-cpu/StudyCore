@@ -6,7 +6,7 @@ on:
     paths:
       - "docs/QUESTION_SOURCE_MANIFEST*.json"
       - "docs/OCR_GOLD_ANNOTATION*.json"
-      - "docs/OCR_GOLD_ANNOTATION*.json"
+      - "docs/OCR_GOLD_SET_AUTHORING_KIT.md"
       - "docs/OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
       - "docs/OCR_BENCHMARK_PROTOCOL.md"
       - "docs/OCR_MODEL_LICENSE_REVIEW.md"
@@ -18,6 +18,8 @@ on:
     branches: [main, docs/question-bank-research-roadmap]
     paths:
       - "docs/QUESTION_SOURCE_MANIFEST*.json"
+      - "docs/OCR_GOLD_ANNOTATION*.json"
+      - "docs/OCR_GOLD_SET_AUTHORING_KIT.md"
       - "docs/OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
       - "docs/OCR_BENCHMARK_PROTOCOL.md"
       - "docs/OCR_MODEL_LICENSE_REVIEW.md"
