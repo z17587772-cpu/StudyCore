@@ -2,7 +2,7 @@
   "annotationVersion": "1.0",
   "exampleOnly": true,
   "sampleId": "PHY-01",
-  "sourceFileSha256": "3ea299bda1628c107d3260848758e46f1929aa05f2818db25c18595bca5706c8",
+  "sourceFileSha256": "936c06eacacb62064d90fa44d2fe9dee0e9a071acd30945e002c2569641a89aa",
   "pageNumber": 1,
   "language": [
     "zh-CN"
@@ -29,7 +29,7 @@
       "readingOrder": 0,
       "bbox": {
         "x": 0.09,
-        "y": 0.08,
+        "y": 0.1,
         "width": 0.82,
         "height": 0.05
       },
