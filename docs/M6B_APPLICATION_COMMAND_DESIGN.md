@@ -1,8 +1,8 @@
 # M6-B 应用层提交命令设计与实现门禁
 
-> Draft 0.2｜2026-12-09  
+> Draft 0.3｜2026-12-09  
 > 类型：设计与静态代码核对；不修改应用代码、Dexie schema 或 migration。  
-> 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；PR #32 文档 head `42a2592cf58eae48f56e248f587fd49824dca6c7`。
+> 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成基线 `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；M6-A4 持久化补丁 PR #38 head `0ff8da5468c23a97f75f295407be7013fbab6d30`；M3 备份快照补丁 PR #37 head `593f9f1c718869e12f5c8a5e3455d91c1d9b641e`；本文档 PR #32 前一 head `888ac8c7d2ca67c1a24a3c11b44deeaf72ac7e94`。
 
 ## 1. 本轮核对结论
 
@@ -215,3 +215,47 @@ DeepSeek 提出的“两个选项映射到相同 token”和“响应含两个 I
 - 不执行 schema migration，直到 M3 Repository/迁移边界审查通过、DeepSeek 完成只读审查、迁移方案与回滚测试明确、用户确认实施。
 - 不因纯函数评分核心通过而放行 M6-A2–A4 的持久化生命周期。
 - 不把 CI 通过、静态读取或本次审查当成 Android 真机验收。
+
+
+## 11. 后续补丁的能力边界（2026-12-09）
+
+在 Draft 0.2 之后，已建立两个独立整改 PR。它们改善了局部问题，但不能替代 B2 的持久化命令账本和 schema migration。
+
+### 11.1 M3 备份快照补丁 PR #37
+
+- 分支：`fix/m3-consistent-backup-snapshot`
+- head：`593f9f1c718869e12f5c8a5e3455d91c1d9b641e`
+- base：PR #26 head `987dea2f805f0064fa75bb50117a1d2fb1d5a524`
+- `readLocalBackupSnapshot()` 将六张本地表放入同一个 Dexie readonly transaction。
+- 测试不仅验证六张表数据，还断言 helper 只调用一次 `transaction("r", ...六张表...)`。
+
+该补丁是 M3 数据一致性整改，不代表整个 M3 已通过验收，也不自动满足 M6-B 的 Repository/migration 门禁。PR #37 仍为 Open/Draft。
+
+### 11.2 M6-A 提交生命周期补丁 PR #38
+
+- 分支：`fix/m6-submit-persistence-guard`
+- head：`0ff8da5468c23a97f75f295407be7013fbab6d30`
+- base：PR #36 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`
+- 使用 `useRef` 同步锁阻止同一页面实例的重复提交事件；提交期间禁用选项、提交按钮、底部退出按钮和顶部返回按钮。
+- 只有 `recordAttempt()` 成功返回后才显示已判分；若保存 promise 报错，保持当前题目和选项，允许用户在同一页面重试。
+- 增加 Playwright 测试，连续派发两次提交事件并检查该题只出现一条 Attempt。
+
+**必须明确的限制：**
+- PR #38 没有创建稳定 `attemptId`，重试时仍会再次调用现有 `recordAttempt()`。
+- 没有持久化 pending command、唯一约束或跨标签页互斥。
+- 页面刷新/关闭后没有待提交 payload 的恢复能力。
+- 若发生“数据库已提交但调用方未能确认成功”这类结果不确定情况，内存锁不能证明重试不会重复写入。
+- 因此 PR #38 是同页面交互和保存状态的 L1 改善，不是 exactly-once，也不能替代 B2/B4。
+
+### 11.3 更新后的 M6-A 验收判断
+
+PR #38 解决了“UI 在保存成功前显示已判分”以及同页面快速重复事件的主要交互风险，但 M6-A2–A4 的完整持久化验收仍被以下事项阻断：
+
+1. 持久化稳定 attemptId 和唯一约束；
+2. Attempt 与 Mistake 派生更新的事务失败注入测试；
+3. 同一 attemptId 顺序/并发重复提交与 payload conflict 测试；
+4. 保存结果不确定时的安全恢复；
+5. 明确的旧 Attempt 兼容和 schema migration 方案；
+6. DeepSeek 对最新代码与 B2 migration 的独立只读审查。
+
+当前 PR #37/#38 均为 Open/Draft/unmerged。最新 GitHub Actions 查询未发现对应 workflow runs；没有据此声称 Vitest、Playwright、Build 或 Android 真机验证通过。
