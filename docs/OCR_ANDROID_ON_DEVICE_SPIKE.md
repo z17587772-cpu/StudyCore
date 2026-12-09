@@ -1,6 +1,6 @@
 # M5 Android 端侧 OCR 可行性 Spike
 
-> Draft 0.2｜2026-12-09  
+> Draft 0.3｜2026-12-09  
 > 关联：PR #30、Issue #23、OCR Benchmark Protocol。  
 > 状态：官方资料调研与验证计划；没有下载模型、构建 APK、运行推理或完成 Android 真机测试。
 
@@ -122,7 +122,7 @@ Android SDK/AAR 方案只覆盖原生 Android。若 StudyCore 继续以 React/Vi
 
 ## 9. 2026-12-09 官方 PP-OCRv6 Android 路线复核
 
-本轮直接核对了 PaddleOCR 官方仓库中的文件，而不只依赖搜索摘要：
+本轮直接核对了 PaddleOCR 官方仓库中的文件，而不只依赖搜索摘要。当前已核实上游 Android 示例代码结构，但模型与依赖的完整 SBOM 仍未完成：
 
 - Android 部署文档：`docs/version3.x/inference_deployment/cross_platform/android_deployment.md`，Git blob `69008d3b33db5239fcba180e3b2bd8fd2b924768`。
 - Android SDK 构建配置：`deploy/ppocr-android/ppocr-sdk/build.gradle.kts`，Git blob `1a220e392e168efb2b32377855934908b1411692`。
