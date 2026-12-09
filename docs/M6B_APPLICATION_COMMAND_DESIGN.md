@@ -1,8 +1,8 @@
 # M6-B 应用层提交命令设计与实现门禁
 
-> Draft 0.3｜2026-12-09  
+> Draft 0.4｜2026-12-09  
 > 类型：设计与静态代码核对；不修改应用代码、Dexie schema 或 migration。  
-> 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成基线 `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；M6-A4 持久化补丁 PR #38 head `0ff8da5468c23a97f75f295407be7013fbab6d30`；M3 备份快照补丁 PR #37 head `593f9f1c718869e12f5c8a5e3455d91c1d9b641e`；本文档 PR #32 前一 head `888ac8c7d2ca67c1a24a3c11b44deeaf72ac7e94`。
+> 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成基线 `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；M6-A4 持久化补丁 PR #38 head `9acbb171af28375ce6cfd2ab2a9a4fbb810c3270`；M3 备份快照补丁 PR #37 head `a90678a7debf2807cc0dff4cf0a02a3f9cc43c67`；本文档 PR #32 前一 head `888ac8c7d2ca67c1a24a3c11b44deeaf72ac7e94`。
 
 ## 1. 本轮核对结论
 
@@ -224,7 +224,7 @@ DeepSeek 提出的“两个选项映射到相同 token”和“响应含两个 I
 ### 11.1 M3 备份快照补丁 PR #37
 
 - 分支：`fix/m3-consistent-backup-snapshot`
-- head：`593f9f1c718869e12f5c8a5e3455d91c1d9b641e`
+- head：`a90678a7debf2807cc0dff4cf0a02a3f9cc43c67`
 - base：PR #26 head `987dea2f805f0064fa75bb50117a1d2fb1d5a524`
 - `readLocalBackupSnapshot()` 将六张本地表放入同一个 Dexie readonly transaction。
 - 测试不仅验证六张表数据，还断言 helper 只调用一次 `transaction("r", ...六张表...)`。
@@ -234,11 +234,12 @@ DeepSeek 提出的“两个选项映射到相同 token”和“响应含两个 I
 ### 11.2 M6-A 提交生命周期补丁 PR #38
 
 - 分支：`fix/m6-submit-persistence-guard`
-- head：`0ff8da5468c23a97f75f295407be7013fbab6d30`
+- head：`9acbb171af28375ce6cfd2ab2a9a4fbb810c3270`
 - base：PR #36 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`
 - 使用 `useRef` 同步锁阻止同一页面实例的重复提交事件；提交期间禁用选项、提交按钮、底部退出按钮和顶部返回按钮。
 - 只有 `recordAttempt()` 成功返回后才显示已判分；若保存 promise 报错，保持当前题目和选项，允许用户在同一页面重试。
 - 增加 Playwright 测试，连续派发两次提交事件并检查该题只出现一条 Attempt。
+- CI #212：Vitest、TypeScript/Vite Build、Playwright E2E 全部通过；CodeQL #194 通过。
 
 **必须明确的限制：**
 - PR #38 没有创建稳定 `attemptId`，重试时仍会再次调用现有 `recordAttempt()`。
@@ -258,4 +259,9 @@ PR #38 解决了“UI 在保存成功前显示已判分”以及同页面快速�
 5. 明确的旧 Attempt 兼容和 schema migration 方案；
 6. DeepSeek 对最新代码与 B2 migration 的独立只读审查。
 
-当前 PR #37/#38 均为 Open/Draft/unmerged。最新 GitHub Actions 查询未发现对应 workflow runs；没有据此声称 Vitest、Playwright、Build 或 Android 真机验证通过。
+当前 PR #37/#38 均为 Open/Draft/unmerged。最新对应 head 的 GitHub Actions CI 与 CodeQL 均通过；这不等于 Android 真机验收，也不等于 M3/M6 全部验收通过。
+
+
+### PR #37 的测试边界补充
+
+PR #37 的测试现在断言 helper 只调用一次 Dexie readonly transaction，并把六张表作为数组传入；CI #214 的 40 项测试、Build、Playwright E2E 和 CodeQL #196 均通过。但该测试锁定的是事务调用形状，尚未通过并发写入或受控快照差异测试直接证明跨表一致性。后续 M3 验收应补行为级快照测试。
