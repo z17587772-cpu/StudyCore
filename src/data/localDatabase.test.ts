@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import Dexie from "dexie";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { demoQuestions } from "./demoQuestions";
 import {
   StudyCoreDatabase,
@@ -50,6 +50,27 @@ describe("StudyCore local database", () => {
       attempts: 2,
       mistakes: 1,
       correct: 0,
+    });
+  });
+
+  it("rolls back an attempt when the mistake write fails", async () => {
+    const target = makeDatabase();
+    await recordAttempt(target, "phy-001", ["A"], false, 100);
+
+    const mistakeWrite = vi
+      .spyOn(target.mistakes, "put")
+      .mockRejectedValue(new Error("injected mistake write failure"));
+
+    await expect(recordAttempt(target, "phy-001", ["B"], false, 200)).rejects.toThrow(
+      "injected mistake write failure",
+    );
+    mistakeWrite.mockRestore();
+
+    expect(await target.attempts.count()).toBe(1);
+    expect(await target.mistakes.get("phy-001")).toMatchObject({
+      wrongCount: 1,
+      lastWrongAt: 100,
+      resolved: 0,
     });
   });
 
