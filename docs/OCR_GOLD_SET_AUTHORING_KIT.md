@@ -144,3 +144,22 @@
 - [ ] 在合法 Gold 集冻结后运行 OCR benchmark
 
 **本文件完成不代表 Q0-B 或 M5 已完成。**
+
+
+## 10. Eight-page synthetic development fixture pack (2026-12-09)
+
+A first runnable input pack has been authored under `docs/ocr-pilot-fixtures/`:
+- 2 mathematics pages, 2 physics pages, 2 chemistry pages and 2 English pages.
+- SVG source pages, SHA-256 manifest entries and schema-shaped annotation drafts.
+- Coverage includes inequalities, sequence subscripts, vector notation, units, table reading order, ionic charges, reaction arrows/conditions, English contractions, punctuation, options and decimal points.
+
+This is a **development fixture pack, not a Gold Set**:
+- Every annotation is `exampleOnly=true` and `review.status=pending`.
+- The independent reviewer is unassigned; no double-blind annotation or adjudication has occurred.
+- Bounding boxes are approximate draft regions; they are not character-level ground truth.
+- SVG rendering is not equivalent to camera/scanner OCR. Any future OCR run must record renderer, version, DPI, color mode and raster hash.
+- No OCR engine has been run; no accuracy or performance result exists.
+
+The GitHub Actions validator now verifies the eight source SHA-256 values, 2-per-subject balance, annotation JSON Schema, cross-field integrity, pending/example-only guard and exact visible-text alignment against the SVG assets. These checks validate fixture integrity only; they do not approve Gold status or source rights.
+
+Next: independent human content review, second blind annotation, adjudication, and a documented internal-use/retention decision before promotion to any Gold Set.
