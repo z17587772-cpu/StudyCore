@@ -36,6 +36,7 @@ on:
       - "docs/OCR_MODEL_LICENSE_REVIEW.md"
       - "docs/M5_Q0_ACCEPTANCE_CHECKLIST.md"
       - "scripts/validate_question_source_manifest.py"
+      - "scripts/render_ocr_pilot_fixtures.py"
       - "requirements-docs.txt"
       - ".github/workflows/validate-question-bank-docs.yml"
   workflow_dispatch:
@@ -53,7 +54,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pinned CJK font package
+      - name: Install CJK font package
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends fontconfig fonts-noto-cjk
