@@ -234,3 +234,19 @@ The current official deployment guide points to `PaddleOCR/deploy/ppocr-android`
 - [ONNX Runtime license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE)
 
 **Decision:** PP-OCRv6 tiny/small remains a viable candidate for a separate Android spike, not an approved production dependency. The model-card license badges are preliminary declared-license evidence, not a substitute for immutable revision pinning, complete dependency notices, source/data provenance and intended-use review. Do not redistribute model weights until those gates are closed.
+
+
+## 8. Immutable PP-OCRv6 model revisions pinned (2026-12-09)
+
+The four candidate model repositories now have full immutable Hugging Face commit SHAs recorded in `docs/PP_OCRV6_MODEL_PINNING_MANIFEST.json`:
+
+| Role | Tier | Repository | Revision |
+|---|---|---|---|
+| Detection | tiny | PaddlePaddle/PP-OCRv6_tiny_det_onnx | `2ba1506c0380b8f0b03dd142459aac66d4421f6c` |
+| Recognition | tiny | PaddlePaddle/PP-OCRv6_tiny_rec_onnx | `2612ab37152ae0a677521bae4e1e3d4fb4cf7c30` |
+| Detection | small | PaddlePaddle/PP-OCRv6_small_det_onnx | `28fe5895c24fd108c19eb3e8479f4ab385fbfc62` |
+| Recognition | small | PaddlePaddle/PP-OCRv6_small_rec_onnx | `b8f84f0b80c529de40b4fbb3544b84fa7233a513` |
+
+All four model cards currently declare Apache-2.0. The model repositories are split into detection and recognition; a full OCR pipeline requires both. The Hugging Face file listings show approximate ONNX sizes of 1.78 MB + 4.46 MB for tiny and 9.88 MB + 21.2 MB for small. These are displayed size labels, not downloaded-byte verification.
+
+**Still not complete:** no model weights/config files have been downloaded; no file SHA-256 has been computed; no pinned-revision license files have been independently archived; OpenCV Maven artifact and full transitive dependency NOTICE/SBOM remain open. The immutable revisions are pinned for reproducibility only and do not mean the models are approved for product use.
