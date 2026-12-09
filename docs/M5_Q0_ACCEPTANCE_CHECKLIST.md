@@ -26,7 +26,7 @@
 | Q0-15 | Android 端侧 OCR 候选与验证路径 | OCR_ANDROID_ON_DEVICE_SPIKE.md + 官方 PP-OCRv6 Android 文档 | 研究设计完成 | 已找到官方 ONNX Runtime Android 示例与 tiny/small 模型路径；未下载、未构建、未在真机运行，不代表集成可行性已验证 |
 | Q0-16 | 原创 OCR 试点输入夹具 | OCR_PILOT_FIXTURE_PACK.md + docs/ocr-pilot-fixtures/ | 开发夹具已创建，非 Gold | 已创建四科各 2 页 SVG、SHA-256 清单和标注草稿；独立复核、双人盲标、仲裁、权限确认和真实 OCR 运行均未完成 |
 | Q0-17 | 原创样本内容自检 | OCR_PILOT_CONTENT_QA.md | 作者自检完成，独立复核待办 | 已核对数学不等式、物理公式/数据、化学方程式配平与英语语义；不能替代第二审查者和 Gold 仲裁 |
-| Q0-18 | SVG 到 PNG 的可复现渲染规范 | OCR_PILOT_RENDERING_PROTOCOL.md | 协议设计完成，渲染未执行 | 已规定 1200×1600、sRGB、白底和哈希/字体/renderer 固定要求；尚未选定 renderer、生成 PNG 或完成重复性验证 |
+| Q0-18 | SVG 到 PNG 的可复现渲染规范 | OCR_PILOT_RENDERING_PROTOCOL.md + scripts/render_ocr_pilot_fixtures.py | 已实现，等待 CI 实测 | 已固定 CairoSVG 2.7.1、Pillow 10.4.0、Ubuntu 24.04 与 Noto CJK 安装；脚本双次渲染逐字节比较并校验尺寸/背景/哈希，首轮 CI 尚待结果 |
 
 
 ## 2. Q0 完成定义
