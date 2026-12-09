@@ -2,7 +2,7 @@
   "annotationVersion": "1.0",
   "exampleOnly": true,
   "sampleId": "CHEM-02",
-  "sourceFileSha256": "246f0c4b49d1f0237938ad67fddcb055774a65f0773ad5dc6c335d79e9ac22a9",
+  "sourceFileSha256": "f8b82fbc696196898668823ffc3e066d082543bb0399a74061880810ad4f9064",
   "pageNumber": 1,
   "language": [
     "zh-CN"
@@ -29,7 +29,7 @@
       "readingOrder": 0,
       "bbox": {
         "x": 0.09,
-        "y": 0.08,
+        "y": 0.1,
         "width": 0.82,
         "height": 0.05
       },
