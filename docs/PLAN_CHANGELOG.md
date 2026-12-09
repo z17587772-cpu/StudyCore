@@ -51,3 +51,25 @@
 ## 尚未归档的原始文件
 
 原始 PDF 仍需以二进制文件方式加入 `docs/plans/01-original-plan-v1.0.pdf`。当前 GitHub 连接器可创建 UTF-8 文件和 Git blobs，但本轮可用的文件创建接口无法直接从本地附件上传二进制文件；因此不能把 Markdown 转录冒充原 PDF。先保留来源标识与归档路径，待支持二进制上传时补齐。
+
+## 2026-12-07 — 题库专项路线细化（Q0–Q8）
+
+- 新增 [QUESTION_BANK_STRATEGY.md](QUESTION_BANK_STRATEGY.md)：定义题源和版权状态、Question 逻辑模型、OCR/导入、去重、题目谱系、答案审核和质量门禁。
+- 新增 [QUESTION_BANK_ROADMAP.md](QUESTION_BANK_ROADMAP.md)：将题库扩充拆为 Q0–Q8 工作包，明确交付物、依赖、验收和试点。
+- 新增 [PROJECT_INVENTORY.md](PROJECT_INVENTORY.md)：统一仓库、分支、PR、Issue、工具和协作规则索引。
+- 此细化属于 V2.0 的 M5 题库导入与内容审核专项设计，不替代 V2.0、不改变 M0–M11 编号和依赖顺序。
+- 当前只执行 Q0 文档/研究归档；Q1–Q8 按 M5/M6/M7/M9 等主计划阶段推进，不提前开发。
+- 新增 Issue #23 跟踪此项规划工作。
+- 版权门禁：代码许可证不代表题目数据集内容自动开放；题目、图片、解析须分别核验来源与使用权。
+- AI/OCR 输出必须先进入待审核状态；正式题答案须核验；不允许未审核题目自动参与正式组卷。
+
+
+## 2026-12-09 — M5/Q0 治理与互操作研究扩展
+
+- 新增 [QTI 3.0.1 互操作研究](QTI_INTEROPERABILITY_RESEARCH.md)：定义 StudyCore 与 QTI 的边界、题型/评分映射、安全要求、未知语义保留策略和兼容等级。QTI 仅作为交换格式，不替代内部 schema。
+- 新增 [题库来源权利登记政策](QUESTION_SOURCE_RIGHTS_POLICY.md)、[JSON Schema](QUESTION_SOURCE_MANIFEST.schema.json) 与示例，按查看、保存、转换、衍生、私下分享、公开分发、商业用途拆分权限。
+- 新增 [题目质量审核评分表](QUESTION_REVIEW_SCORECARD.md)，并将答案正确性设为最高权重；版权、答案、题干完整性和隐私为不可被总分抵消的硬门禁。
+- 新增 OCR 样本登记和运行记录 CSV 模板；补充 PaddleOCR-VL、Pix2Text MFR/MFD、Granite Docling 的模型卡许可证与资源核验快照。模型卡许可仍不自动覆盖基座模型、训练数据、依赖和第三方资源。
+- 新增 [M5/Q0 验收清单](M5_Q0_ACCEPTANCE_CHECKLIST.md)，明确文档基线与实际 OCR benchmark 的不同验收层级。
+- 新增独立 GitHub Actions 工作流，对来源 JSON Schema 执行 Draft 2020-12 schema 检查、示例校验和六类负向用例；只有工作流成功后才把 Q0-03 标记为通过。
+- 按用户当前指示暂停 M4 服务端实施；M3 正式验收前不启动 Q1 TypeScript/Dexie schema 或 migration。以上均为 Q0 文档/验证工具，不是 M5 导入器实现。

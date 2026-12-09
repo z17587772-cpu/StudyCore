@@ -1,0 +1,36 @@
+name: Question-bank documentation validation
+
+on:
+  push:
+    branches: [docs/question-bank-research-roadmap]
+    paths:
+      - "docs/QUESTION_SOURCE_MANIFEST*.json"
+      - "scripts/validate_question_source_manifest.py"
+      - "requirements-docs.txt"
+      - ".github/workflows/validate-question-bank-docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/QUESTION_SOURCE_MANIFEST*.json"
+      - "scripts/validate_question_source_manifest.py"
+      - "requirements-docs.txt"
+      - ".github/workflows/validate-question-bank-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-source-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install documentation validator
+        run: python -m pip install -r requirements-docs.txt
+      - name: Validate schema and policy constraints
+        run: python scripts/validate_question_source_manifest.py

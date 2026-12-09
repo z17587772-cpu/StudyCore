@@ -1,84 +1,112 @@
 # StudyCore 项目状态
 
-> 最后更新：2026-12-07
+> 最后更新：2026-12-09（题库 Q0 扩展）  
+> 注意：main 分支仍保留早期 M0 文档快照；以下跨分支状态以 GitHub 当前开放 PR、分支 head 和 Actions 为准。
 
-## 当前阶段
+## 当前实际开发状态（跨分支）
 
-**M0 — 项目治理与文档基线**
+**当前主开发位置：M3 — 知识树与本地数据层，处于整改后复核/正式验收前。**
 
-## 已完成
+M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#27 的针对性整改自动化验证通过。但人工独立审查和 Android 真机验收仍未完成，因此不能宣告 M3 完成。M4 按用户当前要求暂缓，不开展服务端实施；M5 继续推进 Q0 规范、标准研究、来源权利治理和 benchmark 准备。
 
-- [x] 确认 GitHub 仓库：z17587772-cpu/StudyCore。
-- [x] 初始化 README。
-- [x] 建立 V2.0 计划文档。
-- [x] 建立 PRD、技术架构、计划变更记录。
-- [x] 建立开源项目评估与集成指南。
-- [x] 建立 GPT/Claude 协作规范。
-- [ ] 将原始 V1.0 PDF 二进制文件归档进仓库（当前连接器无直接二进制上传操作）。
+- PR #5、#14、#16、#17、#18、#20、#22、#24、#26、#27、#28、#29 均保持 Open / Draft / 未合并。
+- PR #22 依赖 PR #20，PR #20 依赖 PR #18，PR #18 依赖 PR #17；PR #17 依赖 PR #14；PR #14 依赖 PR #5。
+- PR #16 是独立安全升级工作线，基于 PR #5。
+- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已包含知识树 UI、四科切换、节点 CRUD、题目多知识点关联、Dexie 原子事务及 M3-01 父节点读写约束同步，并已同步最新 PR #20 上游。
+- PR #18 已修复 GPT 静态审查发现的最大合力箭头裁切：最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` 将 SVG 比例调整为 2.4 px/N，并新增最大 40 N 合力在 0°/90°方向的 Playwright 边界测试；CI `47867757711` 与 CodeQL `47867757457` 均成功。PR 描述已澄清电子转移示意不包含完整原子/电荷守恒配平教学。
+- PR #20 最新 head `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` 已同步 PR #18 最新 head `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c`（ahead 17 / behind 0）；新 head CI `47868370841` 与 CodeQL `47868370846` 均成功。
+- PR #22 最新 head `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` 已同步最新 PR #20 head（ahead 27 / behind 0）；CI `47868793217` 与 CodeQL `47868793248` 均成功，包含 Vitest、生产构建、完整 Playwright E2E 和 CodeQL。
+- Android 真机验收尚未完成；自动化浏览器测试不能替代真机。
+- PR #26（MJ-2/MJ-3）基于 PR #22 的独立整改分支，页内清除确认、完整 JSON 备份门槛、事务清除、题型不支持状态、判分只执行一次和顶层 ErrorBoundary 已实现；CI/CodeQL 成功，仍待人工审查。
+- PR #27（MJ-1）基于 PR #26，修复跨科目异步读取失败时旧数据残留/错误态被加载分支遮蔽；代码 head 的 Vitest、build、Playwright 18/18、CodeQL 通过，最新文档 head CI/CodeQL 也成功；仍待 Android 真机和人工审查。
+- PR #28（MJ-5）基于 PR #17，扫描器修复货币金额误识别为公式，支持四类定界符、转义判断、空/未匹配定界符。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131` 与 CodeQL `48112763160` 成功；最新文档 head `ef4cd2a09476c27f4a3c27efd85af6797c283f28` 的 CI `48113392260` 与 CodeQL `48113392384` 也成功。Android 公式体验仍需真机验收。
+- PR #29 是基于 PR #27 的 M4 文档准备 Draft PR，新增 `docs/M4_SYNC_CONTRACT.md`，定义操作信封、push/pull 契约、幂等、cursor、冲突、墓碑、状态机和验收矩阵；不包含后端代码、数据库、认证或云同步，用户授权前不启用。
+- MJ-4 依赖治理静态核验已记录在 Issue #25 评论 `7524570910`: PR #16 未提交 lockfile，采用 `npm install --legacy-peer-deps`，audit 以 `|| true` 非阻断；M3 基线仍是 Vitest `^3.2.0`、无 lockfile、`npm install`。下一步应先审查 peer/engine 兼容，再以独立 Draft PR 引入 lockfile、`npm ci` 和明确的 audit 门禁；本轮未修改 PR #16 或 M3 上游分支。
+- PR #24 的 Q0 研究更新已核验 PaddleOCR（Apache-2.0）、Pix2Text（MIT）、Docling（MIT）、PDF.js（Apache-2.0）的仓库级 SPDX；模型权重、依赖和题库内容仍须独立核验。新增 [OCR Benchmark Protocol](OCR_BENCHMARK_PROTOCOL.md)，定义约 40 页合法样本、Gold Standard、PDF.js/PaddleOCR/Pix2Text/Docling/Hybrid 对照、公式/关键符号/版面指标与复现记录；尚未收集样本或运行模型。Q1 仍受 M3 正式验收门槛约束。
+- Q0 本轮新增：`QTI_INTEROPERABILITY_RESEARCH.md`（QTI 3.0.1 映射/安全/保真策略）、`QUESTION_SOURCE_RIGHTS_POLICY.md`、`QUESTION_SOURCE_MANIFEST.schema.json` 及示例、`QUESTION_REVIEW_SCORECARD.md`。这些是文档/治理准备，不代表 Q1 schema、Q2 导入器或 OCR benchmark 已实现。
+- 新增 M5/Q0 验收清单，区分 Q0 文档准备、JSON Schema 自动校验、合法样本集与实际 OCR benchmark；Q0 文档基本建立，但 Q0-B 实证验证仍未开始。
+- OCR benchmark 现有 CSV 样本登记与运行记录模板；模型候选补充 PaddleOCR-VL-1.8、Pix2Text MFR/MFD、Granite Docling 的模型卡许可/资源快照。均未下载模型、未运行 benchmark。
+- 来源权利 JSON Schema 增加 GitHub Actions 专项验证，Draft 2020-12 schema 检查、合法示例和 6 类负向用例通过：CI [48117323679](https://github.com/z17587772-cpu/StudyCore/actions/runs/48117323679)，PR 检查 [48117284727](https://github.com/z17587772-cpu/StudyCore/actions/runs/48117284727)。此前两次失败发生在 requirements-docs.txt 尚未提交的中间提交；后续完整提交已通过。
+- 尚需 GPT/Claude 交叉评审。
+- GPT 已完成 PR #18 该项静态问题的修复与回归验证；仍需 Claude 独立复核 PR #18/#20/#22。
+- PR #16 是 PR #5 基线上的独立安全维护分支（ahead 3 / behind 0），不是 M3 stacked 链中的直接下游。其 Vitest 4.1.12 升级及 CI `npm install --legacy-peer-deps` workaround 的 CI/CodeQL 均通过，npm audit artifact 声称 0 vulnerabilities；但尚无人工 review。应先审查 peer 依赖绕过的影响，再决定是否把 PR #16 合入 PR #17 上游链；不得直接把它并入 M3 分支。
+- Issue #19 的父节点类型缺口已在 PR #20 上游修复，并同步至 PR #22；两条分支最新自动化检查均通过。Issue 暂保持 open，等待人工评审与依赖 PR 合并后再关闭。
+- 所有 PR 继续 Draft；未经用户明确授权不合并。
 
-## 当前技术决策
+## 当前优先队列
 
-- 前端：React + TypeScript + Vite（待检查现有原型后锁定）。
-- 离线：PWA + Dexie / IndexedDB。
-- 后端：Node.js + TypeScript + Express + Prisma。
+1. PR #28 自动化验证已通过；下一步由 Claude 独立复核解析器边界，并安排 Android 公式真机验收。
+2. MJ-4：独立审查 PR #16 的 peer workaround，制定 lockfile / npm ci / audit 门禁方案；不得直接改 PR #16 或 M3 上游分支。
+3. 对 PR #18/#20/#22/#26/#27 安排 GPT/Claude 独立交叉代码评审，重点检查依赖关系、Repository 约束、数据迁移和移动端交互。
+4. 完成 Android 真机验收：窄屏、触控、安全区、软键盘、科目切换、长题干/公式和刷新持久化。
+5. 在代码评审和 Android 真机结果均满足后，再评估 M3-02 是否验收完成及下一阶段。
+6. Issue #19/#21/#4 在对应验收完成前保持 open；所有 Draft PR 保持 Draft，不擅自合并。
+7. 题库专项继续推进 Q0 文档、来源权利治理和 benchmark 样本准备；Q1 数据模型/迁移仍等待 M3 正式验收。M4 按用户当前要求暂缓，不进行服务端实施。
+
+## 题库专项
+
+- [Issue #23](https://github.com/z17587772-cpu/StudyCore/issues/23)：M5/Q0 题库扩充规范、开源工具评估与实施路线图。
+- [题库扩充方案](QUESTION_BANK_STRATEGY.md)。
+- [M5/Q0 验收清单](M5_Q0_ACCEPTANCE_CHECKLIST.md)。
+- Q0 文档基线已基本建立；PR #24 最新 head `bcf28f8f4a66f47facf167620d93ea0a4485b715` 的来源 JSON Schema 自动校验通过。合法样本与 OCR 实证 benchmark 仍待，Q0-B 未完成。
+- [题库实施路线图](QUESTION_BANK_ROADMAP.md)。
+- 首轮试点建议：高一物理第三章（力的合成与分解、共点力平衡）。
+- 题源必须记录来源和权利状态；代码许可证不能代替题目数据授权。
+- OCR/AI 结果先进入待审核区；正式题目必须答案核验、知识点审核和来源追溯。
+- 题库质量优先于题目数量；目标指标是试点验收门槛，不是已达成数据。
+
+## 当前技术决策与约束
+
+- 前端：React + TypeScript + Vite。
+- 本地数据：Dexie / IndexedDB；离线优先。
 - 公式：KaTeX。
-- 复习：ts-fsrs（版本与运行时要求需验证）。
-- Android：Capacitor，后期实施。
+- 云端：不创建 Supabase、不启用云同步。
+- 分析：不发送 PostHog 事件。
+- Android：先完成 Android Chrome/真机验证，再评估 Capacitor。
+- AI：生成结果必须审核；未经批准不引入付费 API 或密钥。
+- 依赖安全提示：PR #16 独立分支 `feature/vitest-security-upgrade` head `e9aa277b818ff74823c2699bad28734cb50afdf0` 的 CI/CodeQL 通过，npm audit artifact 报告 0 vulnerabilities；当前 M3 stacked 分支仍有 Vitest/tinypool 开发依赖告警（1 moderate、2 critical）。CI audit 步骤非阻断，因此 M3 CI success 不代表依赖零漏洞。PR #16 尚无人工 review；其 `--legacy-peer-deps` workaround 需先审查，再决定通过 PR #17 依赖链整合。
+- 不允许 GPT/Claude 同时编辑同一分支或同一文件。
 
-## 本轮工作记录
+## 2026-12-08 — M0–M3 收尾与 Claude 独立审查
 
-### 2026-12-07 — M0 文档基线启动
+- 新建 [Issue #25：M0–M3 收尾审查](https://github.com/z17587772-cpu/StudyCore/issues/25)，统一跟踪 M0–M3 事实核对、Claude 独立代码审查、缺陷整改和验收。
+- 当前核验的 PR #18/#20/#22 CI 与 CodeQL 均成功；PR #16 安全升级分支 CI 与 CodeQL 也成功；相关 PR 均 Open / Draft / 未合并，尚无人工 review。
+- GPT 首轮静态核对提示：M3 分支 package.json 仍使用 Vitest `^3.2.0`；仓库未跟踪 package-lock.json，CI 使用 `npm install`；npm audit 步骤以 `|| true` 生成非阻断报告。需 Claude 独立确认依赖可复现性与 PR #16 的 `--legacy-peer-deps` 风险。
+- 已在 Issue #25 及 PR #16/#22 评论中记录审查安排；Claude 任务限定为只读审查，不修改任何代码分支或文件，避免与 GPT 并行编辑冲突。
+- M0 原始 V1.0 PDF 二进制归档仍待 Issue #1；Android 真机验收仍待 Issue #4。两项不能由代码审查或 Playwright 代替。
+- M3 正式验收前不启动 Q1 题库模型开发；所有 Draft PR 继续保持未合并。
 
-- 确认仓库为空仓库，默认分支 main，当前连接账号有管理/写入权限。
-- 创建 README、V2.0 计划、PRD、架构提案、计划变更记录、开源研究、AI 协作规范。
-- 记录 GitHub Star 操作限制：当前连接器没有 star repository 写操作；已保存可收藏项目清单和链接，未伪称已点星。
-- 插件核实：Superpowers installed=true；Context7 当前 installed=false。
-- 遗留：归档原始 PDF 二进制；创建第一批开发 Issue；检查实际 React 原型代码；M0 完成后进入 M1。
+## 2026-12-09 — M3 整改、M4 契约准备与 M5/Q0 核验
 
-## 下一步
+- MJ-2/MJ-3：Draft PR #26，基于 PR #22，已完成清除保护、备份门槛、事务处理、未支持题型状态、判分时机和 ErrorBoundary 整改；CI/CodeQL 成功。
+- MJ-1：Draft PR #27，基于 PR #26，修复知识树跨科目读取失败时旧数据残留和错误态分支顺序；代码 head Playwright 18/18，最新文档 head CI/CodeQL 成功。
+- MJ-5：Draft PR #28，基于 PR #17。代码 head `f7ef2724035f5df38985f6cd2186b6ea0ecf6f3f` 的 CI `48112763131`、CodeQL `48112763160` 成功；验证文档 head `ef4cd2a09476c27f4a3c27efd85af6797c283f28` 的 CI `48113392260`、CodeQL `48113392384` 也成功，均包含完整 Playwright E2E。
+- M4：Draft PR #29 新增本地优先同步契约草案。仅定义 API、幂等、冲突、墓碑、状态机、安全隐私和验收门槛；未创建云服务、未接入认证、未上传数据。M3 正式验收和用户明确授权仍是实施前置条件。
+- M5/Q0：PR #24 更新 OCR 工具仓库级许可证快照与 benchmark 设计。代码许可证不覆盖模型权重、依赖或题目数据；Q1 数据模型未启动。
+- 所有 PR 继续 Open / Draft / 未合并；Claude 独立审查与 Android 真机验收仍待完成。
 
-1. 创建 M0 文档/协作任务 Issue 与 M1 原型代码审查 Issue。
-2. 把原始 PDF 二进制文件补充到 docs/plans。
-3. 获取并检查现有 V0.1 原型源码后，决定是否完全沿用当前 React 技术栈。
-4. M0 验收后建立 M1 的实现计划和 UI 原型任务。
+## 历史记录说明
 
+以下旧记录保留作为历史过程，不再作为当前执行状态。旧章节中出现的 M0 当前阶段、M1 原型下一步等信息，是项目早期快照；应优先参考本文顶部的跨分支状态和 V2.0 路线图。
 
-## 2026-12-07 补充：V0.1 原型已定位
+## 早期 M0 / M1 记录（历史）
 
-- 找到 MagicPath 项目「StudyCore 智能高考学习系统」（项目 ID: `480352034239942656`），组件「StudyCore 可交互产品原型」（组件 ID: `480352069983809536`）。
-- 已完成源码层面审查，记录在 [PROTOTYPE_AUDIT.md](PROTOTYPE_AUDIT.md)。保留 UI 骨架；不将单文件 demo 直接当作生产代码。
-- M1 Issue：[#2](https://github.com/z17587772-cpu/StudyCore/issues/2)。开源验证 Issue：[#3](https://github.com/z17587772-cpu/StudyCore/issues/3)。M0 归档 Issue：[#1](https://github.com/z17587772-cpu/StudyCore/issues/1)。
-- 原型的关键缺口：两道硬编码题、单选状态、静态统计、无真实题库/本地持久化/同步/AI/公式动画。
-- Star 限制仍存在：当前 GitHub 工具集没有 star repository 写操作；研究清单已入库，点星需要通过 GitHub 页面手动完成。
+### M0 文档基线
+- 建立 README、V2.0 计划、PRD、架构提案、计划变更记录、开源调研、协作规范、项目状态。
+- 原始 V1.0 PDF 二进制归档仍待完成。
 
-
-## 2026-12-07 — M1 手机优先原型优化
-
-- 用户明确：StudyCore 主要服务手机；桌面端为响应式次要体验。
-- MagicPath 组件 `480352069983809536` 已提交新修订 `480359063587266560`，构建状态 completed。
-- 手机布局：底部四栏导航；答题时隐藏主导航；答题操作区贴近底部；safe-area inset；360px 以下压缩布局；760px 以上显示桌面侧栏。
-- 交互：题库关键词搜索、科目筛选、示例题进入答题、选择/提交/解析/下一题、今日任务完成状态。
-- 本地状态：仅将演示任务状态、演示答题次数和主题偏好写入 localStorage；不等于正式题目持久化或离线数据库。
-- 真实性：将未接入的正确率、错题量、连续学习天数显示为占位符，不再显示伪造的统计数字。
-- 新增手机优先验收规范：`docs/MOBILE_UX_GUIDELINES.md`。
-- 未完成：真实手机真机验收、IndexedDB/Dexie、本地题目/答题模型、离线题包、FSRS、同步、AI。当前构建完成不代表这些模块已实现。
-- 下一步：先取得手机端预览并在 Android Chrome 检查窄屏/安全区/长题干，再拆分答题领域逻辑，建立 Dexie 本地数据层。
+### M1 手机优先原型
+- MagicPath 原型已完成源码层面审查和手机布局优化。
+- 预览构建完成不等于 Android 真机触控/安全区/软键盘验收。
+- 原型和早期文档记录保留，作为历史决策依据。
 
 
-### M1 字体渲染复核补充（2026-12-07）
+## 2026-12-08 — 总计划复核与执行自检
 
-- 首次预览发现中文缺字形，出现方框；未将首次构建误判为验收通过。
-- 已加入 Noto Sans SC Web Font，并复查第二次预览：中文标题、导航、卡片与说明文字正常显示。
-- 最新 MagicPath revision：`480361068921765888`，build completed。
-- 当前预览使用 Google Fonts 在线字体；正式离线版应优先使用 Android/iOS 系统 CJK 字体，并评估将可许可的 Noto Sans SC 字体子集打包到本地 assets，避免离线时依赖外网。
-- 已完成的是构建与预览图检查；尚未完成用户 Android 真机触控/安全区/软键盘验收。
-
-
-## 当前执行队列（2026-12-07）
-
-1. [M1-02 手机真机验收](https://github.com/z17587772-cpu/StudyCore/issues/4)：优先在 Android Chrome 检查窄屏、安全区、触控、长题干和离线字体。
-2. [M1-03 MagicPath 源码导入 GitHub](https://github.com/z17587772-cpu/StudyCore/issues/5)：将当前原型变成可 clone、可构建、可持续协作的代码仓库。
-3. M2：公式展示验证（KaTeX）与本地数据层 spike（Dexie），需先确认前端工程已进入 GitHub。
-4. M0 仍有原始 V1.0 PDF 二进制归档任务（Issue #1）；开源许可证/版本验证继续跟踪 Issue #3。
-
-**执行原则**：手机体验优先；每个阶段遇到工具/技术限制先评估替代路径；不能完成的项目明确记为阻塞，不伪报完成。
+- 新增 [执行计划核对与自检报告](EXECUTION_AUDIT_2026-12-08.md)，逐项对账 M0–M11、Q0–Q8、开放 PR/Issue、人工 review 和自动化验证。
+- 纠正状态口径：M0–M3 是“主体实现推进、仍待评审/真机/正式验收”，不能统一标成只剩纠错；M4 未启动；Q0 是文档准备，Q1 等 M3 验收后开始。
+- 发现 Issue #6/#7/#8/#9 的勾选状态存在过期或历史冲突，需要按当前代码证据更新；Issue #19/#21 代码项虽已勾选，仍应保持 open 等待验收。
+- 发现 PR #14（M7 错题复盘）位于 PR #17/#18/#20/#22 上游依赖链，与 V2.0 阶段顺序不一致；先由 Claude 独立审查，再决定拆分或调整，不在审查期间改写分支。
+- 最新复核 PR #5/#14/#16/#17/#18/#20/#22/#24 均 Open / Draft / 未合并，且未发现正式 review submission。PR #18/#20/#22 的 CI/CodeQL 通过不等于代码审查或 Android 真机验收完成。
+- PR #24 当前 fetch 返回 mergeable=true（此前旧记录曾为 false）；仍保持 Draft，未申请合并。
+- 本次只更新文档，不修改功能分支，不合并 PR，不创建 Supabase 项目、不启用云同步、不发送 PostHog 事件。
