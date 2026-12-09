@@ -341,3 +341,63 @@ test("knowledge tree never shows the previous subject after a read failure and c
   await expect(manager.getByText("这个科目还没有章节")).toBeVisible();
   await expect(manager.getByRole("button", { name: "数学专属章节", exact: true })).toHaveCount(0);
 });
+
+
+test("invalid single-choice question configuration is not graded or persisted", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 20));
+  await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction("questions", "readwrite");
+      const store = transaction.objectStore("questions");
+      const get = store.get("phy-001");
+      get.onsuccess = () => {
+        const question = get.result;
+        if (!question) {
+          reject(new Error("Expected seeded demo question was not found"));
+          return;
+        }
+        question.answer = ["missing-option-id"];
+        store.put(question);
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    db.close();
+  });
+
+  await page.reload();
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await nav.getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /共点力平衡/ }).click();
+  await page.getByRole("button", { name: /B.*10 N/ }).click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+
+  await expect(page.getByRole("alert")).toContainText("题目配置有误，暂不判分");
+  await expect(page.getByText("回答正确")).toHaveCount(0);
+  await expect(page.getByText("再理解一下")).toHaveCount(0);
+
+  const attemptCount = await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const count = await new Promise<number>((resolve, reject) => {
+      const transaction = db.transaction("attempts", "readonly");
+      const countRequest = transaction.objectStore("attempts").count();
+      countRequest.onsuccess = () => resolve(countRequest.result);
+      countRequest.onerror = () => reject(countRequest.error);
+    });
+    db.close();
+    return count;
+  });
+  expect(attemptCount).toBe(0);
+});
