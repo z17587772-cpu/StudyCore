@@ -26,7 +26,8 @@
 | Q0-15 | Android 端侧 OCR 候选与验证路径 | OCR_ANDROID_ON_DEVICE_SPIKE.md + 官方 PP-OCRv6 Android 文档 | 研究设计完成 | 已找到官方 ONNX Runtime Android 示例与 tiny/small 模型路径；未下载、未构建、未在真机运行，不代表集成可行性已验证 |
 | Q0-16 | 原创 OCR 试点输入夹具 | OCR_PILOT_FIXTURE_PACK.md + docs/ocr-pilot-fixtures/ | 开发夹具已创建，非 Gold | 已创建四科各 2 页 SVG、SHA-256 清单和标注草稿；独立复核、双人盲标、仲裁、权限确认和真实 OCR 运行均未完成 |
 | Q0-17 | 原创样本内容自检 | OCR_PILOT_CONTENT_QA.md | 作者自检完成，独立复核待办 | 已核对数学不等式、物理公式/数据、化学方程式配平与英语语义；不能替代第二审查者和 Gold 仲裁 |
-| Q0-18 | SVG 到 PNG 的可复现渲染规范 | OCR_PILOT_RENDERING_PROTOCOL.md + scripts/render_ocr_pilot_fixtures.py | 已实现，等待 CI 实测 | 已固定 CairoSVG 2.7.1、Pillow 10.4.0、Ubuntu 24.04 与 Noto CJK 安装；脚本双次渲染逐字节比较并校验尺寸/背景/哈希，首轮 CI 尚待结果 |
+| Q0-19 | PP-OCRv6 Android 源码与模型许可复核 | OCR_ANDROID_ON_DEVICE_SPIKE.md + OCR_MODEL_LICENSE_REVIEW.md | 初步核验完成，完整 SBOM 待办 | 已核对官方 SDK 结构、minSdk 26、ONNX Runtime 1.21.1、tiny/small 四个模型卡 Apache-2.0；OpenCV Maven artifact、模型 revision/hash、完整 NOTICE 仍待核验 |
+| Q0-18 | SVG 到 PNG 的可复现渲染规范 | OCR_PILOT_RENDERING_PROTOCOL.md + scripts/render_ocr_pilot_fixtures.py | 第二轮渲染器修正中 | CairoSVG 首轮虽通过字节校验，但人工抽检发现部分下标/上标缺字；已切换 librsvg + Noto Sans/CJK 字体回退，等待新 CI 与人工视觉复核 |
 
 
 ## 2. Q0 完成定义
