@@ -2,17 +2,53 @@ name: Question-bank documentation validation
 
 on:
   push:
-    branches: [docs/question-bank-research-roadmap]
+    branches: [docs/question-bank-research-roadmap, docs/m5-ocr-model-license-review]
     paths:
       - "docs/QUESTION_SOURCE_MANIFEST*.json"
+      - "docs/OCR_GOLD_ANNOTATION*.json"
+      - "docs/OCR_GOLD_SET_AUTHORING_KIT.md"
+      - "docs/OCR_ANDROID_ON_DEVICE_SPIKE.md"
+      - "docs/ocr-pilot-fixtures/**"
+      - "docs/OCR_PILOT_FIXTURE_PACK.md"
+      - "docs/OCR_PILOT_CONTENT_QA.md"
+      - "docs/OCR_PILOT_RENDERING_PROTOCOL.md"
+      - "docs/OCR_PILOT_TESSERACT_SMOKE.md"
+      - "docs/OCR_PILOT_TESSERACT_FINDINGS.md"
+      - "docs/OCR_PILOT_CRITICAL_TOKEN_DIAGNOSTICS.md"
+      - "docs/OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
+      - "docs/OCR_BENCHMARK_PROTOCOL.md"
+      - "docs/OCR_MODEL_LICENSE_REVIEW.md"
+      - "docs/PP_OCRV6_MODEL_PINNING_MANIFEST.json"
+      - "docs/PP_OCRV6_ANDROID_DEPENDENCY_LICENSE_INVENTORY.md"
+      - "docs/PP_OCRV6_MODEL_PINNING_MANIFEST.json"
+      - "docs/M5_Q0_ACCEPTANCE_CHECKLIST.md"
       - "scripts/validate_question_source_manifest.py"
+      - "scripts/render_ocr_pilot_fixtures.py"
+      - "scripts/run_tesseract_pilot_smoke.py"
+      - "scripts/analyze_tesseract_critical_tokens.py"
+      - "scripts/validate_ppocrv6_model_pin_manifest.py"
       - "requirements-docs.txt"
       - ".github/workflows/validate-question-bank-docs.yml"
   pull_request:
-    branches: [main]
+    branches: [main, docs/question-bank-research-roadmap]
     paths:
+      - "docs/OCR_ANDROID_ON_DEVICE_SPIKE.md"
+      - "docs/ocr-pilot-fixtures/**"
+      - "docs/OCR_PILOT_FIXTURE_PACK.md"
+      - "docs/OCR_PILOT_CONTENT_QA.md"
+      - "docs/OCR_PILOT_RENDERING_PROTOCOL.md"
       - "docs/QUESTION_SOURCE_MANIFEST*.json"
+      - "docs/OCR_GOLD_ANNOTATION*.json"
+      - "docs/OCR_GOLD_SET_AUTHORING_KIT.md"
+      - "docs/OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
+      - "docs/OCR_BENCHMARK_PROTOCOL.md"
+      - "docs/OCR_MODEL_LICENSE_REVIEW.md"
+      - "docs/M5_Q0_ACCEPTANCE_CHECKLIST.md"
       - "scripts/validate_question_source_manifest.py"
+      - "scripts/render_ocr_pilot_fixtures.py"
+      - "scripts/run_tesseract_pilot_smoke.py"
+      - "scripts/analyze_tesseract_critical_tokens.py"
+      - "scripts/validate_ppocrv6_model_pin_manifest.py"
       - "requirements-docs.txt"
       - ".github/workflows/validate-question-bank-docs.yml"
   workflow_dispatch:
@@ -22,7 +58,7 @@ permissions:
 
 jobs:
   validate-source-manifest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,7 +66,33 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install documentation validator
+      - name: Install CJK font package
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fontconfig fonts-noto-cjk fonts-noto-core librsvg2-bin tesseract-ocr tesseract-ocr-chi-sim tesseract-ocr-eng
+      - name: Install documentation and rendering dependencies
         run: python -m pip install -r requirements-docs.txt
       - name: Validate schema and policy constraints
         run: python scripts/validate_question_source_manifest.py
+      - name: Validate PP-OCRv6 model pin manifest
+        run: python scripts/validate_ppocrv6_model_pin_manifest.py
+      - name: Render OCR pilot fixtures and verify reproducibility
+        run: python scripts/render_ocr_pilot_fixtures.py
+      - name: Run exploratory Tesseract OCR smoke baseline
+        run: python scripts/run_tesseract_pilot_smoke.py
+      - name: Analyze synthetic critical-token preservation
+        run: python scripts/analyze_tesseract_critical_tokens.py
+      - name: Upload exploratory Tesseract outputs and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: studycore-ocr-pilot-tesseract-smoke
+          path: artifacts/ocr-pilot-tesseract/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload derived OCR pilot PNGs and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: studycore-ocr-pilot-rendered-pngs
+          path: artifacts/ocr-pilot-rendered/
+          if-no-files-found: error
+          retention-days: 14

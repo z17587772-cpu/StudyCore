@@ -1,0 +1,137 @@
+{
+  "annotationVersion": "1.0",
+  "exampleOnly": true,
+  "sampleId": "MATH-01",
+  "sourceFileSha256": "35108431ea0c443e59e4a7b167624f0f2662e63322e69ba850dc91a944618a09",
+  "pageNumber": 1,
+  "language": [
+    "zh-CN"
+  ],
+  "annotator": {
+    "reviewerId": "assistant-authored-fixture",
+    "recordedAt": "2026-12-09T00:00:00Z"
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": {
+      "reviewerId": "UNASSIGNED_PENDING_INDEPENDENT_REVIEW",
+      "recordedAt": "2026-12-09T00:00:00Z"
+    },
+    "reviewedAt": "2026-12-09T00:00:00Z",
+    "notes": "Synthetic development fixture only. Not independently double-annotated; not eligible for Gold metrics."
+  },
+  "privacyReview": "not_applicable",
+  "readingOrderMethod": "human",
+  "segments": [
+    {
+      "segmentId": "MATH-01-S01",
+      "kind": "header",
+      "readingOrder": 0,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.1,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "第 1 页｜数学基础识别",
+      "criticalTokens": []
+    },
+    {
+      "segmentId": "MATH-01-S02",
+      "kind": "text",
+      "readingOrder": 1,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.16125,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "已知函数 y = -2x + 5，求当 y ≥ 1 时，x 的取值范围。",
+      "criticalTokens": [
+        "minus",
+        "plus",
+        "equals",
+        "inequality"
+      ]
+    },
+    {
+      "segmentId": "MATH-01-S03",
+      "kind": "math",
+      "readingOrder": 2,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.226875,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "-2x + 5 ≥ 1",
+      "criticalTokens": [
+        "minus",
+        "plus",
+        "inequality"
+      ]
+    },
+    {
+      "segmentId": "MATH-01-S04",
+      "kind": "math",
+      "readingOrder": 3,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.308125,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "-2x ≥ -4",
+      "criticalTokens": [
+        "minus",
+        "inequality"
+      ]
+    },
+    {
+      "segmentId": "MATH-01-S05",
+      "kind": "math",
+      "readingOrder": 4,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.389375,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "x ≤ 2",
+      "criticalTokens": [
+        "inequality"
+      ]
+    },
+    {
+      "segmentId": "MATH-01-S06",
+      "kind": "text",
+      "readingOrder": 5,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.470625,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "注意：两边同除以负数 -2 时，不等号方向改变。",
+      "criticalTokens": [
+        "minus"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "questionId": "MATH-01-Q1",
+      "segmentIds": [
+        "MATH-01-S01",
+        "MATH-01-S02",
+        "MATH-01-S03",
+        "MATH-01-S04",
+        "MATH-01-S05",
+        "MATH-01-S06"
+      ],
+      "questionType": "unknown",
+      "notes": "Fixture text block grouping only; content/answer review is pending."
+    }
+  ],
+  "pageNotes": "Original StudyCore synthetic OCR fixture. Subject=数学; focus=一次函数与不等式. Source SVG is the immutable input asset; annotation coordinates are draft approximations. Must be independently reviewed before any Gold use."
+}

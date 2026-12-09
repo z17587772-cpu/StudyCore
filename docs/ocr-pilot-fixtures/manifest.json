@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "datasetId": "studycore-ocr-pilot-fixtures-2026-12",
+  "status": "development_fixture_only",
+  "eligibility": "NOT_GOLD_NOT_FOR_METRICS",
+  "createdAt": "2026-12-09",
+  "rights": {
+    "sourceType": "project_authored_synthetic",
+    "rightsStatus": "project_authored_pending_contributor_policy_confirmation",
+    "publicRedistribution": "not_approved",
+    "commercialUse": "not_approved",
+    "note": "Original synthetic content authored for this repository. This manifest does not grant external redistribution or commercial rights."
+  },
+  "samples": [
+    {
+      "sampleId": "MATH-01",
+      "subject": "数学",
+      "title": "一次函数与不等式",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/MATH-01.svg",
+      "sourceFileSha256": "35108431ea0c443e59e4a7b167624f0f2662e63322e69ba850dc91a944618a09",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/MATH-01.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    },
+    {
+      "sampleId": "MATH-02",
+      "subject": "数学",
+      "title": "数列与分式结构",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/MATH-02.svg",
+      "sourceFileSha256": "2da94129e5716cacab558b90d041f9d341f220ec6b1325def03ce519b3c2c09b",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/MATH-02.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    },
+    {
+      "sampleId": "PHY-01",
+      "subject": "物理",
+      "title": "力的分解与合成",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/PHY-01.svg",
+      "sourceFileSha256": "936c06eacacb62064d90fa44d2fe9dee0e9a071acd30945e002c2569641a89aa",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/PHY-01.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    },
+    {
+      "sampleId": "PHY-02",
+      "subject": "物理",
+      "title": "匀变速直线运动数据",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/PHY-02.svg",
+      "sourceFileSha256": "11af086889877c6caaaf7a449b342ffc3c2fe4ab25cacbe8057ecdd6b682ac34",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/PHY-02.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    },
+    {
+      "sampleId": "CHEM-01",
+      "subject": "化学",
+      "title": "氧化还原与离子符号",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/CHEM-01.svg",
+      "sourceFileSha256": "3e5ef19b257030ca5811457d01beedb648b4f28c4fa8ddb57e2eb933e604f328",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/CHEM-01.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    },
+    {
+      "sampleId": "CHEM-02",
+      "subject": "化学",
+      "title": "反应条件与物质状态",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/CHEM-02.svg",
+      "sourceFileSha256": "f8b82fbc696196898668823ffc3e066d082543bb0399a74061880810ad4f9064",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/CHEM-02.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    },
+    {
+      "sampleId": "ENG-01",
+      "subject": "英语",
+      "title": "短文与标点",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/ENG-01.svg",
+      "sourceFileSha256": "3ee673c98d6a3c3bfc59138291f2838dc9e1227222308bac04cfcc217af27c14",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/ENG-01.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    },
+    {
+      "sampleId": "ENG-02",
+      "subject": "英语",
+      "title": "表格与选项边界",
+      "pagePath": "docs/ocr-pilot-fixtures/pages/ENG-02.svg",
+      "sourceFileSha256": "e58147b83b7de63387eddc070e7f8fc207a8a7fed4d0c8d3eed0398ba81055f2",
+      "annotationPath": "docs/ocr-pilot-fixtures/annotations/ENG-02.json",
+      "annotationStatus": "pending",
+      "exampleOnly": true,
+      "reviewStatus": "pending"
+    }
+  ]
+}
