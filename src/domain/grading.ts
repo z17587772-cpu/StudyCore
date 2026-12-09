@@ -101,10 +101,10 @@ export function gradeObjectiveQuestion(
     return { status: "invalid_question", feedbackCode: "missing_options" };
   }
 
-  const optionIds = options.map((option) => option?.id);
-  if (optionIds.some((id) => typeof id !== "string" || id.length === 0)) {
+  if (options.some((option) => !option || typeof option.id !== "string" || option.id.length === 0)) {
     return { status: "invalid_question", feedbackCode: "invalid_option_id" };
   }
+  const optionIds = options.map((option) => option.id);
   if (hasDuplicates(optionIds)) {
     return { status: "invalid_question", feedbackCode: "duplicate_option_id" };
   }
