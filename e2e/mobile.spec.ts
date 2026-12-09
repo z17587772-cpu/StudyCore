@@ -545,3 +545,69 @@ test("ambiguous true-false options fail closed and are not persisted", async ({ 
   });
   expect(attempts).toBe(0);
 });
+
+
+test("rapid duplicate submit events persist exactly one attempt", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(async () => (await indexedDB.databases()).some(item => item.name === "StudyCore" && item.version === 20));
+  await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("questions", "readwrite");
+      tx.objectStore("questions").put({
+        id: "e2e-submit-lock-001",
+        subject: "物理",
+        chapter: "M6 提交锁",
+        title: "重复提交防护回归",
+        stem: "物体所受合力为零时，加速度为多少？",
+        type: "single_choice",
+        options: [
+          { id: "A", label: "A", content: "零" },
+          { id: "B", label: "B", content: "不为零" },
+        ],
+        answer: ["A"],
+        explanation: "由牛顿第二定律，合力为零时加速度为零。",
+        difficulty: "基础",
+        source: { kind: "user", label: "Playwright 原创回归样本" },
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+
+  await page.reload();
+  const nav = page.getByRole("navigation", { name: "主导航" });
+  await nav.getByRole("button", { name: /题库/ }).click();
+  await page.getByRole("button", { name: /重复提交防护回归/ }).click();
+  await page.getByRole("button", { name: /A.*零/ }).click();
+
+  await page.getByRole("button", { name: "提交答案" }).evaluate(element => {
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  await expect(page.getByText("回答正确")).toBeVisible();
+
+  const savedAttempts = await page.evaluate(async () => {
+    const request = indexedDB.open("StudyCore", 20);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const records = await new Promise<Array<{ questionId: string }>>((resolve, reject) => {
+      const tx = db.transaction("attempts", "readonly");
+      const getAll = tx.objectStore("attempts").getAll();
+      getAll.onsuccess = () => resolve(getAll.result as Array<{ questionId: string }>);
+      getAll.onerror = () => reject(getAll.error);
+    });
+    db.close();
+    return records.filter(record => record.questionId === "e2e-submit-lock-001").length;
+  });
+  expect(savedAttempts).toBe(1);
+});
