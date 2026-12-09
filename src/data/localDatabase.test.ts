@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import Dexie from "dexie";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { demoQuestions } from "./demoQuestions";
 import {
   StudyCoreDatabase,
@@ -114,7 +114,21 @@ describe("StudyCore local database", () => {
       updatedAt: 90,
     });
 
+    const transactionSpy = vi.spyOn(target, "transaction");
     const snapshot = await readLocalBackupSnapshot(target);
+
+    expect(transactionSpy).toHaveBeenCalledTimes(1);
+    expect(transactionSpy).toHaveBeenCalledWith(
+      "r",
+      target.questions,
+      target.attempts,
+      target.mistakes,
+      target.studyTasks,
+      target.syncQueue,
+      target.knowledgeNodes,
+      expect.any(Function),
+    );
+    transactionSpy.mockRestore();
 
     expect(snapshot.questions).toHaveLength(demoQuestions.length);
     expect(snapshot.attempts).toHaveLength(1);
