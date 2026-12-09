@@ -283,7 +283,7 @@ function App() {
     </aside>
     <main className="main-area">
       <header className="topbar">
-        {practice ? <button className="icon-button" aria-label="返回" onClick={leavePractice}>‹</button> : <div className="mobile-brand"><span className="brand-mark mini">S</span><strong>StudyCore</strong></div>}
+        {practice ? <button className="icon-button" aria-label="返回" disabled={submitting} onClick={leavePractice}>‹</button> : <div className="mobile-brand"><span className="brand-mark mini">S</span><strong>StudyCore</strong></div>}
         <strong className="topbar-title">{practice ? "专项练习" : tab === "首页" ? "学习总览" : tab}</strong>
         <button className="icon-button" aria-label="切换主题" onClick={() => setDark(value => !value)}>☼</button>
       </header>
