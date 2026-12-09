@@ -72,6 +72,44 @@ export class StudyCoreDatabase extends Dexie {
 
 export const database = new StudyCoreDatabase();
 
+export interface LocalBackupSnapshot {
+  questions: Question[];
+  attempts: AttemptRecord[];
+  mistakes: MistakeRecord[];
+  studyTasks: StudyTaskRecord[];
+  syncQueue: SyncQueueRecord[];
+  knowledgeNodes: KnowledgeNodeRecord[];
+}
+
+/**
+ * Read every local store inside one readonly IndexedDB transaction so an export
+ * cannot combine rows from different committed database states.
+ */
+export async function readLocalBackupSnapshot(
+  target: StudyCoreDatabase,
+): Promise<LocalBackupSnapshot> {
+  return target.transaction(
+    "r",
+    target.questions,
+    target.attempts,
+    target.mistakes,
+    target.studyTasks,
+    target.syncQueue,
+    target.knowledgeNodes,
+    async () => {
+      const [questions, attempts, mistakes, studyTasks, syncQueue, knowledgeNodes] = await Promise.all([
+        target.questions.toArray(),
+        target.attempts.toArray(),
+        target.mistakes.toArray(),
+        target.studyTasks.toArray(),
+        target.syncQueue.toArray(),
+        target.knowledgeNodes.toArray(),
+      ]);
+      return { questions, attempts, mistakes, studyTasks, syncQueue, knowledgeNodes };
+    },
+  );
+}
+
 export async function seedQuestions(
   target: StudyCoreDatabase,
   questions: Question[],
