@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeObjectiveQuestion, OBJECTIVE_GRADING_RULE_VERSION } from "./grading";
+import { gradeObjectiveQuestion, gradeTrueFalseOptionQuestion, OBJECTIVE_GRADING_RULE_VERSION } from "./grading";
 import type { Question } from "./question";
 
 const choice: Pick<Question, "type" | "answer" | "options"> = {
@@ -135,5 +135,54 @@ describe("gradeObjectiveQuestion", () => {
     gradeObjectiveQuestion(multi, response);
     expect(answer).toEqual(["B", "A"]);
     expect(response).toEqual(["A", "B"]);
+  });
+});
+
+
+describe("gradeTrueFalseOptionQuestion", () => {
+  const trueFalse = {
+    type: "true_false" as const,
+    options: [
+      { id: "T", label: "A", content: "正确" },
+      { id: "F", label: "B", content: "错误" },
+    ],
+    answer: ["T"],
+  };
+
+  it("maps legacy option IDs to stable true/false tokens", () => {
+    expect(gradeTrueFalseOptionQuestion(trueFalse, ["T"])).toMatchObject({
+      status: "graded", isCorrect: true, feedbackCode: "answer_correct",
+    });
+    expect(gradeTrueFalseOptionQuestion(trueFalse, ["F"])).toMatchObject({
+      status: "graded", isCorrect: false, feedbackCode: "answer_incorrect",
+    });
+  });
+
+  it("does not infer meaning from A/B labels or option order", () => {
+    const ambiguous = { ...trueFalse, options: [
+      { id: "A", label: "A", content: "选项一" },
+      { id: "B", label: "B", content: "选项二" },
+    ] };
+    expect(gradeTrueFalseOptionQuestion(ambiguous, ["A"])).toEqual({
+      status: "invalid_question", feedbackCode: "invalid_true_false_answer",
+    });
+  });
+
+  it("rejects malformed option sets and answer references", () => {
+    expect(gradeTrueFalseOptionQuestion({ ...trueFalse, options: [trueFalse.options[0]] }, ["T"])).toEqual({
+      status: "invalid_question", feedbackCode: "missing_options",
+    });
+    expect(gradeTrueFalseOptionQuestion({ ...trueFalse, answer: ["missing"] }, ["T"])).toEqual({
+      status: "invalid_question", feedbackCode: "invalid_true_false_answer",
+    });
+  });
+
+  it("rejects empty and unknown responses without grading", () => {
+    expect(gradeTrueFalseOptionQuestion(trueFalse, [])).toEqual({
+      status: "invalid_response", feedbackCode: "empty_response",
+    });
+    expect(gradeTrueFalseOptionQuestion(trueFalse, ["unknown"])).toEqual({
+      status: "invalid_response", feedbackCode: "invalid_true_false_response",
+    });
   });
 });
