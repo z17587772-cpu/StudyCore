@@ -13,7 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Generate lockfile with the current peer-resolution policy
         run: npm install --package-lock-only --legacy-peer-deps
       - name: Verify clean install from generated lockfile
