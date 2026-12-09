@@ -7,6 +7,7 @@ import {
   clearLearningRecords,
   getLearningSummary,
   recordAttempt,
+  readLocalBackupSnapshot,
   seedQuestions,
 } from "./localDatabase";
 
@@ -83,6 +84,44 @@ describe("StudyCore local database", () => {
     expect(await target.questions.count()).toBe(demoQuestions.length);
     expect(await target.studyTasks.count()).toBe(1);
     expect(await getLearningSummary(target)).toEqual({ attempts: 0, mistakes: 0, correct: 0 });
+  });
+
+  it("reads every backup store through the consistent snapshot helper", async () => {
+    const target = makeDatabase();
+    await seedQuestions(target, demoQuestions);
+    await recordAttempt(target, "phy-001", ["A"], false, 100);
+    await target.studyTasks.add({
+      id: "backup-task",
+      title: "备份测试任务",
+      subject: "物理",
+      completed: false,
+      updatedAt: 110,
+    });
+    await target.syncQueue.add({
+      entityType: "attempt",
+      entityId: "phy-001",
+      operation: "upsert",
+      createdAt: 120,
+      idempotencyKey: "backup-attempt-1",
+    });
+    await target.knowledgeNodes.add({
+      id: "backup-chapter",
+      subject: "物理",
+      kind: "chapter",
+      title: "备份测试章节",
+      sortOrder: 0,
+      createdAt: 90,
+      updatedAt: 90,
+    });
+
+    const snapshot = await readLocalBackupSnapshot(target);
+
+    expect(snapshot.questions).toHaveLength(demoQuestions.length);
+    expect(snapshot.attempts).toHaveLength(1);
+    expect(snapshot.mistakes).toHaveLength(1);
+    expect(snapshot.studyTasks).toHaveLength(1);
+    expect(snapshot.syncQueue).toHaveLength(1);
+    expect(snapshot.knowledgeNodes).toHaveLength(1);
   });
 
   it("upgrades a populated v1 database to v2 without losing existing records", async () => {
