@@ -200,3 +200,37 @@ This review reflects public repository/model-card pages accessed on 2026-12-09, 
 - [PP-OCRv6 tiny recognizer model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec)
 
 Decision: add to benchmark shortlist only. No model download, app integration, or Android performance claim has been made.
+
+
+## 7. PP-OCRv6 tiny/small Android candidate (2026-12-09)
+
+This candidate was added after directly checking the current official Android deployment guide and the four ONNX model pages.
+
+| Component | Evidence observed | Status |
+|---|---|---|
+| PaddleOCR code | Official repository root `LICENSE` is Apache-2.0 | Declared license confirmed; exact commit must be pinned |
+| PP-OCRv6 tiny detection ONNX | Hugging Face model card declares Apache-2.0 | Declared license confirmed; immutable revision/hash not pinned |
+| PP-OCRv6 tiny recognition ONNX | Hugging Face model card declares Apache-2.0 | Declared license confirmed; immutable revision/hash not pinned |
+| PP-OCRv6 small detection ONNX | Hugging Face model card declares Apache-2.0 | Declared license confirmed; immutable revision/hash not pinned |
+| PP-OCRv6 small recognition ONNX | Hugging Face model card declares Apache-2.0 | Declared license confirmed; immutable revision/hash not pinned |
+| ONNX Runtime | Microsoft repository LICENSE is MIT | Declared code license confirmed |
+| OpenCV Android artifact | Official sample pins com.quickbirdstudios:opencv:4.5.3 | Exact Maven artifact license/NOTICE still to verify |
+| Kotlin Coroutines | Official sample pins 1.9.0 | License/NOTICE inventory still to verify |
+| Gradle/AGP and AndroidX | Official sample pins AGP 8.7.3 and catalogued AndroidX dependencies | Full dependency SBOM/NOTICE still to generate |
+| Model config/dictionary | Recognition model requires inference.yml alongside inference.onnx | File-level provenance and revision/hash still to pin |
+
+### 7.1 Official Android source facts
+
+The current official deployment guide points to `PaddleOCR/deploy/ppocr-android`, not the older `deploy/android_demo` path. The SDK/Demo split supports source-module and AAR integration. The published configuration uses minSdk 26, JDK/JVM 17, Kotlin 2.1.0, ONNX Runtime Android 1.21.1 and OpenCV 4.5.3. Detection and recognition ONNX files are separate; recognition also requires `inference.yml`.
+
+### 7.2 Source links
+
+- [PaddleOCR code license](https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE)
+- [Official Android deployment guide](https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/cross_platform/android_deployment.html)
+- [PP-OCRv6 tiny detection ONNX model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx)
+- [PP-OCRv6 tiny recognition ONNX model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx)
+- [PP-OCRv6 small detection ONNX model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx)
+- [PP-OCRv6 small recognition ONNX model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx)
+- [ONNX Runtime license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE)
+
+**Decision:** PP-OCRv6 tiny/small remains a viable candidate for a separate Android spike, not an approved production dependency. The model-card license badges are preliminary declared-license evidence, not a substitute for immutable revision pinning, complete dependency notices, source/data provenance and intended-use review. Do not redistribute model weights until those gates are closed.
