@@ -1,6 +1,6 @@
 # M6-B 应用层提交命令设计与实现门禁
 
-> Draft 0.1｜2026-12-09  
+> Draft 0.2｜2026-12-09  
 > 类型：设计与静态代码核对；不修改应用代码、Dexie schema 或 migration。  
 > 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；PR #32 文档 head `42a2592cf58eae48f56e248f587fd49824dca6c7`。
 
@@ -22,7 +22,7 @@
 目标：让一次用户提交成为一个可追踪、可重试、最多持久化一次的逻辑 Attempt，并确保 Attempt 与 Mistake 派生更新一致。
 
 非目标：
-- 不在本设计中修改 Dexie schema 或迁移；
+- 本文件只定义 B0 设计，不在本次文档提交中修改应用代码、Dexie schema 或 migration；进入 B2 实施必须先批准并完成 schema migration 设计；
 - 不引入 M4 云同步、账户或远端队列；
 - 不提前启动 Q1 题库模型；
 - 不实现填空/计算题评分或 M7 复习算法；
@@ -85,7 +85,8 @@ answering
 当前 Attempt 表没有稳定提交 ID 和唯一索引。因此，仅靠改造 React 状态或给 `recordAttempt()` 增加一个可选参数，无法可靠实现跨刷新幂等。
 
 候选实现方向（需要单独评审，不在本 PR 决定）：
-- 在 Attempt 记录中加入稳定 attemptId，并建立唯一索引；
+- **优先方案：新增 `submissionCommands` 表，以 `attemptId` 为主键保存提交意图、不可变 payload、评分结果与状态；Attempt 同时保存 `attemptId` 并建立唯一索引，形成命令账本与结果记录的双重约束；
+- 备选方案：只在 Attempt 记录中加入稳定 `attemptId` 并建立唯一索引。该方案能保证已落库 Attempt 去重，但刷新恢复所需的 pending payload 仍需独立持久化位置；
 - 同时保存最小的 questionRevision 与 gradingRuleVersion；
 - 评估原始响应的结构化存储边界；
 - 评估旧记录兼容策略：历史 Attempt 缺少 attemptId/revision 时，不能伪造历史值，也不能静默重判；
@@ -95,7 +96,7 @@ answering
 
 在以下门槛全部满足前，不实施 schema 变更：
 1. PR #20/#22/#26/#27 的 M3 数据访问边界得到独立审查；
-2. Claude 审查 Dexie 迁移、事务、并发与历史数据兼容风险；
+2. DeepSeek 独立审查 Dexie 迁移、事务、并发与历史数据兼容风险；
 3. 单独 migration 设计明确版本号、索引、旧数据处理、失败回滚与测试；
 4. 用户确认进入该迁移实施阶段。
 
@@ -139,7 +140,7 @@ M6-B 的验收说明必须明确实现到了哪一级，不能把 L1 描述成�
 
 B0 文档完成不代表 M6-B 已实现；M6-B 也不得在 M3 未验收时绕过 Repository/migration 门禁。
 
-## 9. Claude 独立审查需要回答的问题
+## 9. DeepSeek 独立审查需要回答的问题
 
 1. 当前 Dexie 版本/表定义能否在不升级 schema 的情况下提供真正持久化幂等？请给出证据，不要仅提出内存 Map。
 2. Attempt 与 Mistake 事务的失败注入测试应如何设计，才能证明两者不会部分提交？
@@ -148,3 +149,69 @@ B0 文档完成不代表 M6-B 已实现；M6-B 也不得在 M3 未验收时绕�
 5. 当前 UI 在保存失败后允许切题/退出的行为是否造成用户误以为记录已完成？应如何处理待保存状态？
 6. 逐项指出本设计与实际代码不一致处，给出文件路径、行号和复现方式。
 
+
+
+## 10. DeepSeek 审查反馈与代码证据复核（2026-12-09）
+
+本节把 DeepSeek 报告中的风险判断与本次可读取的 PR 分支代码逐项对照。审查仍为只读；本次只更新设计文档，不修改应用代码、数据库 schema 或 migration。
+
+### 10.1 已由代码确认：M6 UI 的提交状态早于持久化
+
+在 M6-A4 集成 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`：
+
+- `src/App.tsx` 的 `submitAnswer()` 先检查 `graded`，完成纯函数判分后先调用 `setGraded(true)`，随后才 `await recordAttempt(...)`（约 L108–L145）。
+- `src/data/localDatabase.ts` 的 `recordAttempt()` 每次调用都会新增 Attempt，并在同一 Dexie read-write transaction 中更新 Mistake（约 L87–L116）。单次调用原子，不代表重复调用幂等。
+- 保存失败后 UI 仅显示错误提示；当前没有同一逻辑提交的持久化重试状态。
+- React state guard 不能代替同步提交锁或数据库幂等约束。快速重复事件是否能在具体设备上稳定复现，仍需受控测试；但当前持久化接口本身确实不具备去重能力。
+
+结论：这是 M6-A2–A4 的真实验收阻塞项。修复至少要做到：同步阻止同一页面的并发提交；保存成功后才进入 `graded_saved`；保存失败保留同一 command 和 ID；底层持久化提供事务内幂等。单纯调整按钮 disabled 不足以解决跨刷新和并发幂等。
+
+### 10.2 已由代码确认：M6-A1 已检查重复响应
+
+在 `src/domain/grading.ts`（PR #33 head `d7061f72ff9ccdcd24eed2a7f95733bfcc08899c`）：
+
+- `hasDuplicates(response)` 在集合比较前执行，重复响应返回 `invalid_response / duplicate_response_id`（约 L127–L128）。
+- 测试 `src/domain/grading.test.ts` 已覆盖重复提交选项 ID 和空响应。
+
+因此，“评分核心可能把重复多选项静默折叠后判对”的风险不是当前已证实缺陷。后续可补充更多输入畸形测试，但不应把它列为已发生的 Major 问题。
+
+### 10.3 已由代码确认：M6-A4 显式按语义映射，不按 A/B 或顺序猜测
+
+在 `src/domain/grading.ts`（PR #36 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`）：
+
+- `normalizeTrueFalseToken()` 只接受去除首尾空格后的 `true/false/正确/错误/对/错/是/否`。
+- 选项 ID 唯一性、content 类型、映射后必须同时包含 true 与 false、答案 ID 合法性、响应恰好一个合法 ID，均在调用评分核心前校验。
+- `tokenById` 将选项 ID 映射到稳定 domain token；选项顺序不参与语义判断。
+- 测试覆盖顺序反转、A/B 标签不构成语义、标点不被自动忽略、空响应与未知 ID。
+
+DeepSeek 提出的“两个选项映射到相同 token”和“响应含两个 ID”目前属于测试补强建议：实现分别通过 `new Set(mapped).size !== 2` 与 `response.length !== 1` 拒绝，不是已发现的判分绕过。当前 `demoQuestions.ts` 只有两道单选题，没有内置判断题；这不能替代对用户历史 IndexedDB 题目数据的兼容性扫描。
+
+### 10.4 幂等与刷新恢复必须作为两个独立问题设计
+
+仅在 Attempt 上增加唯一 `attemptId` 可以阻止同一逻辑 Attempt 重复落库，但它本身不保存尚未完成的提交 payload，因此不能单独解决刷新恢复。
+
+推荐方案 B（本文件更新后的优先方案）：
+
+1. 新增 `submissionCommands` 表，`attemptId` 为主键；保存 payload 摘要/不可变响应、questionId、questionRevision、gradingRuleVersion、评分结果、提交时间与状态。
+2. 第一步将 pending command 持久化；若相同 ID 已存在，必须比较不可变 payload，相同则复用，不同则返回 conflict。
+3. 第二步在同一个 Dexie read-write transaction 中重新读取 command 状态，并原子完成 Attempt 写入、Mistake 派生更新、command 状态转为 committed。已 committed 的命令直接返回 duplicate，不重复累计。
+4. Attempt 增加 `attemptId` 并建立唯一索引作为防御性约束；历史 Attempt 缺少 ID 时保留为空，不伪造历史提交 ID。
+5. 启动恢复只扫描 pending command；重试只执行持久化，不重新判分。对未知 schema/评分版本的命令必须保留并提示人工处理，不得静默丢弃或按新规则重判。
+6. 命令表和 Attempt/Mistake 的事务方法放在数据层 Repository/Command Repository 内；React UI 不直接操作 Dexie 表。
+
+这是一种两阶段本地持久化协议：pending command 先独立落库；finalization transaction 再原子写 Attempt、Mistake 和 committed 状态。若 finalization 失败，第一阶段的 pending command 仍可恢复。必须通过事务失败注入、重复并发、刷新重启和 payload conflict 测试验证。
+
+### 10.5 DeepSeek 报告中需要降级为“未验证/建议”的事项
+
+- M6-A1 重复多选项可能被 Set 静默去重：现有核心代码已在排序比较前显式拒绝重复 response，故不成立为当前缺陷。
+- M6-A4 两选项映射相同、响应含两个元素：代码已有拒绝逻辑，缺的是专门测试，不是已证实的逻辑错误。
+- 现有内置题库中存在旧判断题标签不兼容：当前 demo seed 没有判断题；用户既有 IndexedDB 数据仍需扫描，不能断言已发生。
+- `gradingRuleVersion` 未进入 Attempt：这是当前 schema 的真实追溯缺口，纳入 B2 migration。
+- UI 竞态：状态先于持久化成功是已确认事实；具体设备上重复点击的复现频率需 E2E/Android 实测，不能只凭代码推断发生频率。
+
+### 10.6 本轮验收边界
+
+- 本文档更新不代表 M6-B 已实现。
+- 不执行 schema migration，直到 M3 Repository/迁移边界审查通过、DeepSeek 完成只读审查、迁移方案与回滚测试明确、用户确认实施。
+- 不因纯函数评分核心通过而放行 M6-A2–A4 的持久化生命周期。
+- 不把 CI 通过、静态读取或本次审查当成 Android 真机验收。
