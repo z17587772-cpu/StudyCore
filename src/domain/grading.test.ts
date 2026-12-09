@@ -76,6 +76,19 @@ describe("gradeObjectiveQuestion", () => {
     });
   });
 
+  it("rejects whitespace-only option and answer identifiers", () => {
+    const invalidOption = { ...choice, options: [
+      { id: " ", label: "A", content: "甲" },
+      { id: "B", label: "B", content: "乙" },
+    ] };
+    expect(gradeObjectiveQuestion(invalidOption, ["B"])).toEqual({
+      status: "invalid_question", feedbackCode: "invalid_option_id",
+    });
+    expect(gradeObjectiveQuestion({ ...choice, answer: [" "] }, ["A"])).toEqual({
+      status: "invalid_question", feedbackCode: "invalid_answer_id",
+    });
+  });
+
   it("grades multi-select as an order-independent exact set", () => {
     const multi = { ...choice, type: "multiple_choice" as const, answer: ["A", "B"] };
     expect(gradeObjectiveQuestion(multi, ["B", "A"])).toMatchObject({
