@@ -2,7 +2,7 @@
   "annotationVersion": "1.0",
   "exampleOnly": true,
   "sampleId": "MATH-02",
-  "sourceFileSha256": "64e1321f4e1a735f3f148c57cf16b1d4183b5033e065ee32efcb37835c31c0a5",
+  "sourceFileSha256": "2da94129e5716cacab558b90d041f9d341f220ec6b1325def03ce519b3c2c09b",
   "pageNumber": 1,
   "language": [
     "zh-CN"
@@ -29,7 +29,7 @@
       "readingOrder": 0,
       "bbox": {
         "x": 0.09,
-        "y": 0.08,
+        "y": 0.1,
         "width": 0.82,
         "height": 0.05
       },
