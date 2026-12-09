@@ -250,3 +250,10 @@ The four candidate model repositories now have full immutable Hugging Face commi
 All four model cards currently declare Apache-2.0. The model repositories are split into detection and recognition; a full OCR pipeline requires both. The Hugging Face file listings show approximate ONNX sizes of 1.78 MB + 4.46 MB for tiny and 9.88 MB + 21.2 MB for small. These are displayed size labels, not downloaded-byte verification.
 
 **Still not complete:** no model weights/config files have been downloaded; no file SHA-256 has been computed; no pinned-revision license files have been independently archived; OpenCV Maven artifact and full transitive dependency NOTICE/SBOM remain open. The immutable revisions are pinned for reproducibility only and do not mean the models are approved for product use.
+
+
+## 9. Android direct dependency license inventory
+
+Added `docs/PP_OCRV6_ANDROID_DEPENDENCY_LICENSE_INVENTORY.md`. The official SDK module's direct dependencies are ONNX Runtime Android 1.21.1 (MIT), QuickBird OpenCV 4.5.3 (Apache-2.0), Kotlin Coroutines Android 1.9.0 (Apache-2.0) and AndroidX Core KTX 1.15.0 (Apache-2.0). The demo app additionally uses Coil Compose 2.7.0 (Apache-2.0) and AndroidX/Compose components.
+
+This is direct-artifact metadata only. The complete resolved transitive graph, all NOTICE texts, native AAR contents, and packaged APK/AAR SBOM remain unverified. JUnit/test tooling is separated from runtime dependencies.
