@@ -133,3 +133,18 @@ M6-A 不受以下事项阻塞；M6-B 以后需要明确：
 - [ ] 完成 M6-B 依赖评审后再实现 Attempt 持久化
 
 **当前完成的是实施拆解，不是答题引擎实现。**
+
+
+## 10. 实施进度（2026-12-09）
+
+| 切片 | 代码 PR | 当前状态 | 已验证内容 |
+|---|---|---|---|
+| M6-A1 | [#33](https://github.com/z17587772-cpu/StudyCore/pull/33) | Draft，CI/CodeQL push checks 通过 | 单选/多选/判断纯函数评分；无部分分；无 DB 改动 |
+| M6-A2 | [#34](https://github.com/z17587772-cpu/StudyCore/pull/34) | Draft，CI/CodeQL push checks 通过 | 单选接入练习 UI；无效题目不写入 Attempt |
+| M6-A3 | [#35](https://github.com/z17587772-cpu/StudyCore/pull/35) | Draft，最新 head 检查中 | 多选交互与端到端回归；待最新 head CI/CodeQL 结果 |
+
+边界说明：
+- PR #34 的判断题暂时仍沿用原有 option-ID 判分；需要单独的数据映射审查后再切换到稳定 `true` / `false` token。
+- PR #35 将多选提交路由到 M6-A1 纯函数评分器，按正确选项集合精确匹配，不提供部分分。
+- A1/A2/A3 都没有修改 Dexie schema、migration 或 Attempt 持久化结构。
+- CI 成功只说明自动化检查通过，不替代独立代码审查与 Android 真机验收。
