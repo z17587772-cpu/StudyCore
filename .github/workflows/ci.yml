@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "fix/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -33,6 +33,8 @@ jobs:
           name: npm-audit-report
           path: npm-audit.json
           if-no-files-found: ignore
+      - name: Enforce dependency audit
+        run: npm audit --audit-level=moderate
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
