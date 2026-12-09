@@ -110,3 +110,62 @@ M3 主体实现已覆盖知识树、Dexie v2 和跨科目错误隔离；PR #26/#
 - 最新复核 PR #5/#14/#16/#17/#18/#20/#22/#24 均 Open / Draft / 未合并，且未发现正式 review submission。PR #18/#20/#22 的 CI/CodeQL 通过不等于代码审查或 Android 真机验收完成。
 - PR #24 当前 fetch 返回 mergeable=true（此前旧记录曾为 false）；仍保持 Draft，未申请合并。
 - 本次只更新文档，不修改功能分支，不合并 PR，不创建 Supabase 项目、不启用云同步、不发送 PostHog 事件。
+
+
+## 2026-12-09 晚间 — PR 状态与 M6 增量复核
+
+> 本节由 GitHub 当前 PR 对象、compare_commits 与对应 head 的 Actions 记录核对；历史记录保留，不覆盖旧审查过程。
+
+### PR 状态快照
+
+以下 PR 均为 Open / Draft / unmerged；本次 GitHub PR API 对象均返回 `mergeable=true`：
+
+| PR | Head SHA | Base |
+|---|---|---|
+| #5 | `0b70db2c8c38eb9aeb6f616de5d6931e1e819601` | `main` |
+| #14 | `2bdaec48390b0bee8f9c5a50709bb885028b2a74` | #5 |
+| #17 | `0337b0a264fb96bee21cc350278f80520c7ef5ba` | #14 |
+| #18 | `2cfb6d18af413e1ddcfb3f68f98f9d7f1977586c` | #17 |
+| #20 | `bf7bdeb3712a8414b7b78603c9b43eaa3294ffae` | #18 |
+| #22 | `a93a96fc4bc2d2e1c2ba69ac9165ddcc86f6de7d` | #20 |
+| #16 | `e9aa277b818ff74823c2699bad28734cb50afdf0` | #5 |
+| #26 | `987dea2f805f0064fa75bb50117a1d2fb1d5a524` | #22 |
+| #27 | `9a1a37f3c0cbccb8351ad977cf8be58443114774` | #26 |
+| #28 | `ef4cd2a09476c27f4a3c27efd85af6797c283f28` | #17 |
+| #31 | `52593b289fb6d23714b3280f493e471fba0c508f` | #27 |
+| #24 | `50c536f6cceff929df0b639b914af01f9c193672` | `main` |
+| #30 | `60e8dd4e58b2b540e897fa13a6dc4e3b16487631` | #24 |
+| #32 | `e64b973b9807259b9b6011f597fefc0a4b47961c` | #24 |
+| #33 | `d7061f72ff9ccdcd24eed2a7f95733bfcc08899c` | #27 |
+| #34 | `971f18056ff7c0f3c804714a21cd3303b0bde60e` | #33 |
+| #35 | `6d60c0f9f4ffd7a1538b6ed017bc277cd8885fad` | #34 |
+| #36 | `14cb7c0a231bcd3b1c42187136e677a989f5eaad` | #35 |
+
+### #5 / #24 分支偏移
+
+- #5 相对 main：ahead 45、behind 2；#24 相对 main：ahead 72、behind 2；两者 merge base 均为 `2ba218f4f8637f85523675de8f8a9573058de87b`。
+- compare_commits 显示 main 端当前 commit 为 `8e40ec40aa5f5a2e9ca10a82c5b1f0797a592be3`。这两次 main 端提交对应审查文档误入 main 后的新增与删除纠正。
+- 当前 GitHub PR API 返回 mergeable=true；此前曾返回 false 的历史原因尚无充分证据。未 rebase、retarget、merge 或改写任何分支。
+
+### 最新自动化验证口径
+
+- #5/#14/#16/#17/#18/#20/#22/#26/#27/#28/#31：当前 head push CI 与 CodeQL 均查到 success。
+- #33/#34/#35/#36：当前 head push CI 与 CodeQL 均查到 success。
+- #24：当前 head 的 pull_request 事件 Question-bank documentation validation 成功；未查到该 SHA 的 push 事件记录。
+- #30：当前 head 的 push Question-bank documentation validation 成功。
+- #32：当前 head 未检索到对应 push / pull_request workflow run；不宣称 runtime CI 通过。
+- 以上是 GitHub Actions 记录，不代表本轮本地执行测试，也不代表 Android 真机验收。
+
+### M6-A1 至 A4 代码审查初步结果
+
+已读取 PR #33–#36 的 diff，以及 #36 head 的 `src/App.tsx` 和 `src/data/localDatabase.ts`：
+
+- A1：纯函数评分核心区分有效判分、无效题目、无效响应和未支持题型；覆盖单选/多选/判断主要边界，未发现明显阻断级判分逻辑错误。
+- A2：单选 UI 适配对无效配置 fail closed；A3 多选采用无序集合精确匹配、不提供部分分；A4 判断题仅在选项内容具有明确语义时映射稳定 true/false token，不按 A/B 或选项顺序猜测。
+- M6-B 关键缺口仍存在：`App.submitAnswer` 在 `recordAttempt` 完成前就设置 graded；保存失败只有提示，没有同一逻辑 Attempt 的持久化重试状态。需要稳定 attemptId、幂等写入、并发防重、事务失败恢复和刷新恢复测试。
+- M6-B 先完成应用层命令契约及 M3 Repository 边界审查；在独立 migration 评审前不修改 Dexie schema。M6-C 填空评分暂不越过 M6-B 门禁。
+- A1–A4 仍需 Claude 独立代码审查；自动化通过不等于人工审查通过。
+
+### 当前验收限制
+
+M3 尚未正式验收，仍需独立代码审查与 Android 真机验收；M5 尚无真实 Gold 样本、双人标注或 OCR benchmark；M4 继续暂停；Q1 题库数据模型继续等待 M3 正式验收。所有 PR 继续保持 Open / Draft，不合并、不关闭、不改变 Draft 状态。
