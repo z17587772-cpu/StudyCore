@@ -159,9 +159,10 @@ M6-A 不受以下事项阻塞；M6-B 以后需要明确：
 
 ### M6-A4 验证补记
 
-- 最新 head：`13c2dedbf1aedbddc097516c5e4d2bbe58cb9ea3`
-- CI [48278548626](https://github.com/z17587772-cpu/StudyCore/actions/runs/48278548626)：success（Vitest、build、Playwright E2E）。
-- CodeQL [48278548706](https://github.com/z17587772-cpu/StudyCore/actions/runs/48278548706)：success。
+- 最新 head：`14cb7c0a231bcd3b1c42187136e677a989f5eaad`
+- CI [48279137073](https://github.com/z17587772-cpu/StudyCore/actions/runs/48279137073)：success（Vitest、build、Playwright E2E）。
+- CodeQL [48279137088](https://github.com/z17587772-cpu/StudyCore/actions/runs/48279137088)：success。
+- 补充覆盖：选项顺序反转仍按明确语义判分；“是/否”映射；带标点的模糊内容拒绝判分。
 - 判断题映射只接受明确语义内容，不按选项位置猜测；无效配置不记录 Attempt。
 - 仍未修改 Dexie schema、migration 或 Attempt 持久化结构；PR #36 保持 Draft。
 
