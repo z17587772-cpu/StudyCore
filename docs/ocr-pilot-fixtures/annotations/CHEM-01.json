@@ -1,0 +1,140 @@
+{
+  "annotationVersion": "1.0",
+  "exampleOnly": true,
+  "sampleId": "CHEM-01",
+  "sourceFileSha256": "53e006334ad98f59121929c2e7cdd37664c83810196141ae38d8c3de679a4af2",
+  "pageNumber": 1,
+  "language": [
+    "zh-CN"
+  ],
+  "annotator": {
+    "reviewerId": "assistant-authored-fixture",
+    "recordedAt": "2026-12-09T00:00:00Z"
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": {
+      "reviewerId": "UNASSIGNED_PENDING_INDEPENDENT_REVIEW",
+      "recordedAt": "2026-12-09T00:00:00Z"
+    },
+    "reviewedAt": "2026-12-09T00:00:00Z",
+    "notes": "Synthetic development fixture only. Not independently double-annotated; not eligible for Gold metrics."
+  },
+  "privacyReview": "not_applicable",
+  "readingOrderMethod": "human",
+  "segments": [
+    {
+      "segmentId": "CHEM-01-S01",
+      "kind": "header",
+      "readingOrder": 0,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.08,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "第 5 页｜化学式与电荷识别",
+      "criticalTokens": []
+    },
+    {
+      "segmentId": "CHEM-01-S02",
+      "kind": "text",
+      "readingOrder": 1,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.16125,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "在酸性溶液中，MnO₄⁻ 可将 Fe²⁺ 氧化为 Fe³⁺。",
+      "criticalTokens": [
+        "subscript",
+        "superscript",
+        "ionic_charge"
+      ]
+    },
+    {
+      "segmentId": "CHEM-01-S03",
+      "kind": "chemistry",
+      "readingOrder": 2,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.226875,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O",
+      "criticalTokens": [
+        "plus",
+        "arrow",
+        "subscript",
+        "superscript",
+        "ionic_charge"
+      ]
+    },
+    {
+      "segmentId": "CHEM-01-S04",
+      "kind": "text",
+      "readingOrder": 3,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.308125,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "观察：Fe²⁺ → Fe³⁺，铁元素化合价升高。",
+      "criticalTokens": [
+        "arrow",
+        "superscript",
+        "ionic_charge"
+      ]
+    },
+    {
+      "segmentId": "CHEM-01-S05",
+      "kind": "text",
+      "readingOrder": 4,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.37375,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "观察：MnO₄⁻ → Mn²⁺，锰元素化合价降低。",
+      "criticalTokens": [
+        "arrow",
+        "subscript",
+        "superscript",
+        "ionic_charge"
+      ]
+    },
+    {
+      "segmentId": "CHEM-01-S06",
+      "kind": "text",
+      "readingOrder": 5,
+      "bbox": {
+        "x": 0.09,
+        "y": 0.439375,
+        "width": 0.82,
+        "height": 0.05
+      },
+      "text": "关键符号：离子电荷为上标，化学式中的原子个数为下标。",
+      "criticalTokens": []
+    }
+  ],
+  "questions": [
+    {
+      "questionId": "CHEM-01-Q1",
+      "segmentIds": [
+        "CHEM-01-S01",
+        "CHEM-01-S02",
+        "CHEM-01-S03",
+        "CHEM-01-S04",
+        "CHEM-01-S05",
+        "CHEM-01-S06"
+      ],
+      "questionType": "unknown",
+      "notes": "Fixture text block grouping only; content/answer review is pending."
+    }
+  ],
+  "pageNotes": "Original StudyCore synthetic OCR fixture. Subject=化学; focus=氧化还原与离子符号. Source SVG is the immutable input asset; annotation coordinates are draft approximations. Must be independently reviewed before any Gold use."
+}
