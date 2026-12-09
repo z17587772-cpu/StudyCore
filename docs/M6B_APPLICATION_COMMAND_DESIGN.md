@@ -1,0 +1,150 @@
+# M6-B 应用层提交命令设计与实现门禁
+
+> Draft 0.1｜2026-12-09  
+> 类型：设计与静态代码核对；不修改应用代码、Dexie schema 或 migration。  
+> 对照：PR #27 head `9a1a37f3c0cbccb8351ad977cf8be58443114774`；M6-A4 集成 head `14cb7c0a231bcd3b1c42187136e677a989f5eaad`；PR #32 文档 head `42a2592cf58eae48f56e248f587fd49824dca6c7`。
+
+## 1. 本轮核对结论
+
+已读取 `src/App.tsx` 与 `src/data/localDatabase.ts`。当前实现存在以下可直接从代码确认的事实：
+
+1. `submitAnswer()` 在 `recordAttempt()` 完成前调用 `setGraded(true)`。这使 UI 的“已判分/不可再提交”状态先于数据库保存成功。
+2. `recordAttempt()` 在一个 Dexie read-write transaction 中新增 Attempt，并更新 Mistake；单次调用内部具备原子性。
+3. `AttemptRecord` 只有自增 `id`、`questionId`、`selectedAnswer`、`isCorrect`、`answeredAt`，没有稳定 `attemptId`、question revision 或评分规则版本。
+4. `attempts` 表当前索引为 `++id, questionId, answeredAt, isCorrect`，没有按逻辑提交 ID 唯一约束。
+5. `recordAttempt()` 每次调用都会 `add` 一条 Attempt；答错时无条件增加 `wrongCount`。相同逻辑提交再次调用会重复记录/计数。
+6. 保存失败时 UI 显示“答案已判定，但本次记录未能保存”，但当前没有“重试保存同一提交”的操作状态；刷新后也没有可靠方式识别该待保存提交。
+
+注意：第 2 点只证明单次事务原子性，不证明重复调用幂等；第 6 点只描述当前可见 UI/数据结构，不代表浏览器中绝无其他恢复途径。
+
+## 2. 目标与非目标
+
+目标：让一次用户提交成为一个可追踪、可重试、最多持久化一次的逻辑 Attempt，并确保 Attempt 与 Mistake 派生更新一致。
+
+非目标：
+- 不在本设计中修改 Dexie schema 或迁移；
+- 不引入 M4 云同步、账户或远端队列；
+- 不提前启动 Q1 题库模型；
+- 不实现填空/计算题评分或 M7 复习算法；
+- 不把 React state 当作跨刷新持久化机制。
+
+## 3. 建议的应用层命令边界
+
+UI 不再直接拼装数据库副作用。建议建立独立的提交命令入口（名称仅为建议）：
+
+```ts
+type SubmitAttemptCommand = {
+  attemptId: string;              // 首次提交前生成；所有重试必须复用
+  questionId: string;
+  questionRevision: string;       // 当前题目尚无此字段，需在迁移评审中解决
+  rawResponse: unknown;           // 由题型适配器提供不可变快照
+  grading: {
+    status: "correct" | "incorrect" | "pending_review";
+    feedbackCode: string;
+    gradingRuleVersion: string;
+  };
+  submittedAt: number;
+};
+
+type PersistAttemptResult =
+  | { status: "saved"; attemptId: string }
+  | { status: "duplicate"; attemptId: string }
+  | { status: "retryable_failure"; attemptId: string; reason: string }
+  | { status: "conflict"; attemptId: string; reason: string };
+```
+
+这是应用层概念接口，不是要求照抄为数据库 schema。真实类型应与现有题型、评分结果和数据层接口对齐。
+
+职责划分：
+- 题型适配器：验证输入并生成原始响应快照；
+- 纯评分核心：只计算结果，不读写数据库；
+- SubmitAttemptCommand handler：固定 attemptId，协调判分结果与持久化；
+- Attempt repository：在一个事务中执行幂等检查、Attempt 写入与 Mistake 更新；
+- React UI：只展示 answering / submitting / graded_saved / graded_unpersisted 等状态，不直接承担幂等逻辑。
+
+## 4. 持久化状态机
+
+```text
+answering
+  └─ submit → submitting
+       ├─ transaction committed → graded_saved
+       ├─ transaction failed → graded_unpersisted
+       └─ same attemptId already committed → graded_saved (duplicate result)
+```
+
+约束：
+- 第一次提交前创建 attemptId；双击、重试和恢复均不得生成新 ID。
+- 事务成功之前不得向用户显示“记录已保存”。
+- 写入失败时保留原始响应、判分结果和 attemptId；重试只重试持久化，不重新判分。
+- 同一 attemptId 携带不同 questionId、revision、响应或评分结果时返回 conflict，不覆盖原记录。
+- Attempt 与 Mistake 的写入必须在同一事务内；幂等检查也必须处于同一 read-write transaction 内，避免并发竞态。
+- 对同一 attemptId 的第二次请求返回第一次提交的持久化结果，不再增加 wrongCount 或 attempts。
+
+## 5. 当前 schema 的阻断点与迁移门禁
+
+当前 Attempt 表没有稳定提交 ID 和唯一索引。因此，仅靠改造 React 状态或给 `recordAttempt()` 增加一个可选参数，无法可靠实现跨刷新幂等。
+
+候选实现方向（需要单独评审，不在本 PR 决定）：
+- 在 Attempt 记录中加入稳定 attemptId，并建立唯一索引；
+- 同时保存最小的 questionRevision 与 gradingRuleVersion；
+- 评估原始响应的结构化存储边界；
+- 评估旧记录兼容策略：历史 Attempt 缺少 attemptId/revision 时，不能伪造历史值，也不能静默重判；
+- 明确 schema 升级失败/回滚时旧数据安全策略。
+
+不得把现有 `syncQueue.idempotencyKey` 直接当作 Attempt 幂等账本：它属于同步队列语义，M4 仍暂停，复用会混淆本地作答记录与远端同步职责。
+
+在以下门槛全部满足前，不实施 schema 变更：
+1. PR #20/#22/#26/#27 的 M3 数据访问边界得到独立审查；
+2. Claude 审查 Dexie 迁移、事务、并发与历史数据兼容风险；
+3. 单独 migration 设计明确版本号、索引、旧数据处理、失败回滚与测试；
+4. 用户确认进入该迁移实施阶段。
+
+## 6. 恢复能力分级
+
+必须把“同页面重试”和“刷新后恢复”区分开：
+
+- **L1 同页面重试**：React 内存保留同一 command，可实现，但关闭/刷新页面后会丢失。
+- **L2 刷新后恢复**：必须有独立且可靠的持久化待处理记录。当前 attempts schema 不具备该能力；localStorage 只能作为候选草案，不能与 IndexedDB Attempt/Mistake 事务原子提交，也不能单独证明 exactly-once。
+- **L3 浏览器崩溃/存储失败恢复**：需要明确浏览器存储保证、配额/隐私模式行为与故障测试；不能仅凭普通 E2E 通过宣称完成。
+
+M6-B 的验收说明必须明确实现到了哪一级，不能把 L1 描述成“刷新恢复”。
+
+## 7. 必需测试矩阵
+
+| 场景 | 预期 |
+|---|---|
+| 首次正确提交 | 1 条 Attempt；correct 统计增加 1 |
+| 首次错误提交 | 1 条 Attempt；wrongCount 按规则增加 1 |
+| 同一 ID 顺序重复提交 | 仍只有 1 条逻辑 Attempt；错题不重复累计 |
+| 同一 ID 并发提交 | 最多一条逻辑 Attempt；其他调用返回 duplicate |
+| 同一 ID 不同 payload | 返回 conflict；原记录不被覆盖 |
+| 不同 ID、同一题连续答错 | 两条 Attempt；wrongCount 增加 2 |
+| Attempt 写入失败 | Mistake 不得单独更新 |
+| Mistake 更新失败 | Attempt 不得单独保留 |
+| 事务失败后同 ID 重试 | 最终只保存一次 |
+| 题目 revision 变化 | 旧 Attempt 仍引用旧 revision，不按新答案重判 |
+| 页面刷新 | 按声明的 L1/L2/L3 能力验证；不得超范围宣称 |
+| 评分规则版本变化 | 历史 Attempt 保留原评分规则版本 |
+
+建议使用 Dexie 可控失败注入或受控 transaction 测试验证事务回滚；仅 mock repository 的 happy path 不足以证明 IndexedDB 事务行为。
+
+## 8. 推荐实施拆分
+
+- **B0（当前）**：应用层命令契约、风险与测试矩阵；不改 schema。
+- **B1**：M3 Repository 边界审查及迁移方案评审；单独 Draft PR。
+- **B2**：经批准的最小 schema migration + 幂等 repository 实现；旧数据兼容测试。
+- **B3**：React 提交状态机、同页面保存重试和明确的恢复提示。
+- **B4**：刷新恢复能力（只有在 durable pending record 方案经评审后才实施）。
+- **B5**：并发、事务故障、刷新恢复、移动端回归与验收。
+
+B0 文档完成不代表 M6-B 已实现；M6-B 也不得在 M3 未验收时绕过 Repository/migration 门禁。
+
+## 9. Claude 独立审查需要回答的问题
+
+1. 当前 Dexie 版本/表定义能否在不升级 schema 的情况下提供真正持久化幂等？请给出证据，不要仅提出内存 Map。
+2. Attempt 与 Mistake 事务的失败注入测试应如何设计，才能证明两者不会部分提交？
+3. 稳定 attemptId、questionRevision、gradingRuleVersion 的最小迁移是否会影响 PR #20/#22/#26/#27 的分支依赖？
+4. 是否存在不复用 syncQueue 语义的安全刷新恢复方案？
+5. 当前 UI 在保存失败后允许切题/退出的行为是否造成用户误以为记录已完成？应如何处理待保存状态？
+6. 逐项指出本设计与实际代码不一致处，给出文件路径、行号和复现方式。
+
