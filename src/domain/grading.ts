@@ -179,6 +179,9 @@ export function gradeTrueFalseOptionQuestion(
   if (hasDuplicates(ids)) {
     return { status: "invalid_question", feedbackCode: "duplicate_option_id" };
   }
+  if (question.options.some(option => typeof option.content !== "string")) {
+    return { status: "invalid_question", feedbackCode: "invalid_true_false_answer" };
+  }
   const mapped = question.options.map(option => normalizeTrueFalseToken(option.content));
   if (mapped.some(token => token === null) || new Set(mapped).size !== 2) {
     return { status: "invalid_question", feedbackCode: "invalid_true_false_answer" };
@@ -186,8 +189,14 @@ export function gradeTrueFalseOptionQuestion(
   if (!Array.isArray(question.answer) || question.answer.length !== 1 || !ids.includes(question.answer[0])) {
     return { status: "invalid_question", feedbackCode: "invalid_true_false_answer" };
   }
-  if (!Array.isArray(response) || response.length !== 1 || !ids.includes(response[0])) {
-    return { status: "invalid_response", feedbackCode: response.length === 0 ? "empty_response" : "invalid_true_false_response" };
+  if (!Array.isArray(response)) {
+    return { status: "invalid_response", feedbackCode: "invalid_true_false_response" };
+  }
+  if (response.length === 0) {
+    return { status: "invalid_response", feedbackCode: "empty_response" };
+  }
+  if (response.length !== 1 || !ids.includes(response[0])) {
+    return { status: "invalid_response", feedbackCode: "invalid_true_false_response" };
   }
 
   const tokenById = new Map(ids.map((id, index) => [id, mapped[index] as "true" | "false"]));
