@@ -14,6 +14,7 @@ on:
       - "docs/OCR_PILOT_RENDERING_PROTOCOL.md"
       - "docs/OCR_PILOT_TESSERACT_SMOKE.md"
       - "docs/OCR_PILOT_TESSERACT_FINDINGS.md"
+      - "docs/OCR_PILOT_CRITICAL_TOKEN_DIAGNOSTICS.md"
       - "docs/OCR_BENCHMARK_SAMPLE_REGISTER_TEMPLATE.csv"
       - "docs/OCR_BENCHMARK_PROTOCOL.md"
       - "docs/OCR_MODEL_LICENSE_REVIEW.md"
@@ -42,6 +43,7 @@ on:
       - "scripts/validate_question_source_manifest.py"
       - "scripts/render_ocr_pilot_fixtures.py"
       - "scripts/run_tesseract_pilot_smoke.py"
+      - "scripts/analyze_tesseract_critical_tokens.py"
       - "requirements-docs.txt"
       - ".github/workflows/validate-question-bank-docs.yml"
   workflow_dispatch:
