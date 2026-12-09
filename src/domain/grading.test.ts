@@ -168,6 +168,46 @@ describe("gradeTrueFalseOptionQuestion", () => {
     });
   });
 
+  it("uses explicit meaning when the option order is reversed", () => {
+    const reversed = {
+      ...trueFalse,
+      options: [
+        { id: "F", label: "A", content: "错误" },
+        { id: "T", label: "B", content: "正确" },
+      ],
+    };
+    expect(gradeTrueFalseOptionQuestion(reversed, ["T"])).toMatchObject({
+      status: "graded", isCorrect: true,
+    });
+    expect(gradeTrueFalseOptionQuestion(reversed, ["F"])).toMatchObject({
+      status: "graded", isCorrect: false,
+    });
+  });
+
+  it("accepts exact boolean synonyms without trimming punctuation or guessing", () => {
+    const synonyms = {
+      ...trueFalse,
+      options: [
+        { id: "Y", label: "A", content: "是" },
+        { id: "N", label: "B", content: "否" },
+      ],
+      answer: ["Y"],
+    };
+    expect(gradeTrueFalseOptionQuestion(synonyms, ["Y"])).toMatchObject({
+      status: "graded", isCorrect: true,
+    });
+    const ambiguousPunctuation = {
+      ...trueFalse,
+      options: [
+        { id: "T", label: "A", content: "正确。" },
+        { id: "F", label: "B", content: "错误。" },
+      ],
+    };
+    expect(gradeTrueFalseOptionQuestion(ambiguousPunctuation, ["T"])).toMatchObject({
+      status: "invalid_question", feedbackCode: "invalid_true_false_answer",
+    });
+  });
+
   it("rejects malformed option sets and answer references", () => {
     expect(gradeTrueFalseOptionQuestion({ ...trueFalse, options: [trueFalse.options[0]] }, ["T"])).toEqual({
       status: "invalid_question", feedbackCode: "missing_options",
