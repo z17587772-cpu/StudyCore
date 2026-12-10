@@ -7,11 +7,11 @@ import android.widget.ProgressBar;
 public final class UiCompat {
     private UiCompat() {}
 
-    public static void setVisibility(View view, int visibility) {
-        view.setVisibility(visibility);
+    public static void changeVisibility(View view, int visibility) {
+        view.changeVisibility(visibility);
     }
 
-    public static void setProgress(ProgressBar progressBar, int progress) {
-        progressBar.setProgress(progress);
+    public static void updateProgress(ProgressBar progressBar, int progress) {
+        progressBar.updateProgress(progress);
     }
 }
