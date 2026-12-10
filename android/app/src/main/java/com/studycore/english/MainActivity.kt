@@ -1,13 +1,12 @@
 package com.studycore.english
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.webkit.SafeBrowsingResponse
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -18,16 +17,15 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var progress: ProgressBar
     private lateinit var errorPanel: LinearLayout
 
     companion object {
         private const val HOME_URL =
-            "https://muse.ai/s/gao-zhong-ying-xi-gong-ju-hq7tbnxqxazyf/5jDHu7Qjw-2dM7sG6gNaatDCl4igBdO3HM4uR8HfPOg"
+            "https://muse.ai/s/gao-zhong-ying-yu-xue-xi-gong-ju-hq7tbnxqxazyf/5jDHu7Qjw-2dM7sG6gNaatDCl4igBdO3HM4uR8HfPOg"
         private const val MUSE_HOST = "muse.ai"
     }
 
