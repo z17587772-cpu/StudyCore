@@ -77,13 +77,13 @@ class MainActivity : Activity() {
                 }
 
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                    UiCompat.setVisibility(progress, View.VISIBLE)
-                    UiCompat.setVisibility(errorPanel, View.GONE)
-                    UiCompat.setVisibility(webView, View.VISIBLE)
+                    UiCompat.changeVisibility(progress, View.VISIBLE)
+                    UiCompat.changeVisibility(errorPanel, View.GONE)
+                    UiCompat.changeVisibility(webView, View.VISIBLE)
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    UiCompat.setVisibility(progress, View.GONE)
+                    UiCompat.changeVisibility(progress, View.GONE)
                 }
 
                 override fun onReceivedError(
@@ -97,8 +97,8 @@ class MainActivity : Activity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    UiCompat.setProgress(progress, newProgress)
-                    UiCompat.setVisibility(progress, if (newProgress >= 100) View.GONE else View.VISIBLE)
+                    UiCompat.updateProgress(progress, newProgress)
+                    UiCompat.changeVisibility(progress, if (newProgress >= 100) View.GONE else View.VISIBLE)
                 }
             }
         }
@@ -142,9 +142,9 @@ class MainActivity : Activity() {
     }
 
     private fun showLoadError() {
-        UiCompat.setVisibility(progress, View.GONE)
-        UiCompat.setVisibility(webView, View.GONE)
-        UiCompat.setVisibility(errorPanel, View.VISIBLE)
+        UiCompat.changeVisibility(progress, View.GONE)
+        UiCompat.changeVisibility(webView, View.GONE)
+        UiCompat.changeVisibility(errorPanel, View.VISIBLE)
     }
 
     @Deprecated("Deprecated in Android API, retained for back navigation compatibility")
