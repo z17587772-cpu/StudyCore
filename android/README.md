@@ -21,3 +21,6 @@
 cd android
 gradle assembleDebug
 ```
+
+
+Build compatibility note: UI visibility and progress updates are routed through `UiCompat.java` to keep Java Android view setter calls explicit across Kotlin compiler versions.
