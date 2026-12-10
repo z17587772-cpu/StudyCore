@@ -45,7 +45,7 @@ class MainActivity : Activity() {
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
-            visibility = View.GONE
+            setVisibility(View.GONE)
         }
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -77,13 +77,13 @@ class MainActivity : Activity() {
                 }
 
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                    progress.visibility = View.VISIBLE
-                    errorPanel.visibility = View.GONE
-                    webView.visibility = View.VISIBLE
+                    progress.setVisibility(View.VISIBLE)
+                    errorPanel.setVisibility(View.GONE)
+                    webView.setVisibility(View.VISIBLE)
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    progress.visibility = View.GONE
+                    progress.setVisibility(View.GONE)
                 }
 
                 override fun onReceivedError(
@@ -97,8 +97,8 @@ class MainActivity : Activity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    progress.progress = newProgress
-                    progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                    progress.setProgress(newProgress)
+                    progress.setVisibility(if (newProgress >= 100) View.GONE else View.VISIBLE)
                 }
             }
         }
@@ -108,7 +108,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(32, 32, 32, 32)
             setBackgroundColor(Color.WHITE)
-            visibility = View.GONE
+            setVisibility(View.GONE)
             addView(TextView(this@MainActivity).apply {
                 text = "暂时无法加载学习工具\n请检查网络后重试。"
                 textSize = 16f
@@ -142,9 +142,9 @@ class MainActivity : Activity() {
     }
 
     private fun showLoadError() {
-        progress.visibility = View.GONE
-        webView.visibility = View.GONE
-        errorPanel.visibility = View.VISIBLE
+        progress.setVisibility(View.GONE)
+        webView.setVisibility(View.GONE)
+        errorPanel.setVisibility(View.VISIBLE)
     }
 
     @Deprecated("Deprecated in Android API, retained for back navigation compatibility")
